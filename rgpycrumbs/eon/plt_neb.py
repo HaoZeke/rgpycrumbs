@@ -73,31 +73,6 @@ if warn_on_direct_script_import is not None:
     warn_on_direct_script_import(__name__, "rgpycrumbs eon plt-neb")
 
 
-def square_landscape_viewport(s, d, marker_d=()):
-    """Data window of a projected landscape panel, as (s limits, d limits).
-
-    The panel is drawn square, one angstrom of s to one of d, so the s
-    window takes the width of the d window, centred on the data. The
-    surface is fitted over this whole window; fitting it over the s range
-    of the data alone left the sides of the panel blank. The d window is
-    symmetric about the path and clears every point and marker by 12
-    percent; s keeps a 4 percent pad.
-    """
-    s = np.asarray(s, dtype=float)
-    d = np.asarray(d, dtype=float)
-    s_pad = max((s.max() - s.min()) * 0.04, 0.02)
-    lo, hi = float(s.min() - s_pad), float(s.max() + s_pad)
-    half = max(
-        0.5 * (hi - lo),
-        abs(float(d.max())) * 1.12,
-        abs(float(d.min())) * 1.12,
-        0.02,
-        *(abs(float(m)) * 1.12 for m in marker_d),
-    )
-    mid = 0.5 * (lo + hi)
-    return (mid - half, mid + half), (-half, half)
-
-
 # Optional heavy: resolve at use site so library import does not require
 # adjustText / AUTO_DEPS until a plot actually needs label adjustment.
 def adjust_text(*args, **kwargs):
@@ -311,6 +286,7 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
     sp_file = settings["sp_file"]
     augment_dat = settings.get("augment_dat")
     augment_con = settings.get("augment_con")
+    augment_observations = settings.get("augment_observations")
 
     # 1. Setup Theme
     active_theme = get_theme(
@@ -466,6 +442,31 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
                 prod_atoms=atoms_list[-1] if atoms_list else None,  # main product
             )
 
+        if augment_observations:
+            # Oracle evaluations join the surface fit, placed by their RMSD
+            # from the band's endpoints (chemparseplot 1.15).
+            if not atoms_list:
+                msg = "--augment-observations needs the band's structures"
+                raise RuntimeError(msg)
+            from chemparseplot.parse.trajectory.band_h5 import read_observations
+            from chemparseplot.parse.trajectory.hdf5 import (
+                observations_to_landscape_df,
+            )
+
+            obs = read_observations(
+                str(augment_observations),
+                atomic_numbers=atoms_list[0].get_atomic_numbers(),
+            )
+            df_obs = observations_to_landscape_df(
+                obs, atoms_list[0], atoms_list[-1], ira_kmax
+            )
+            log.info(
+                "Added %d oracle evaluations from %s",
+                df_obs.height,
+                augment_observations,
+            )
+            df = pl.concat([df_obs.cast(df.schema), df])
+
         # Compute a SINGLE projection basis from the full dataset's endpoints.
         # This basis is used consistently for: surface grid, path overlay,
         # additional-con overlay, and viewport calculation.
@@ -509,18 +510,27 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
             vp_xlim = vp_ylim = None
             if project_path and global_basis is not None:
                 _s, _d = project_to_sd(r_full, p_full, global_basis)
-                _marks = []
+                # Modest s pad; d half-span matches s so Δs=Δd (true 1:1 Å).
+                _s_pad = max((_s.max() - _s.min()) * 0.04, 0.02)
+                vp_xlim = (float(_s.min() - _s_pad), float(_s.max() + _s_pad))
+                _s_half = 0.5 * (vp_xlim[1] - vp_xlim[0])
+                _half = max(
+                    _s_half,
+                    abs(float(_d.max())) * 1.12,
+                    abs(float(_d.min())) * 1.12,
+                    0.02,
+                )
                 if sp_data is not None:
                     _, _sd = project_to_sd(
                         np.array([sp_data.r]), np.array([sp_data.p]), global_basis
                     )
-                    _marks.append(float(_sd[0]))
+                    _half = max(_half, abs(float(_sd[0])) * 1.12)
                 for overlay in additional_atoms_data:
                     _, _ad = project_to_sd(
                         np.array([overlay.r]), np.array([overlay.p]), global_basis
                     )
-                    _marks.append(float(_ad[0]))
-                vp_xlim, vp_ylim = square_landscape_viewport(_s, _d, _marks)
+                    _half = max(_half, abs(float(_ad[0])) * 1.12)
+                vp_ylim = (-_half, _half)
 
             plot_landscape_surface(
                 ax,
@@ -1500,19 +1510,41 @@ plot_neb = library_plot("neb", plot_neb_from_settings)
     "--source",
     type=click.Choice(["eon", "traj", "hdf5"]),
     default="eon",
-    help="Data source: 'eon' for .dat/.con pairs, 'traj' for extxyz, 'hdf5' for ChemGP HDF5.",
+    help=(
+        "Data source: 'eon' for .dat/.con pairs, 'traj' for a trajectory "
+        "(extxyz, or a gpridge band.con / band.con.corpus), 'hdf5' for a "
+        "ChemGP file or a gpridge band.h5 written with --full-h5 or by an "
+        "older run."
+    ),
 )
 @click.option(
     "--input-h5",
     type=click.Path(exists=True, dir_okay=False, path_type=Path),
     default=None,
-    help="Path to ChemGP NEB HDF5 file (result or history).",
+    help=(
+        "Path to a NEB HDF5 file: ChemGP result or history, gpridge --full-h5 "
+        "output, or an older gpridge band.h5. The layout is detected from the "
+        "file."
+    ),
+)
+@click.option(
+    "--augment-observations",
+    type=click.Path(exists=True, path_type=Path),
+    default=None,
+    help=(
+        "Landscape: add oracle evaluations to the surface fit, from a "
+        "readcon-db observation archive (gpridge obs-archive) or an HDF5 file "
+        "with /training (gpridge --full-h5, older band.h5)."
+    ),
 )
 @click.option(
     "--input-traj",
-    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    type=click.Path(exists=True, path_type=Path),
     default=None,
-    help="Path to extxyz trajectory file (used with --source traj).",
+    help=(
+        "Trajectory for --source traj: extxyz (or any ASE format), or a "
+        "gpridge band as CON (band.con) or readcon-db corpus (band.con.corpus)."
+    ),
 )
 @click.option(
     "--plot-type",
