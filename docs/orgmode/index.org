@@ -118,6 +118,7 @@ digraph G {
      tools/geom/index
      tools/uma/index
      tools/surrogate/index
+     tools/qmcpack/index
      tools/surfaces
      tools/utils/index
      tools/prefix/index
