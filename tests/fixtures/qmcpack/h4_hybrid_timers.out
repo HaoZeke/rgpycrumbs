@@ -1,0 +1,10 @@
+Use --enable-timers=<value> command line option to increase or decrease level of timing information
+Stack timer profile
+Timer                       Inclusive_time  Exclusive_time  Calls       Time_per_call
+Total                       1285.5208     0.0012              1    1285.520808296
+  QMCLinearOptimizeBatched    73.5442     0.0198              1      73.544200217
+    VMCBatched                73.5244    73.5244              9       8.169376226
+  Startup                      0.0360     0.0360              1       0.035980882
+  VMCBatched                1211.9394  1211.9394              1    1211.939401675
+
+QMCPACK execution completed successfully

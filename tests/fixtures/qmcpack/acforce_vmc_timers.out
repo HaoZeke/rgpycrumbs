@@ -1,0 +1,8 @@
+Use --enable-timers=<value> command line option to increase or decrease level of timing information
+Stack timer profile
+Timer      Inclusive_time  Exclusive_time  Calls       Time_per_call
+Total         0.1169     0.0000              1       0.116867037
+  Startup     0.0611     0.0611              1       0.061052146
+  VMC         0.0558     0.0558              1       0.055783932
+
+QMCPACK execution completed successfully

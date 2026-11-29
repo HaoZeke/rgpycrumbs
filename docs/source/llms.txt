@@ -64,6 +64,7 @@ eOn configuration options are not listed here. The option schema is published wi
 - [prepare-aoti](https://rgpycrumbs.rgoswami.me/tools/uma/prepare_aoti): compile a package when none is cached
 - [aoti-cache](https://rgpycrumbs.rgoswami.me/tools/uma/aoti_cache): cache layout and lookup
 - [Surrogate-assisted searches](https://rgpycrumbs.rgoswami.me/tools/surrogate/): band, history, dimer, and campaign figures
+- [QMCPACK runs](https://rgpycrumbs.rgoswami.me/tools/qmcpack/): timer trees and diffs, energy traces with blocking errors, scaling and time-step figures
 - [Surface models](https://rgpycrumbs.rgoswami.me/tools/surfaces): gradient-enhanced kernels
 - [Utilities](https://rgpycrumbs.rgoswami.me/tools/utils/): notebooks and workflow helpers
 - [jupyter](https://rgpycrumbs.rgoswami.me/tools/utils/jupyter): Jupyter helper
