@@ -12,10 +12,12 @@ def test_log10_diffusivity_matches_linear_definition():
     hop_angstrom = 2.0
     paths = 4.0
     dimension = 3.0
-    expected = math.log10(paths * (hop_angstrom * 1e-8) ** 2 * math.exp(rate) / (2.0 * dimension))
-    assert log10_diffusivity_cm2_per_s(rate, hop_angstrom, paths, dimension) == pytest.approx(
-        expected, rel=1e-12
+    expected = math.log10(
+        paths * (hop_angstrom * 1e-8) ** 2 * math.exp(rate) / (2.0 * dimension)
     )
+    assert log10_diffusivity_cm2_per_s(
+        rate, hop_angstrom, paths, dimension
+    ) == pytest.approx(expected, rel=1e-12)
 
 
 def test_rejects_nonpositive_geometry():

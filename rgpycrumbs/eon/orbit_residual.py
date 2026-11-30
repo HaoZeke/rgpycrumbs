@@ -18,7 +18,9 @@ import click
 import numpy as np
 
 
-def euclidean_force_residual(positions, forces, masses, temperature, ring_polymer=False, *, period_seconds=None):
+def euclidean_force_residual(
+    positions, forces, masses, temperature, ring_polymer=False, *, period_seconds=None
+):
     """Return F + M d²x/dτ² in eV/Å, with x in Å, masses in u, and T in K.
 
     Columns are mobile Cartesian degrees of freedom. Rows are uniformly
@@ -46,7 +48,11 @@ def euclidean_force_residual(positions, forces, masses, temperature, ring_polyme
         or np.any(masses <= 0)
     ):
         raise ValueError("expected finite inputs and positive masses and temperature")
-    period = constants.hbar / (constants.Boltzmann * temperature) if period_seconds is None else period_seconds
+    period = (
+        constants.hbar / (constants.Boltzmann * temperature)
+        if period_seconds is None
+        else period_seconds
+    )
     if not np.isfinite(period) or period <= 0:
         raise ValueError("expected a positive finite orbit period in seconds")
     omega = 2 * np.pi * np.fft.rfftfreq(len(positions), d=period / len(positions))
@@ -70,7 +76,9 @@ def orbit_extent(positions, masses):
     xyz = np.asarray(positions, dtype=float)
     mass = np.asarray(masses, dtype=float)
     if xyz.ndim != 3 or len(xyz) < 2 or xyz.shape[1:] != (len(mass), 3):
-        raise ValueError("expected at least two molecular geometries and one mass per atom")
+        raise ValueError(
+            "expected at least two molecular geometries and one mass per atom"
+        )
     if not np.all(np.isfinite(xyz)) or not np.all(np.isfinite(mass) & (mass > 0)):
         raise ValueError("expected finite Cartesian positions and positive finite masses")
     unique = np.unique(xyz.reshape(len(xyz), -1), axis=0)
@@ -111,7 +119,9 @@ def observed_eon_forces(frames):
 
     lineb = frames[0].metadata.get("lineb")
     if not isinstance(lineb, dict) or lineb.get("beads") != len(frames):
-        raise click.UsageError("a force provider is required for a band without a complete eOn rate observation")
+        raise click.UsageError(
+            "a force provider is required for a band without a complete eOn rate observation"
+        )
     unit_seconds = 1e-10 * np.sqrt(constants.atomic_mass / constants.electron_volt)
     half = lineb.get("half_period")
     if half is not None:
@@ -120,22 +130,39 @@ def observed_eon_forces(frames):
         period = 2 * half * unit_seconds
         period_source = "twice the recorded eOn half-period"
     else:
-        hbar, kb, temperature = (lineb.get(key) for key in ("hbar", "boltzmann", "temperature"))
-        if not all(isinstance(value, (float, int)) and np.isfinite(value) and value > 0 for value in (hbar, kb, temperature)):
-            raise click.UsageError("eOn metadata must supply a half-period or configured hbar, boltzmann and temperature")
+        hbar, kb, temperature = (
+            lineb.get(key) for key in ("hbar", "boltzmann", "temperature")
+        )
+        if not all(
+            isinstance(value, (float, int)) and np.isfinite(value) and value > 0
+            for value in (hbar, kb, temperature)
+        ):
+            raise click.UsageError(
+                "eOn metadata must supply a half-period or configured hbar, boltzmann and temperature"
+            )
         period = hbar / (kb * temperature) * unit_seconds
         period_source = "eOn configured hbar, boltzmann and temperature"
     rows = []
     for frame in frames:
         if frame.metadata.get("lineb") != lineb:
-            raise click.UsageError("all orbit frames must carry the same eOn rate metadata")
+            raise click.UsageError(
+                "all orbit frames must carry the same eOn rate metadata"
+            )
         observation = frame.metadata.get("lineb_orbit", {})
         ids = observation.get("mobile_atom_ids", [])
         gradients = np.asarray(observation.get("gradients_eV_per_angstrom"), dtype=float)
-        mobile = {atom.atom_id: i for i, atom in enumerate(frame.atoms) if not all(atom.fixed)}
-        if (len(ids) != len(mobile) or set(ids) != set(mobile) or gradients.shape != (len(ids), 3)
-                or not np.isfinite(gradients).all()):
-            raise click.UsageError("eOn observations must supply one Cartesian gradient per mobile atom ID")
+        mobile = {
+            atom.atom_id: i for i, atom in enumerate(frame.atoms) if not all(atom.fixed)
+        }
+        if (
+            len(ids) != len(mobile)
+            or set(ids) != set(mobile)
+            or gradients.shape != (len(ids), 3)
+            or not np.isfinite(gradients).all()
+        ):
+            raise click.UsageError(
+                "eOn observations must supply one Cartesian gradient per mobile atom ID"
+            )
         forces = np.zeros((len(frame.atoms), 3))
         forces[[mobile[atom_id] for atom_id in ids]] = -gradients
         rows.append(forces)
@@ -169,14 +196,27 @@ def observed_eon_forces(frames):
     help="Reflect a stored i-PI half-ring and use the finite-bead spring force.",
 )
 @click.option(
-    "--atom-pair", type=(int, int), multiple=True,
+    "--atom-pair",
+    type=(int, int),
+    multiple=True,
     help="Report the minimum and maximum separation in Å for two readcon atom IDs.",
 )
 @click.option(
-    "--compare-discretizations", is_flag=True,
+    "--compare-discretizations",
+    is_flag=True,
     help="Report the Fourier and nearest-neighbour spring residuals using the same physical forces.",
 )
-def main(band, *, provider, options, temperature, tolerance, ipi_half_ring, atom_pair, compare_discretizations):
+def main(
+    band,
+    *,
+    provider,
+    options,
+    temperature,
+    tolerance,
+    ipi_half_ring,
+    atom_pair,
+    compare_discretizations,
+):
     """Report stationarity and independent validation costs for a readcon BAND.
 
     Each frame supplies tau_over_beta, atom IDs, masses and fixed components.
@@ -248,19 +288,35 @@ def main(band, *, provider, options, temperature, tolerance, ipi_half_ring, atom
     atom_ids = [a.atom_id for a in templ.atoms]
     for first, second in atom_pair:
         if first == second or atom_ids.count(first) != 1 or atom_ids.count(second) != 1:
-            raise click.UsageError("each pair requires two distinct, unique atom IDs in the band")
-        distances = np.linalg.norm(xyz[:, atom_ids.index(first)] - xyz[:, atom_ids.index(second)], axis=1)
-        pair_distances.append({"atom_ids": [first, second], "min_angstrom": float(distances.min()),
-                               "max_angstrom": float(distances.max())})
+            raise click.UsageError(
+                "each pair requires two distinct, unique atom IDs in the band"
+            )
+        distances = np.linalg.norm(
+            xyz[:, atom_ids.index(first)] - xyz[:, atom_ids.index(second)], axis=1
+        )
+        pair_distances.append(
+            {
+                "atom_ids": [first, second],
+                "min_angstrom": float(distances.min()),
+                "max_angstrom": float(distances.max()),
+            }
+        )
     extent = orbit_extent(xyz, [a.mass for a in templ.atoms])
     period = None
     if provider is None:
         if ipi_half_ring or json.loads(options):
-            raise click.UsageError("a force provider is required for i-PI half-rings or provider options")
+            raise click.UsageError(
+                "a force provider is required for i-PI half-rings or provider options"
+            )
         forces, period, period_source = observed_eon_forces(frames)
         producer = frames[0].metadata.get("orbit_provenance", {}).get("producer", "eOn")
-        work = {"scope": "validation", "geometry_requests": 0, "observed_beads": len(frames),
-                "provider": f"{producer} lineb_orbit gradients", "provider_results": None}
+        work = {
+            "scope": "validation",
+            "geometry_requests": 0,
+            "observed_beads": len(frames),
+            "provider": f"{producer} lineb_orbit gradients",
+            "provider_results": None,
+        }
         period_source = period_source.replace("eOn", producer)
     else:
         evaluator = _factory(provider)(band, **json.loads(options))
@@ -271,8 +327,12 @@ def main(band, *, provider, options, temperature, tolerance, ipi_half_ring, atom
         counts = None
         if before is not None and after is not None:
             counts = {k: after[k] - before[k] for k in ("computed", "served")}
-        work = {"scope": "validation", "geometry_requests": len(frames),
-                "provider": getattr(evaluator, "provider_name", provider), "provider_results": counts}
+        work = {
+            "scope": "validation",
+            "geometry_requests": len(frames),
+            "provider": getattr(evaluator, "provider_name", provider),
+            "provider_results": counts,
+        }
     if forces.shape != xyz.shape:
         raise ValueError("provider must return one Cartesian force vector per atom")
     if ipi_half_ring:
@@ -280,7 +340,12 @@ def main(band, *, provider, options, temperature, tolerance, ipi_half_ring, atom
         forces = np.concatenate((forces, forces[::-1]))
     finite_bead = ipi_half_ring or provider is None
     residual = euclidean_force_residual(
-        xyz[:, mobile], forces[:, mobile], masses, temperature, ring_polymer=finite_bead, period_seconds=period
+        xyz[:, mobile],
+        forces[:, mobile],
+        masses,
+        temperature,
+        ring_polymer=finite_bead,
+        period_seconds=period,
     )
     largest = float(np.max(np.abs(residual)))
     result = {
@@ -298,11 +363,19 @@ def main(band, *, provider, options, temperature, tolerance, ipi_half_ring, atom
         result["period_seconds"] = period
         result["period_source"] = period_source
     if compare_discretizations:
-        other = euclidean_force_residual(xyz[:, mobile], forces[:, mobile], masses, temperature,
-                                         ring_polymer=not finite_bead, period_seconds=period)
+        other = euclidean_force_residual(
+            xyz[:, mobile],
+            forces[:, mobile],
+            masses,
+            temperature,
+            ring_polymer=not finite_bead,
+            period_seconds=period,
+        )
         result["discretization_comparison"] = {
-            result["discretization"]: {"max_eV_per_angstrom": largest,
-                                       "rms_eV_per_angstrom": result["rms_residual_eV_per_angstrom"]},
+            result["discretization"]: {
+                "max_eV_per_angstrom": largest,
+                "rms_eV_per_angstrom": result["rms_residual_eV_per_angstrom"],
+            },
             "spectral" if finite_bead else "ring_polymer": {
                 "max_eV_per_angstrom": float(np.max(np.abs(other))),
                 "rms_eV_per_angstrom": float(np.sqrt(np.mean(other**2))),
