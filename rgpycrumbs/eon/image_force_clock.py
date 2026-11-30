@@ -9,6 +9,7 @@ import hashlib
 import json
 import shlex
 import subprocess
+from itertools import pairwise
 from pathlib import Path
 
 import click
@@ -72,20 +73,21 @@ def compare_tangents(
     x = np.r_[0, np.cumsum(np.linalg.norm(chords, axis=1))]
     bc = "natural" if len(q) == 3 else "not-a-knot"
     curve = CubicSpline(x, weighted, bc_type=bc)
-    metric = lambda xx: np.linalg.norm(curve(xx, 1))
-    s = np.r_[
-        0, np.cumsum([quad(metric, a, b)[0] for a, b in zip(x[:-1], x[1:], strict=True)])
-    ]
+
+    def metric(xx):
+        return np.linalg.norm(curve(xx, 1))
+
+    s = np.r_[0, np.cumsum([quad(metric, a, b)[0] for a, b in pairwise(x)])]
     spline = _normalize(curve(x, 1))
     uphill = _normalize(uphill_tangents(chords, energy))
-    out = dict(
-        target_energy=float(target),
-        images=len(q),
-        path_arc_length=float(s[-1]),
-        angular_difference_degrees=np.degrees(
+    out = {
+        "target_energy": float(target),
+        "images": len(q),
+        "path_arc_length": float(s[-1]),
+        "angular_difference_degrees": np.degrees(
             np.arccos(np.clip((spline * uphill).sum(axis=1), -1, 1))
         ).tolist(),
-    )
+    }
 
     def at_arc(ss):
         i = int(np.clip(np.searchsorted(s, ss) - 1, 0, len(s) - 2))
@@ -93,12 +95,11 @@ def compare_tangents(
         return curve(xx) / np.sqrt(masses)
 
     if potential:
-        at = lambda v: float(potential(curve(v) / np.sqrt(masses)))
-        grid = np.unique(
-            np.concatenate(
-                [np.linspace(a, b, 17) for a, b in zip(x[:-1], x[1:], strict=True)]
-            )
-        )
+
+        def at(v):
+            return float(potential(curve(v) / np.sqrt(masses)))
+
+        grid = np.unique(np.concatenate([np.linspace(a, b, 17) for a, b in pairwise(x)]))
         values = np.asarray([at(v) for v in grid])
         peaks = [values.max()]
         for i in (
@@ -141,7 +142,7 @@ def compare_tangents(
         turn = min(candidates, key=lambda v: abs(v - start))
         a, b = sorted((start, turn))
 
-        def inverse_speed(u):
+        def inverse_speed(u, a=a, b=b, primitive=primitive):
             ss = a + (b - a) * np.sin(u) ** 2
             kinetic = float(primitive(ss))
             if kinetic <= 0:
@@ -153,16 +154,16 @@ def compare_tangents(
         half = quad(inverse_speed, 0, np.pi / 2)[0]
         pos = at_arc(turn)
         endpoint = 0 if from_right else -1
-        result = dict(
-            projected_forces=signed.tolist(),
-            signed_integral=work,
-            launch_image=len(q) - 1 if from_right else 0,
-            return_arc=turn,
-            distance_from_opposite_arc=float(abs(turn - opposite)),
-            half_period=float(half),
-            return_positions=pos.tolist(),
-            max_cartesian_displacement=float(abs(pos - q[endpoint]).max()),
-        )
+        result = {
+            "projected_forces": signed.tolist(),
+            "signed_integral": work,
+            "launch_image": len(q) - 1 if from_right else 0,
+            "return_arc": turn,
+            "distance_from_opposite_arc": float(abs(turn - opposite)),
+            "half_period": float(half),
+            "return_positions": pos.tolist(),
+            "max_cartesian_displacement": float(abs(pos - q[endpoint]).max()),
+        }
         if hbar_over_kb is not None:
             result["temperature"] = float(hbar_over_kb / (2 * half))
         if potential:
@@ -264,7 +265,8 @@ def main(
 
     def potential(q):
         nonlocal calls
-        values = subprocess.check_output(
+        # The command is the surface the user named on the command line.
+        values = subprocess.check_output(  # noqa: S603
             [*shlex.split(surface_command), *(format(float(v), ".17g") for v in q)],
             text=True,
         )

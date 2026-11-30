@@ -59,17 +59,18 @@ def molecular_rate(level, minimum, atoms, ring):
     log_rate = log_flux - log_q_vib - log_q_rigid_springs + log_rotation - np.log(time_s)
     if not np.isfinite(log_rate):
         raise ValueError("nonfinite normalized rate")
-    return dict(temperature_K=temperature, beads=p, log10_rate_per_s=log_rate / np.log(10),
-                log_flux_reactant_electronic_zero=log_flux, log_Q_vib=log_q_vib,
-                log_Q_rigid_springs=log_q_rigid_springs, log_rotation_ratio=log_rotation,
-                time_unit_s=time_s, path_multiplicity=1)
+    return {"temperature_K": temperature, "beads": p, "log10_rate_per_s": log_rate / np.log(10),
+                "log_flux_reactant_electronic_zero": log_flux, "log_Q_vib": log_q_vib,
+                "log_Q_rigid_springs": log_q_rigid_springs, "log_rotation_ratio": log_rotation,
+                "time_unit_s": time_s, "path_multiplicity": 1}
 
 
 def export_observed_ring(path, level, atoms, ring, observations, end, inputs, run_counts=None, native_seed=None):
     """Write the last measured rate gradients of a Rust LI level as a readcon orbit."""
-    from collections import deque
     import hashlib
+    from collections import deque
     from itertools import islice
+
     import readcon
 
     phases = level["evaluation_counts"]
@@ -205,9 +206,9 @@ def eon_orbit_rate(path, minimum, atoms, confirm_same_energy_zero):
         if ([(a.atom_id, a.symbol, a.mass) for a in frame.atoms] != signature
                 or any(any(a.fixed) for a in frame.atoms) or sorted(mobile) != sorted(ids)):
             raise ValueError("expected consistent atom identities and a fully mobile molecular orbit")
-    rate = dict(temperature=lineb["temperature"], beads=len(frames), modes=spectrum["modes"],
-                negative_modes=spectrum["negative_modes"], log_k_times_Zr=lineb["log_rate_over_reactant"])
-    level = dict(controls=controls, reference_energy=minimum["electronic_energy_eV"] if reference is None else reference, rate=rate)
+    rate = {"temperature": lineb["temperature"], "beads": len(frames), "modes": spectrum["modes"],
+                "negative_modes": spectrum["negative_modes"], "log_k_times_Zr": lineb["log_rate_over_reactant"]}
+    level = {"controls": controls, "reference_energy": minimum["electronic_energy_eV"] if reference is None else reference, "rate": rate}
     result = molecular_rate(level, minimum, atoms, np.stack([frame.xyz for frame in frames]))
     result["energy_reference"] = {"same_surface_and_zero_confirmed_by_caller": confirm_same_energy_zero,
                                   "independent_orbit_reference_energy_eV": reference,
@@ -251,8 +252,8 @@ def main(level_file, reactant_spectrum, reactant_extxyz, beads_json, index, conf
             result = molecular_rate(level, minimum, atoms, ring)
             if write_orbit:
                 end = sum(json.loads(row)["evaluation_counts"]["surface_calls"]["total"] for row in levels[:index+1])
-                inputs = dict(levels=level_file, reactant_spectrum=reactant_spectrum,
-                              reactant_geometry=reactant_extxyz, ring=beads_json, observations=observations)
+                inputs = {"levels": level_file, "reactant_spectrum": reactant_spectrum,
+                              "reactant_geometry": reactant_extxyz, "ring": beads_json, "observations": observations}
                 export_observed_ring(write_orbit, level, atoms, ring, observations, end, inputs, run_counts, native_seed)
     except (KeyError, ValueError, IndexError) as exc:
         raise click.ClickException(str(exc)) from exc
