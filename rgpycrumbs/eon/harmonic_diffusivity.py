@@ -60,7 +60,9 @@ def log10_diffusivity_cm2_per_s(
 @click.argument("reactant", type=click.Path(exists=True, path_type=Path))
 @click.argument("saddle", type=click.Path(exists=True, path_type=Path))
 @click.argument("reference", type=click.Path(exists=True, path_type=Path))
-@click.option("--hop-length", type=float, required=True, help="Positive hop length in angstrom.")
+@click.option(
+    "--hop-length", type=float, required=True, help="Positive hop length in angstrom."
+)
 @click.option(
     "--path-multiplicity",
     type=float,
