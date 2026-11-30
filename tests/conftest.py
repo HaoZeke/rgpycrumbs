@@ -28,6 +28,7 @@ ENVIRONMENT_REQUIREMENTS = {
     "ptm": ["ase", "ovito"],
     "eon": ["ase", "eon", "polars", "chemparseplot"],
     "align": ["ase", "numpy"],
+    "instanton": ["ase", "click", "numpy", "readcon", "scipy"],
     "pure": ["numpy"],
     "interpolation": ["numpy", "scipy"],
     "surfaces": ["jax"],

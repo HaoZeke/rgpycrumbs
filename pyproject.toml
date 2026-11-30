@@ -164,12 +164,17 @@ ban-relative-imports = "all"
   "PLR2004",
 ] # lazy loading pattern
 "rgpycrumbs/cli.py" = [ "PLC0415" ] # deferred lock/config imports in dispatch
+"rgpycrumbs/kinetics.py" = [ "PLC0415" ] # scipy is optional, imported on use
 "rgpycrumbs/config.py" = [
   "PLC0415", # deferred tomllib
   "UP038",   # isinstance tuples kept for 3.10
 ]
 "rgpycrumbs/eon/__init__.py" = [ "F401", "PLC0415", "PLE0604" ]
 "rgpycrumbs/eon/_mlflow/log_params.py" = [ "PLC0415" ]
+"rgpycrumbs/eon/harmonic_rates.py" = [ "PLC0415" ] # PEP 723 CLI script, deferred optional imports
+"rgpycrumbs/eon/instanton_rate_comparison.py" = [ "PLC0415" ] # PEP 723 CLI script, deferred optional imports
+"rgpycrumbs/eon/molecular_instanton_rate.py" = [ "PLC0415" ] # PEP 723 CLI script, deferred optional imports
+"rgpycrumbs/eon/orbit_residual.py" = [ "PLC0415" ] # PEP 723 CLI script, deferred optional imports
 "rgpycrumbs/eon/con_splitter.py" = [ "PLC0415" ] # deferred readcon
 "rgpycrumbs/eon/gen_dimer.py" = [
   "PLC0415",
@@ -272,6 +277,7 @@ markers = [
   "ptm: mark a test as needing only the ptm environment (run with '-m ptm').",
   "eon: mark a test as needing only the eon environment (run with '-m eon').",
   "align: mark a test as needing only the align environment (run with '-m align').",
+  "instanton: mark a test as needing ase, scipy and readcon (run with '-m instanton').",
   "interpolation: mark a test as needing scipy (run with '-m interpolation').",
   "surfaces: mark a test as needing jax (run with '-m surfaces').",
   "ira: mark a test as needing ira_mod (run with '-m ira').",

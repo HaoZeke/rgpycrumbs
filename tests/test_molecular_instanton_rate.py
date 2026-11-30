@@ -1,4 +1,11 @@
 import numpy as np
+import pytest
+
+from tests.conftest import skip_if_not_env
+
+pytestmark = pytest.mark.instanton
+skip_if_not_env("instanton")
+
 from ase import Atoms
 from scipy import constants
 
@@ -34,6 +41,7 @@ def test_eon_full_orbit_matches_the_equivalent_flux_record(tmp_path):
     import readcon
     from ase.io import write
     from click.testing import CliRunner
+
     from rgpycrumbs.eon.molecular_instanton_rate import main
 
     atoms = Atoms("H2O", positions=[[1, 0, 0], [0, 1, 0], [0, 0, 0]])
@@ -58,7 +66,7 @@ def test_eon_full_orbit_matches_the_equivalent_flux_record(tmp_path):
     for i, xyz in enumerate(ring):
         frames.append(readcon.ConFrame(cell=[10.,10.,10.], angles=[90.,90.,90.],
             atoms=[readcon.Atom(symbol=a.symbol, mass=a.mass, atom_id=j+1, x=x,y=y,z=z)
-                   for j,(a,(x,y,z)) in enumerate(zip(atoms,xyz))],
+                   for j,(a,(x,y,z)) in enumerate(zip(atoms,xyz,strict=True))],
             metadata={"temperature_K": 275., "tau_over_beta": i/p, "lineb": lineb,
                       "lineb_orbit": {"mobile_atom_ids":[1,2,3]}}))
     readcon.write_con(str(con), frames)
@@ -78,8 +86,10 @@ def test_eon_full_orbit_matches_the_equivalent_flux_record(tmp_path):
 
 def test_native_export_retains_measurements_and_scoped_counts(tmp_path):
     import json
-    import readcon
+
     import pytest
+    import readcon
+
     from rgpycrumbs.eon.molecular_instanton_rate import export_observed_ring
 
     atoms = Atoms("OH2", positions=[[0.,0.,0.], [0.9763,0.,0.], [0.,0.9763,0.]])
@@ -93,7 +103,7 @@ def test_native_export_retains_measurements_and_scoped_counts(tmp_path):
                      "modes":29, "log_k_times_Zr":-1., "replica_clock":"quadrature",
                      "method":"hqtst_rate_interpolated_hessian"}}
     rows = [{"request":i+1, "positions_angstrom":x.ravel().tolist(), "energy_eV":1.+i,
-             "gradient_eV_per_angstrom":g.ravel().tolist()} for i,(x,g) in enumerate(zip(ring,gradients))]
+             "gradient_eV_per_angstrom":g.ravel().tolist()} for i,(x,g) in enumerate(zip(ring,gradients,strict=True))]
     trace, con = tmp_path/"trace.jsonl", tmp_path/"orbit.con"
     trace.write_text("".join(json.dumps(row)+"\n" for row in rows))
     export_observed_ring(con,level,atoms,ring,trace,4,{"observations":trace})
