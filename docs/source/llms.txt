@@ -42,6 +42,7 @@ eOn configuration options are not listed here. The option schema is published wi
 - [harmonic-diffusivity](https://rgpycrumbs.rgoswami.me/tools/eon/harmonic_diffusivity): HTST and qq-HTST log10 diffusivity
 - [Molecular instanton rates](https://rgpycrumbs.rgoswami.me/tools/eon/molecular_rates): reactant normalization and absolute rate comparisons
 - [i-PI molecular rates](https://rgpycrumbs.rgoswami.me/tools/eon/ipi_molecular_rate): combine native reactant and orbit partition functions
+- [image-force-clock](https://rgpycrumbs.rgoswami.me/tools/eon/image_force_clock): compare spline and image tangents of the path force
 - [orbit-residual](https://rgpycrumbs.rgoswami.me/tools/eon/orbit_residual): thermal-orbit force residual and independent validation counts
 - [to-mlflow](https://rgpycrumbs.rgoswami.me/tools/eon/mlflow): log an eOn run to MLflow
 - [pimd-centroid](https://rgpycrumbs.rgoswami.me/tools/eon/pimd_centroid): PIMD centroid
@@ -55,6 +56,7 @@ eOn configuration options are not listed here. The option schema is published wi
 - [batch](https://rgpycrumbs.rgoswami.me/tools/chemgp/batch_command): batch command
 - [Batch tutorial](https://rgpycrumbs.rgoswami.me/tools/chemgp/batch_tutorial): batch workflow
 - [HDF5 schema](https://rgpycrumbs.rgoswami.me/tools/chemgp/hdf5_schema): ChemGP HDF5 layout
+- [Method comparisons](https://rgpycrumbs.rgoswami.me/tools/chemgp/method_comparisons): method costs against GPRidge on the same reactions
 - [ORCA tools](https://rgpycrumbs.rgoswami.me/tools/orca/): ORCA helpers
 - [ORCA input generator](https://rgpycrumbs.rgoswami.me/tools/orca/generate_orca_input): write ORCA input
 - [Geometry processing](https://rgpycrumbs.rgoswami.me/tools/geom/): alignment and fragments
