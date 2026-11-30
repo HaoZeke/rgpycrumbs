@@ -2,7 +2,7 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["ase", "click", "numpy", "readcon", "scipy"]
+# dependencies = ["ase", "click", "numpy", "readcon>=0.18", "scipy"]
 # ///
 
 import json
