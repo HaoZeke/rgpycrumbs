@@ -126,8 +126,12 @@ def export_observed_ring(
         raise ValueError("expected measured finite energy and gradient at every bead")
 
     def digest(source):
+        # hashlib.file_digest needs Python 3.11; the package supports 3.10.
+        h = hashlib.sha256()
         with source.open("rb") as f:
-            return hashlib.file_digest(f, "sha256").hexdigest()
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        return h.hexdigest()
 
     provenance = {
         "producer": "rgsaddle",
