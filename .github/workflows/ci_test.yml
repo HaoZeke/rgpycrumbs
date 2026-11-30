@@ -32,7 +32,7 @@ jobs:
       - name: Run align tests
         run: uv run --extra test --with "ase>=3.22" --with "scipy>=1.11" pytest -m align
       - name: Run instanton tests
-        run: uv run --extra test --with "ase>=3.22" --with "scipy>=1.11" --with readcon pytest -m instanton
+        run: uv run --extra test --with "ase>=3.22" --with "scipy>=1.11" --with "readcon>=0.18" pytest -m instanton
   test-pixi:
     runs-on: ${{ matrix.os }}
     name: pixi tests (${{ matrix.os }})
