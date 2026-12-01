@@ -4383,6 +4383,112 @@ Source: https://rgpycrumbs.rgoswami.me/tools/surrogate/
    `--landscape-xlim MIN MAX` and `--landscape-ylim MIN MAX` set the window
    explicitly. The legend wraps into two columns whatever `--legend-fontsize` is.
 
+## QMCPACK runs
+
+Source: https://rgpycrumbs.rgoswami.me/tools/qmcpack/
+
+### QMCPACK runs
+
+  These commands draw the output of QMCPACK: the stack timer profile, the
+  energy trace of a `scalar.dat` or `dmc.dat` with its blocking error, and
+  the scaling of a campaign of runs. The drawing lives in
+  `chemparseplot.plot.qmcpack` and the parsers in `chemparseplot.parse.qmcpack`.
+  The commands read files, call one function per figure, and save PNG, PDF or
+  SVG.
+
+  > **Added in version 1.15.0:**
+
+#### Commands
+
+| Command | Input | Files written (after `-o PREFIX`) |
+|---|---|---|
+| `rgpycrumbs qmcpack plt-timers` | standard output or `info.xml`; `--against` another | `-icicle`, `-diff` |
+| `rgpycrumbs qmcpack plt-energy` | a `scalar.dat` or `dmc.dat` | `-trace`, `-population` (`dmc.dat` only) |
+| `rgpycrumbs qmcpack plt-scaling` | JSON-lines run records | `-strong` or `-weak` (`--kind`) |
+| `rgpycrumbs qmcpack plt-walkers` | JSON-lines run records | `-timers`: one panel per timer against walker count |
+| `rgpycrumbs qmcpack plt-timestep` | a JSON table of time steps, energies and a fit | `-timestep` |
+
+   Every command takes `--format png|pdf|svg` and `--dpi`. Run
+   `rgpycrumbs qmcpack <command> --help` for the options.
+
+#### Timers
+
+   ```bash
+   rgpycrumbs qmcpack plt-timers develop.out -o figs/dmc --highlight NonLocalECP
+   rgpycrumbs qmcpack plt-timers develop.out --against branch.out \
+       --label develop --against-label branch -o figs/dmc
+   ```
+
+   `-icicle` has one row per stack level, the root on top. A box is as wide
+   as the inclusive seconds of its timer, and the part of a box with nothing
+   below it is its exclusive time.
+
+   `-diff` matches the timers of the two runs by their path in the tree and
+   draws `--against` less the first run in inclusive seconds, largest change
+   on top. It uses inclusive time only. Exclusive time is not comparable
+   between two trees of different shape. A timer added inside a region takes
+   its seconds out of the exclusive column of the parent, and the parent then
+   reads faster although the region costs the same. A timer only one run has
+   is drawn hatched. Inclusive times nest, so a change in a leaf shows again
+   in each parent; read the deepest row.
+
+#### Energy
+
+   ```bash
+   rgpycrumbs qmcpack plt-energy qmc.s001.dmc.dat --equil 500 -o figs/qmc
+   ```
+
+   `-trace` shows the local energy against step with the first `--equil` rows
+   shaded as discarded, block means, and the mean with its error. The panel
+   beside it is the standard error against block size from Flyvbjerg-Petersen
+   blocking, with the chosen level ringed. A curve still rising at the largest
+   block size is labelled as having no plateau: the run is too short and the
+   error a lower bound. The command prints the mean, its error and the
+   integrated autocorrelation time. For a `dmc.dat`, `-population` shows the
+   walker count and the trial energy against step.
+
+#### Scaling
+
+   The run records are one JSON object per line, one line per run, repeats
+   included:
+
+   ```json
+   {"case": "nio-s16", "layout": "24x8", "walkers": 1536, "crowds": 8, "nodes": 2, "wall_s": 211.4, "energy": -5936.1, "energy_err": 0.4, "timers": {"DMCBatched": 190.2}}
+   ```
+
+   ```bash
+   rgpycrumbs qmcpack plt-scaling runs.jsonl --kind strong -o figs/nio
+   rgpycrumbs qmcpack plt-walkers runs.jsonl --timer DMCBatched -o figs/nio
+   ```
+
+   One series per case and layout. Speedup is relative to the smallest node
+   count of the series. The bars are the standard deviation over repeats.
+   `--kind weak` takes the wall-time ratio as the efficiency and draws the
+   scaled speedup.
+
+#### Time-step extrapolation
+
+   ```json
+   {"tau": [0.005, 0.01, 0.02], "energy": [-17.2025, -17.205, -17.21], "energy_err": [0.0004, 0.0003, 0.0002],
+    "fit": {"tau": [0.0, 0.01, 0.02], "mean": [-17.2, -17.205, -17.21], "std": [0.0005, 0.0002, 0.0002]},
+    "next_tau": [0.0025]}
+   ```
+
+   ```bash
+   rgpycrumbs qmcpack plt-timestep extrap.json -o figs/h2o
+   ```
+
+   The command fits nothing. The line and its band of one standard deviation
+   are the `fit` arrays. `next_tau` and `--next` mark the time steps proposed
+   for the next runs.
+
+#### Reproducible output
+
+   Fonts are embedded and no timestamp is written, as for the surrogate
+   commands. Each file carries the SHA-256 of every input, the command line
+   and the versions of chemparseplot, matplotlib and numpy. The same
+   description sits in `<file>.provenance.json`.
+
 ## Surface Models
 
 Source: https://rgpycrumbs.rgoswami.me/tools/surfaces
