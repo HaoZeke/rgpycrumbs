@@ -370,17 +370,14 @@ def reconstruct(
         instanton_report.splitlines(), "log(Qvib*N)"
     )
     intervals = {}
-    for key in (
-        "action_over_hbar",
-        "BN_times_N_atomic_units",
-        "log_Qvib_instanton_native",
-        "log_Qvib_reactant",
-        "potential_action_over_hbar",
-        "spring_action_over_hbar",
+    for key, rounded in (
+        ("action_over_hbar", summary["action_over_hbar"]),
+        ("BN_times_N_atomic_units", bn_tab),
+        ("log_Qvib_instanton_native", summary["log_Qvib_instanton_native"]),
+        ("log_Qvib_reactant", summary["log_Qvib_reactant"]),
+        ("potential_action_over_hbar", s1),
+        ("spring_action_over_hbar", s2),
     ):
-        rounded = {"potential_action_over_hbar": s1, "spring_action_over_hbar": s2}.get(
-            key, summary.get(key)
-        )
         intervals[key] = (rounded - half_digit, rounded + half_digit)
     for key, numerator, denominator in (
         ("rotational_ratio", qr_i, qr_r),
