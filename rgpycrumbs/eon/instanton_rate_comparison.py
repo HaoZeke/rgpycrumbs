@@ -13,16 +13,6 @@ import click
 import numpy as np
 
 
-def _corpus_frames(directory, trajectory):
-    import readcon
-    from readcon_db import ConCorpus
-
-    corpus = ConCorpus(str(directory), readonly=True)
-    for key in corpus.select(traj_id=trajectory):
-        (frame,) = readcon.read_con_string(corpus.get_frame_text(*key))
-        yield frame
-
-
 def draw_thermal_orbit(
     ax,
     geometry,
@@ -40,13 +30,12 @@ def draw_thermal_orbit(
     level = json.loads(level_file.read_text())
     half = False
     if ring_file.suffix == ".con" or trajectory is not None:
-        import readcon
+        from chemparseplot.parse.eon.con_io import read_con_frames, read_corpus_trajectory
 
-        frames = (
-            list(readcon.iter_con(str(ring_file)))
-            if trajectory is None
-            else list(_corpus_frames(ring_file, trajectory))
-        )
+        if trajectory is None:
+            frames = read_con_frames(ring_file)
+        else:
+            frames, _ = read_corpus_trajectory(ring_file, trajectory)
         if not frames:
             raise ValueError("empty readcon orbit")
         half = frames[0].metadata.get("evaluation_counts", {}).get("mode") == "rate"
