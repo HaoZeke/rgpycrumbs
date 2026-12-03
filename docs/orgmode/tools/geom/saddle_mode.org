@@ -1,0 +1,22 @@
+#+TITLE: Draw an unstable molecular mode
+#+OPTIONS: toc:nil
+
+An ASE vibrations cache contains the forces at positive and negative Cartesian
+displacements. Supply the geometry used for those displacements and their
+length in angstroms. This example uses a 0.005 Å central difference.
+
+#+begin_src sh
+rgpycrumbs geom saddle-mode stationary.extxyz hessian --delta 0.005 \
+  --plane xz --output saddle.png --report saddle.json
+#+end_src
+
+The command removes translations and rigid rotations from the mass-weighted
+Hessian. It requires exactly one negative internal eigenvalue. The figure
+shows its Cartesian displacement directions on the saddle geometry.
+The plotted sign is arbitrary. The longest arrow has the displayed length
+specified by ~--arrow-length~. This length is a drawing scale.
+
+The JSON report contains the ordered symbols, atomic masses, original
+positions, mass-normalized Cartesian mode, display vectors and view rotation.
+It also records the signed internal spectrum in inverse centimetres and
+SHA-256 hashes of the geometry and each displaced force record.
