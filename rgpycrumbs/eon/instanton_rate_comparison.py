@@ -38,6 +38,7 @@ def draw_thermal_orbit(
 
     atoms = read(geometry, format="extxyz")
     level = json.loads(level_file.read_text())
+    half = False
     if ring_file.suffix == ".con" or trajectory is not None:
         import readcon
 
@@ -55,11 +56,27 @@ def draw_thermal_orbit(
         if len(set(bead_keys)) != len(frames):
             raise ValueError("orbit contains duplicate bead coordinates")
         positions = []
+        expected_identity = None
         for frame in frames:
             atom_ids = [atom.atom_id for atom in frame.atoms]
             if len(set(atom_ids)) != len(atom_ids):
                 raise ValueError("orbit contains duplicate atom identifiers")
             order = np.argsort(atom_ids)
+            signature = [
+                (
+                    atom_ids[i],
+                    frame.atoms[i].symbol,
+                    frame.atoms[i].mass,
+                    tuple(frame.atoms[i].fixed),
+                )
+                for i in order
+            ]
+            if expected_identity is None:
+                expected_identity = signature
+            elif signature != expected_identity:
+                raise ValueError(
+                    "atom identifiers, masses or fixed masks changed along the orbit"
+                )
             if [
                 frame.atoms[i].symbol for i in order
             ] != atoms.get_chemical_symbols() or not np.isclose(
@@ -68,19 +85,17 @@ def draw_thermal_orbit(
                 raise ValueError("orbit identity or temperature mismatch")
             positions.append(np.asarray(frame.xyz)[order])
         ring = np.stack(positions)
-        if half:
-            ring = np.concatenate((ring, ring[::-1]))
     else:
         ring = np.asarray(json.loads(ring_file.read_text()), dtype=float).reshape(
             -1, len(atoms), 3
         )
-    if len(ring) != level["beads"]:
+    if len(ring) * (2 if half else 1) != level["beads"]:
         raise ValueError("inset orbit and normalized level specify different bead counts")
     # The outgoing half contains the distinct replicas of the reflected orbit.
     from ase import Atoms
     from chemparseplot.plot.kinetics import add_image_inset, render_path_ensemble
 
-    outgoing = ring[: len(ring) // 2 + 1]
+    outgoing = ring if half else ring[: len(ring) // 2 + 1]
     chosen = outgoing[
         np.unique(np.linspace(0, len(outgoing) - 1, count).round().astype(int))
     ]
