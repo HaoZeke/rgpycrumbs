@@ -47,6 +47,8 @@ def internal_modes(atoms, hessian):
     help="Central finite-displacement step in angstrom.",
 )
 @click.option("--plane", type=click.Choice(["xy", "xz", "yz"]), default="xy")
+@click.option("--azimuth", type=float, default=0.0,
+              help="Rotate the view about its vertical axis in degrees.")
 @click.option(
     "--arrow-length",
     default=0.75,
@@ -55,7 +57,7 @@ def internal_modes(atoms, hessian):
 )
 @click.option("--output", required=True, type=click.Path(path_type=Path))
 @click.option("--report", required=True, type=click.Path(path_type=Path))
-def main(geometry, cache, delta, plane, arrow_length, output, report):
+def main(geometry, cache, delta, plane, azimuth, arrow_length, output, report):
     """Plot a first-order saddle from GEOMETRY and its ASE vibrations CACHE."""
     from matplotlib import pyplot as plt
     from xyzrender import render
@@ -81,10 +83,13 @@ def main(geometry, cache, delta, plane, arrow_length, output, report):
     coords = atoms.positions - atoms.get_center_of_mass()
     x, y = (np.eye(3)["xyz".index(c)] for c in plane)
     rotation = np.column_stack([x, y, np.cross(x, y)])
+    theta = np.deg2rad(azimuth)
+    c, s = np.cos(theta), np.sin(theta)
+    rotation = rotation @ np.array([[c, 0, -s], [0, 1, 0], [s, 0, c]])
     positions = coords @ rotation
     vectors = mode * (arrow_length / np.linalg.norm(mode, axis=1).max())
     arrows = [
-        VectorArrow(v, pos, color="#b33127", host_atom=i, draw_on_top=True)
+        VectorArrow(v, pos, color="#b33127", host_atom=i, draw_on_top=True, width=1.1)
         for i, (pos, v) in enumerate(zip(positions, vectors @ rotation, strict=True))
     ]
     with TemporaryDirectory() as tmp:
@@ -108,7 +113,7 @@ def main(geometry, cache, delta, plane, arrow_length, output, report):
         fig.text(
             0.5,
             0.055,
-            f"Longest arrow scaled to {arrow_length:g} Å · {plane} projection",
+            f"Longest arrow scaled to {arrow_length:g} Å",
             ha="center",
             fontsize=8,
         )
