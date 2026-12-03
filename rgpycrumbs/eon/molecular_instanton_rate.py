@@ -154,15 +154,30 @@ def export_observed_ring(
         provenance["mass_source"] = "verified against native seed"
         provenance["source_sha256"]["native_seed"] = digest(native_seed)
     counts = dict(phases)
+    solver = level.get("solver")
     if run_counts is not None:
         meta = json.loads(run_counts.read_text())
         if meta["reference_energy"] != level["reference_energy"]:
             raise ValueError(
                 "the provider counts refer to a different electronic reference"
             )
-        counts["provider_run"] = {"scope": "run", **meta["worker_counts"]}
-        provenance["rgsaddle_revision"] = meta.get("rgsaddle_pin")
+        if meta.get("worker_counts") is not None:
+            counts["provider_run"] = {"scope": "run", **meta["worker_counts"]}
+        run_solver = meta.get("solver")
+        if solver is not None and run_solver is not None and run_solver != solver:
+            raise ValueError("the level and run identify different solvers")
+        if run_solver is not None:
+            solver = run_solver
+        if meta.get("rgsaddle_pin"):
+            if solver is not None and (
+                solver["package"] != "rgsaddle" or solver["revision"] != meta["rgsaddle_pin"]
+            ):
+                raise ValueError("the level and run identify different solvers")
+            provenance["rgsaddle_revision"] = meta["rgsaddle_pin"]
         provenance["source_sha256"]["run_counts"] = digest(run_counts)
+    if solver is not None:
+        provenance["producer"] = solver["package"]
+        provenance["solver"] = solver
     rate, controls = level["rate"], level["controls"]
     lineb = {
         "beads": p,
