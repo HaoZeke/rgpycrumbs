@@ -7,6 +7,7 @@
 
 import hashlib
 import json
+from importlib import import_module
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -63,9 +64,9 @@ def internal_modes(atoms, hessian):
 @click.option("--report", required=True, type=click.Path(path_type=Path))
 def main(geometry, cache, delta, plane, azimuth, arrow_length, output, report):
     """Plot a first-order saddle from GEOMETRY and its ASE vibrations CACHE."""
-    from matplotlib import pyplot as plt
-    from xyzrender import render
-    from xyzrender.types import VectorArrow
+    plt = import_module("matplotlib.pyplot")
+    render = import_module("xyzrender").render
+    VectorArrow = import_module("xyzrender.types").VectorArrow
 
     atoms = read(geometry)
     records = [
