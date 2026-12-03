@@ -17,7 +17,9 @@ def test_coordinate_match_precedence_and_undefined_turning_direction(tmp_path):
     ]
     journal = tmp_path / "observations.jsonl"
     journal.write_text("\n".join(map(json.dumps, rows)))
-    report = archived_ring_report({"temperature": 120.0, "full_period": 2.0}, ring, [1.0], [journal])
+    report = archived_ring_report(
+        {"temperature": 120.0, "full_period": 2.0}, ring, [1.0], [journal]
+    )
     assert report["coordinate_matches"] == {"exact": 2, "rounded": 1}
     assert report["turning_bead_parallel_over_gradient"] is None
     assert report["turning_bead_perpendicular_over_gradient"] is None
