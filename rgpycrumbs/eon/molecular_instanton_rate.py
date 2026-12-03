@@ -12,6 +12,8 @@ import click
 import numpy as np
 from scipy import constants
 
+from rgpycrumbs._aux import sha256_file
+
 
 def log_inertia_det(positions, masses):
     """Inertia of a molecule or full ring, with each replica weighted by 1/P."""
@@ -91,7 +93,6 @@ def export_observed_ring(
     path, level, atoms, ring, observations, end, inputs, run_counts=None, native_seed=None
 ):
     """Write the last measured rate gradients of a Rust LI level as a readcon orbit."""
-    import hashlib
     from collections import Counter, deque
     from itertools import islice
 
@@ -140,18 +141,10 @@ def export_observed_ring(
     if not np.isfinite(gradients).all() or not np.isfinite(energies).all():
         raise ValueError("expected measured finite energy and gradient at every bead")
 
-    def digest(source):
-        # hashlib.file_digest needs Python 3.11; the package supports 3.10.
-        h = hashlib.sha256()
-        with source.open("rb") as f:
-            for chunk in iter(lambda: f.read(1 << 20), b""):
-                h.update(chunk)
-        return h.hexdigest()
-
     provenance = {
         "producer": "rgsaddle",
         "representation": "exported measured rate orbit",
-        "source_sha256": {k: digest(v) for k, v in inputs.items()},
+        "source_sha256": {k: sha256_file(v) for k, v in inputs.items()},
         "reference_energy_eV": level["reference_energy"],
         "level": level["level"],
     }
@@ -167,7 +160,7 @@ def export_observed_ring(
                 "native seed species, isotope masses or electronic reference disagree with the export"
             )
         provenance["mass_source"] = "verified against native seed"
-        provenance["source_sha256"]["native_seed"] = digest(native_seed)
+        provenance["source_sha256"]["native_seed"] = sha256_file(native_seed)
     counts = dict(phases)
     if origins or counted:
         provider = {"scope": "energy_level", "requests": total}
@@ -201,7 +194,7 @@ def export_observed_ring(
             ):
                 raise ValueError("the level and run identify different solvers")
             provenance["rgsaddle_revision"] = meta["rgsaddle_pin"]
-        provenance["source_sha256"]["run_counts"] = digest(run_counts)
+        provenance["source_sha256"]["run_counts"] = sha256_file(run_counts)
     if solver is not None:
         provenance["producer"] = solver["package"]
         provenance["solver"] = solver
