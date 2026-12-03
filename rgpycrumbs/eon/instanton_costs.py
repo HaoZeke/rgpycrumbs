@@ -9,6 +9,7 @@ import csv
 from pathlib import Path
 
 import click
+from chemparseplot.plot.evaluation_costs import plot_evaluation_costs
 
 
 @click.command()
@@ -21,8 +22,6 @@ def main(attempts, plot):
     search, output and rate. Each count uses the boundary declared for its
     series. Keep Hessian evaluations and cache hits in the supporting data.
     """
-    from chemparseplot.plot.evaluation_costs import plot_evaluation_costs
-
     with attempts.open(newline="") as source:
         figure = plot_evaluation_costs(csv.DictReader(source))
     figure.savefig(plot, dpi=300)
