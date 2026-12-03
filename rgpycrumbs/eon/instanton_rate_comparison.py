@@ -2,7 +2,7 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["ase", "readcon", "click", "numpy", "scipy", "matplotlib", "xyzrender>=0.3", "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@25e35124c335ce7446f3e4a29658a062142bdb1c"]
+# dependencies = ["ase", "readcon", "click", "numpy", "scipy", "matplotlib", "xyzrender>=0.3", "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@ae9897e47c1ee72777832f6d68b70239ad1880a5"]
 # ///
 
 import csv
@@ -49,8 +49,7 @@ def draw_thermal_orbit(
         )
     if len(ring) != level["beads"]:
         raise ValueError("inset orbit and normalized level specify different bead counts")
-    # One opaque turning-point replica and translucent replicas along the
-    # outgoing half of the orbit, drawn by xyzrender.
+    # The outgoing half contains the distinct replicas of the reflected orbit.
     from ase import Atoms
     from chemparseplot.plot.kinetics import add_image_inset, render_path_ensemble
 
@@ -59,7 +58,9 @@ def draw_thermal_orbit(
         np.unique(np.linspace(0, len(outgoing) - 1, count).round().astype(int))
     ]
     image = render_path_ensemble(
-        [Atoms(atoms.get_chemical_symbols(), positions=x) for x in chosen]
+        [Atoms(atoms.get_chemical_symbols(), positions=x) for x in chosen],
+        reference=atoms,
+        color="gray",
     )
     add_image_inset(
         ax, image, bounds, f"{label} orbit, {level['temperature_K']:.0f} K".strip()
