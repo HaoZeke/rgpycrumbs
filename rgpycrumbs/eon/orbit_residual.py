@@ -62,7 +62,9 @@ def euclidean_force_residual(
     else:
         omega = 2 * np.pi * np.fft.rfftfreq(len(positions), d=period / len(positions))
         accel = np.fft.irfft(
-            -(omega[:, None] ** 2) * np.fft.rfft(positions, axis=0), n=len(positions), axis=0
+            -(omega[:, None] ** 2) * np.fft.rfft(positions, axis=0),
+            n=len(positions),
+            axis=0,
         )
     # kg Å/s² to eV/Å introduces two angstrom-to-metre factors.
     return (
