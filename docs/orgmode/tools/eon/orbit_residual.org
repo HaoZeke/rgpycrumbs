@@ -63,3 +63,35 @@ rgpycrumbs eon orbit-residual lineb-orbit.con --compare-discretizations
 With ~--compare-discretizations~ and ~--tolerance~, each discretization
 reports whether its maximum force residual meets the threshold. Both
 checks use the same Cartesian force observations.
+
+* Recorded Cartesian gradients
+
+For a fixed-energy solver that writes JSON arrays, supply its energy-level
+JSONL, Cartesian bead array (Å), and one or more energy/gradient journals.
+The path JSON supplies the ordered atomic masses in u.
+
+#+begin_src sh
+rgpycrumbs eon archived-ring-residual levels.jsonl beads_cartesian.json \
+    evaluations.jsonl --mep path.json --index 0
+#+end_src
+
+Each journal row contains ~positions_angstrom~ and ~gradient_eV_per_angstrom~
+in the same atom order as the beads. The command first matches every Cartesian
+component exactly. If an exact match is absent it accepts one distinct recorded
+geometry whose coordinates round to the same nine decimal places in Å.
+It reports both counts under ~coordinate_matches~. Missing or ambiguous matches
+and conflicting gradients at identical coordinates are errors.
+
+The finite-bead residual uses the full period in ~rate.period~, then ~full_period~
+(both in Å √(u/eV)), or derives it from ~temperature~ in kelvin. The maximum
+and RMS use all atoms, Cartesian components and beads. At bead zero, the report
+projects the residual along and perpendicular to the potential gradient after
+dividing both vectors by the square roots of the atomic masses. The two ratios
+use the norm of that weighted gradient. They are JSON ~null~ when its norm is
+zero. Matching and force analysis require no potential calls.
+
+#+BEGIN_EXPORT rst
+.. click:: rgpycrumbs.eon.archived_ring_residual:main
+   :prog: rgpycrumbs eon archived-ring-residual
+   :nested: full
+#+END_EXPORT
