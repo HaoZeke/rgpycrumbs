@@ -59,6 +59,7 @@ eOn configuration options are not listed here. The option schema is published wi
 - [Method comparisons](https://rgpycrumbs.rgoswami.me/tools/chemgp/method_comparisons): method costs against GPRidge on the same reactions
 - [ORCA tools](https://rgpycrumbs.rgoswami.me/tools/orca/): ORCA helpers
 - [ORCA input generator](https://rgpycrumbs.rgoswami.me/tools/orca/generate_orca_input): write ORCA input
+- [Observed ring rate](https://rgpycrumbs.rgoswami.me/tools/orca/observed_ring_rate): reconstruct a rate from ORCA gradients
 - [Geometry processing](https://rgpycrumbs.rgoswami.me/tools/geom/): alignment and fragments
 - [alignment](https://rgpycrumbs.rgoswami.me/tools/geom/alignment): structure alignment
 - [detect-fragments](https://rgpycrumbs.rgoswami.me/tools/geom/detect_fragments): fragment detection

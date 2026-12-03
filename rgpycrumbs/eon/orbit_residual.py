@@ -9,7 +9,6 @@ evaluates those same geometries independently of the instanton optimization.
 # dependencies = ["ase", "click", "numpy", "readcon", "scipy"]
 # ///
 
-import hashlib
 import importlib
 import importlib.util
 import json
@@ -17,6 +16,8 @@ from pathlib import Path
 
 import click
 import numpy as np
+
+from rgpycrumbs._aux import sha256_file
 
 
 def euclidean_force_residual(
@@ -478,10 +479,7 @@ def main(
                 )
             )
         decomposition = decompose_fourier_residual(xyz[:, mobile], spectral, masses)
-        with band.open("rb") as orbit:
-            decomposition["orbit_sha256"] = hashlib.file_digest(
-                orbit, "sha256"
-            ).hexdigest()
+        decomposition["orbit_sha256"] = sha256_file(band)
         result["fourier_residual_decomposition"] = decomposition
     if tolerance is not None:
         result.update(

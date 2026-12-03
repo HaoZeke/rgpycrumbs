@@ -5,7 +5,6 @@
 # dependencies = ["ase", "click", "numpy", "readcon", "scipy"]
 # ///
 
-import hashlib
 import json
 import re
 import tarfile
@@ -20,6 +19,8 @@ from scipy.optimize import minimize_scalar
 from scipy.sparse import block_diag, bmat, coo_matrix, csc_matrix, eye, kron
 from scipy.sparse.linalg import splu
 
+from rgpycrumbs._aux import ensure_import, sha256_file
+
 
 def projected_logdet(hessian, null_vectors):
     """Log absolute determinant on the orthogonal complement of the given columns."""
@@ -31,16 +32,11 @@ def projected_logdet(hessian, null_vectors):
     return float(np.log(np.abs(splu(bordered).U.diagonal())).sum())
 
 
-def sha256(path):
-    with path.open("rb") as handle:
-        return hashlib.file_digest(handle, "sha256").hexdigest()
-
-
 def image_observations(archive, launches, band, orbit, step):
     d = band[0].xyz.size
     n = len(orbit)
     energies = np.full(n, np.nan)
-    from ase.io.orca import read_geom_orcainp
+    read_geom_orcainp = ensure_import("ase.io.orca").read_geom_orcainp
 
     turning = {}
     for bead in (0, n // 2):
@@ -63,7 +59,11 @@ def image_observations(archive, launches, band, orbit, step):
             phase = row["phase"]
             matched_beads = []
             if phase == "pre_rate":
-                text = raw.extractfile(row["launch"] + "/input.inp").read().decode()
+                deck = raw.extractfile(row["launch"] + "/input.inp")
+                if deck is None:
+                    raise ValueError("missing native ORCA input deck")
+                with deck:
+                    text = deck.read().decode()
                 geometry = read_geom_orcainp(
                     StringIO(re.sub(r"(?im)^\*\s+xyz\s+", "*xyz ", text))
                 )
@@ -188,8 +188,8 @@ def inertia_logdet(positions, masses):
 @click.argument("reactant_geometry", type=click.Path(exists=True, path_type=Path))
 def main(case, reactant_spectrum, reactant_geometry):
     """Read a native reflected ORCA CASE, reactant spectrum and minimum XYZ."""
-    import readcon
-    from ase.io import read
+    readcon = ensure_import("readcon")
+    read = ensure_import("ase.io").read
 
     inputs = {
         name: case / name
@@ -205,7 +205,7 @@ def main(case, reactant_spectrum, reactant_geometry):
     inputs.update(
         reactant_spectrum=reactant_spectrum, reactant_geometry=reactant_geometry
     )
-    hashes = {k: sha256(v) for k, v in inputs.items()}
+    hashes = {k: sha256_file(v) for k, v in inputs.items()}
     audit = json.loads(inputs["orbit-launches.json"].read_bytes())
     for name in ("native.json", "lineb.con", "lineb-orbit.con", "engrad-launches.tgz"):
         if audit["input_sha256"][name] != hashes[name]:

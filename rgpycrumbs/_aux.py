@@ -1,4 +1,5 @@
 import contextlib
+import hashlib
 import importlib
 import logging
 import os
@@ -9,6 +10,15 @@ import warnings
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
+
+def sha256_file(path: Path) -> str:
+    """Hash a file without loading its contents into memory."""
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
 
 # ---------------------------------------------------------------------------
 # Dependency registry
