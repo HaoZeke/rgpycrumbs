@@ -104,3 +104,17 @@ meaning for both input formats.
    :prog: rgpycrumbs eon instanton-rate-comparison
    :nested: full
 #+END_EXPORT
+
+* Evaluation costs
+
+Keep one CSV row per attempted temperature. Use =method=, =temperature_K=,
+=outcome=, =search=, =output= and =rate=. Use =returned_rate= or =refused=
+for the outcome. Record the counting boundary alongside each method. For
+example, an accepted driver evaluation, a potential request, and a cache
+miss measure different work. Keep electronic Hessian calls as a separate
+observable. The cumulative curve includes refused runs; the median describes
+the whole cost of a successful attempt.
+
+#+begin_src sh
+uvx --from rgpycrumbs rgpycrumbs eon instanton-costs attempts.csv --plot costs.pdf
+#+end_src
