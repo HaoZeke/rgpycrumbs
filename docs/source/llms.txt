@@ -62,6 +62,7 @@ eOn configuration options are not listed here. The option schema is published wi
 - [Geometry processing](https://rgpycrumbs.rgoswami.me/tools/geom/): alignment and fragments
 - [alignment](https://rgpycrumbs.rgoswami.me/tools/geom/alignment): structure alignment
 - [detect-fragments](https://rgpycrumbs.rgoswami.me/tools/geom/detect_fragments): fragment detection
+- [saddle-mode](https://rgpycrumbs.rgoswami.me/tools/geom/saddle_mode): draw the measured unstable mode of a molecular saddle
 - [UMA AOTI packages](https://rgpycrumbs.rgoswami.me/tools/uma/): compiled UMA packages
 - [prepare-aoti](https://rgpycrumbs.rgoswami.me/tools/uma/prepare_aoti): compile a package when none is cached
 - [aoti-cache](https://rgpycrumbs.rgoswami.me/tools/uma/aoti_cache): cache layout and lookup
