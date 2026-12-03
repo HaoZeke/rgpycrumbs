@@ -2306,6 +2306,28 @@ rgpycrumbs eon instanton-rate-comparison markers.csv harmonic_rates.csv \
     --series LI-NEB rate.json --plot rates.pdf > comparison.csv
 ```
 
+The molecule inset overlays the measured equilibrium geometry and the outgoing
+half of the optimized tunneling orbit. The opaque molecule is the reactant.
+The translucent gray replicas show the path at the temperature recorded in
+the rate file. For CON input the dispatcher uses readcon atom identifiers and
+checks the temperature and bead count against the normalized rate. Supply `atom_id`
+in the equilibrium extxyz when the orbit uses nonsequential identifiers.
+For sequential identifiers the reference rows follow identifier order. The
+minimum and saddle spectra supply the harmonic reference curves.
+
+```shell
+uvx --from rgpycrumbs rgpycrumbs eon instanton-rate-comparison markers.csv harmonic.csv \
+    --series LI-NEB rate.json --spectra minimum.json saddle.json \
+    --orbit reactant.extxyz ring.con orbit-rate.json --orbit-label i-PI \
+    --plot rates.pdf > comparison.csv
+```
+
+For an indexed collection, supply the corpus directory in place of
+`ring.con` and add `--orbit-trajectory ID`. The plotter opens readcon-db in
+read-only mode, selects the trajectory, and reads each stored CON frame with
+readcon. Atom and bead identifiers and the recorded temperature have the same
+meaning for both input formats.
+
 ```rst
 .. click:: rgpycrumbs.eon.molecular_instanton_rate:main
    :prog: rgpycrumbs eon molecular-instanton-rate
