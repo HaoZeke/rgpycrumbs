@@ -2,7 +2,7 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["ase", "readcon", "readcon-db", "click", "numpy", "scipy", "matplotlib", "xyzrender>=0.3", "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@ae9897e47c1ee72777832f6d68b70239ad1880a5"]
+# dependencies = ["ase", "readcon", "readcon-db", "click", "numpy", "scipy", "matplotlib", "xyzrender>=0.3", "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@44c2e7d3dbde0776070ba93c1315271e48776b21"]
 # ///
 
 import csv
