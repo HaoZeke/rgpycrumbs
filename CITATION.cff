@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use rgpycrumbs, please cite it as below."
 type: software
 title: rgpycrumbs
-version: "1.14.0"
-date-released: "2026-11-05"
+version: "1.15.0"
+date-released: "2026-12-03"
 authors:
   - family-names: Goswami
     given-names: Rohit
