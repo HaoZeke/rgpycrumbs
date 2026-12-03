@@ -4,6 +4,9 @@ rgpycrumbs 1.15.0 (2026-12-03)
 Added
 -----
 
+- Reconstruct the i-PI molecular rate from archived bead energies and frequencies,
+  check the printed precision of each partition factor, and verify the omitted
+  phase mode against its checkpoint with ``eon ipi-molecular-rate``.
 - Match native i-PI orbit observations to measured gradients with
   ``eon ipi-orbit-observations``. Reconstruct a reflected molecular rate
   from archived ORCA gradients with ``orca observed-ring-rate``.
