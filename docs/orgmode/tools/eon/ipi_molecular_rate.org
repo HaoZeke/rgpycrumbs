@@ -62,3 +62,75 @@ largest absolute overlap, the signed frequency omitted from the native
 partition and the number of retained unstable modes. A near-unit overlap
 at the omitted index identifies the phase mode even when its finite-grid
 frequency is negative. The check requires no new force evaluations.
+
+** Reconstructing the archived factors
+
+For a half-ring archive, pass its root directory to =--raw-case=. It
+contains =ring.con= and one independent energy observation per stored
+bead in =validation-gradients.jsonl=. The =native= subdirectory contains
+=minimum.xyz=, the masses in =reactant.xml=, the energy reference and
+temperature in =parameters.json=, the reactant Hessian eigenvalues in
+=reactant/eigenvalues_reactant.dat= and the signed ring frequencies in
+=instanton/freq.dat=. The two partition reports supply the rounded
+numbers against which the reconstruction is compared.
+
+#+begin_src shell
+rgpycrumbs eon ipi-molecular-rate native/reactant.out native/instanton.out \
+  --raw-case . --check-native-rounding > native/raw-reconstruction.json
+#+end_src
+
+The =raw_reconstruction= object reports the mass-weighted spring norm,
+rotational inertia ratio, reactant and instanton fluctuation factors,
+potential and spring contributions to the action, and the rate in inverse
+seconds. It records the input hashes and the number of measured energies
+read. Reconstruction requires zero new potential evaluations.
+
+The full ring consists of the stored ordered half followed by its
+reverse. The frequency file uses the i-PI 3.3.1 writer convention of
+3×10¹⁰ Hz per cm⁻¹. Within the nonrigid spectrum the unstable mode is
+retained, and the next ordered mode supplies the imaginary-time
+translation. That projected phase frequency may be positive, negative or
+zero. Its signed value is checked against the native printed deletion.
+The remaining internal spectrum must contain one negative mode. The
+frequency file begins with six rigid zeros. The native temperature
+unit is 3.1668152×10⁻⁶ hartree per kelvin. The reported rates retain the
+SI Boltzmann and Planck constants for the conversion to inverse seconds.
+
+Each =native_rounding= entry gives the numerical interval allowed by the
+precision of the corresponding table entries. Ratios and the log rate
+propagate the rounding of their component factors. The optional
+=--check-native-rounding= flag returns a nonzero exit status if any
+reconstructed quantity lies outside its interval.
+
+
+When the native checkpoint is available, supply the independently
+computed phase-mode report alongside the raw inputs.
+
+#+begin_src shell
+rgpycrumbs eon ipi-molecular-rate case/native/reactant.out case/native/instanton.out \
+  --raw-case case --phase-evidence case/native/phase-mode.json --check-native-rounding
+#+end_src
+
+This checks the checkpoint, native partition report and exported
+frequency hashes against the eigenvector report. The output gives the
+absolute overlap of the deleted eigenvector with the mass-weighted path
+tangent, its square, and whether that mode has the largest overlap. Use
+the measured overlaps to interpret a signed phase frequency.
+
+The raw report also gives the finite-bead thermodynamic tunneling energy.
+With bead coordinates fixed, the potential contribution to the discrete
+dimensionless action is proportional to inverse temperature β, while the
+spring contribution is proportional to 1/β. Taking the β derivative gives
+
+#+BEGIN_EXPORT rst
+.. math::
+
+   E_\mathrm{tun}-E_\mathrm{ref}
+     = k_\mathrm{B} T (S_\mathrm{pot}/\hbar-S_\mathrm{spring}/\hbar).
+#+END_EXPORT
+
+=finite_bead_tunneling_energy= reports that energy difference in eV,
+the native electronic reference, their sum and the i-PI thermal energy
+used in the conversion. A depth below a saddle requires a separately
+measured saddle energy on the same surface and electronic energy scale.
+The estimator uses the archived bead energies and coordinates.
