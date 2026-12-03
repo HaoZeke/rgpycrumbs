@@ -11,6 +11,7 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
+
 def sha256_file(path: Path) -> str:
     """Hash a file without loading its contents into memory."""
     digest = hashlib.sha256()
