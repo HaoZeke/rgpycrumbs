@@ -8,6 +8,17 @@ imaginary-time derivative of the position. Output includes both the largest
 absolute component and the root mean square across components and beads,
 in eV/Å.
 
+* Model orbits
+
+For a model with reduced units, ~eon model-orbit-residual~ reads an equal-time Cartesian CSV and takes the full orbit period in those units. Supply one mass for each named coordinate. The surface program receives the coordinates as positional arguments and writes one CSV row containing the energy followed by the Cartesian potential gradient. The command evaluates each bead separately and reports both finite-bead and Fourier force residuals, including the maximum component, its bead index, and the RMS over all components and beads.
+
+For an orbit with columns ~x~ and ~y~, unit masses, and a measured half-period of 8.143223, the command is
+
+#+begin_src sh
+rgpycrumbs eon model-orbit-residual ring.csv --coordinate x --coordinate y \
+  --mass 1 --mass 1 --period 16.286446 --surface-command './lineb_muller_brown surface'
+#+end_src
+
 * Inputs
 
 Supply a readcon band containing a complete thermal period, with one
@@ -47,8 +58,10 @@ in each rate bead. Omit the force provider to read these measurements, convert
 the gradient to a force and use twice the recorded half-period. The report
 gives the finite-bead force residual, its cost of zero additional potential
 calls and the number of observed beads. ~--compare-discretizations~ adds the
-Fourier residual from the same measured gradients. A separate force provider
-uses the thermal period from the physical constants and the reported temperature.
+Fourier residual from the same measured gradients. Independent provider evaluations on the same eOn orbit use the same
+recorded period. For an i-PI half-ring or a full trajectory without eOn
+timing metadata, the thermal period comes from the physical constants
+and the reported temperature.
 
 #+begin_src sh
 rgpycrumbs eon orbit-residual lineb-orbit.con --compare-discretizations
@@ -95,3 +108,25 @@ zero. Matching and force analysis require no potential calls.
    :prog: rgpycrumbs eon archived-ring-residual
    :nested: full
 #+END_EXPORT
+
+* Tangential and normal forces
+
+For a full readcon period carrying measured gradients, run
+
+#+begin_src sh
+rgpycrumbs eon orbit-residual lineb-orbit.con --decompose-residual
+#+end_src
+
+At each moving bead the command differentiates the periodic Cartesian Fourier
+interpolant and normalizes the velocity in mass-weighted coordinates. It
+projects the Fourier residual divided by the square root of the masses onto
+this tangent and its orthogonal complement. Multiplication by the square root
+of the masses returns both projections to Cartesian force units. Their maxima
+and RMS values use the same moving beads. The normal fraction is the sum of
+squared normal components divided by the total, both in the inverse mass metric.
+
+The ~zero_velocity_beads~ list identifies samples where the tangent is
+undefined to Fourier roundoff, including turning points sampled exactly.
+The original residual still includes every bead. The projection cites the
+SHA-256 of the input orbit. With recorded gradients, it uses zero additional
+surface evaluations.
