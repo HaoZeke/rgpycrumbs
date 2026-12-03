@@ -15,6 +15,13 @@ jobs:
         # Validate the proposed release commit and its reachable tags.
         ref: ${{ github.event.pull_request.head.sha || github.sha }}
         fetch-depth: 0
+    - name: Prepare the proposed release for Cocogitto
+      if: startsWith(github.head_ref || github.ref_name, 'release/')
+      env:
+        RELEASE_BRANCH: ${{ github.head_ref || github.ref_name }}
+      run: |
+        git switch -C "$RELEASE_BRANCH" HEAD
+        cargo install --locked cocogitto@7.0.0
     - name: Version copies match the tag
       run: python3 scripts/check_version.py
     - name: Install uv
