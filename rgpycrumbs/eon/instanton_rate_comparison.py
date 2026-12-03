@@ -2,7 +2,7 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["ase", "readcon", "readcon-db", "click", "numpy", "scipy", "matplotlib", "xyzrender>=0.3", "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@44c2e7d3dbde0776070ba93c1315271e48776b21"]
+# dependencies = ["ase", "readcon", "readcon-db", "click", "numpy", "scipy", "matplotlib", "xyzrender>=0.3.8", "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@44c2e7d3dbde0776070ba93c1315271e48776b21"]
 # ///
 
 import csv
@@ -73,6 +73,26 @@ def draw_thermal_orbit(
             ]
             if expected_identity is None:
                 expected_identity = signature
+                ordered_ids = [item[0] for item in signature]
+                id_key = next(
+                    (key for key in ("atom_id", "id") if key in atoms.arrays), None
+                )
+                if id_key is not None:
+                    lookup = {
+                        atom_id: i for i, atom_id in enumerate(atoms.arrays[id_key])
+                    }
+                    if len(lookup) != len(atoms) or set(lookup) != set(ordered_ids):
+                        raise ValueError(
+                            "equilibrium atom identifiers disagree with the orbit"
+                        )
+                    atoms = atoms[[lookup[atom_id] for atom_id in ordered_ids]]
+                elif ordered_ids not in (
+                    list(range(len(atoms))),
+                    list(range(1, len(atoms) + 1)),
+                ):
+                    raise ValueError(
+                        "nonsequential orbit identifiers require atom_id in the equilibrium extxyz"
+                    )
             elif signature != expected_identity:
                 raise ValueError(
                     "atom identifiers, masses or fixed masks changed along the orbit"
