@@ -1,3 +1,18 @@
+rgpycrumbs 1.15.0 (2026-12-03)
+==============================
+
+Added
+-----
+
+- Normalize molecular instanton rates with ``eon molecular-instanton-rate``, compare rates at matching inverse temperatures with ``eon instanton-rate-comparison``, and compare evaluation counts with ``eon instanton-costs``.
+- Add ``rgpycrumbs eon harmonic-diffusivity`` to map HTST and qq-HTST hop rates onto log10 diffusivity (cm²/s) against a reference CSV.
+- Compute classical and quasi-quantum harmonic transition-state rates from signed vibrational spectra.
+- Draw an isolated molecular saddle’s unstable mode from its ASE force-displacement cache with ``geom saddle-mode``.
+- The eon orbit-residual command measures the periodic Euclidean force residual of an instanton path and reports independent validation costs.
+- ``plt-neb --source traj`` reads a gpridge band from ``band.con`` or its corpus ``band.con.corpus`` through readcon, and ``--augment-observations`` adds oracle evaluations to the landscape surface from a readcon-db observation archive (gpridge ``obs-archive``) or an HDF5 file with ``/training``. ``--source hdf5`` also takes a gpridge ``band.h5`` written with ``--full-h5`` or by an older run.
+- ``rgpycrumbs qmcpack`` draws QMCPACK output through chemparseplot: ``plt-timers`` (an icicle of the stack timer profile from standard output or ``info.xml``, and with ``--against`` a diff of two runs matched by path on inclusive time), ``plt-energy`` (the energy trace of a ``scalar.dat`` or ``dmc.dat`` with its equilibration cut, block means and blocking plateau, and the DMC population), ``plt-scaling`` (strong or weak scaling from JSON-lines run records, with bars from repeats), ``plt-walkers`` (one panel per timer against walker count) and ``plt-timestep`` (a time-step extrapolation with a supplied fit band and proposed points).
+
+
 rgpycrumbs 1.14.0 (2026-11-04)
 ==============================
 
@@ -43,7 +58,7 @@ Developer
 - Coverage runs the ``ptm`` tests and combines their data with the other environments. (coverage-ptm)
 - Mesa lavapipe is installed before the polyhedral template matching tests.
   The Open Visualization Tool can then render without a graphics processor. (coverage-software-vulkan)
-- ``AGENTS.md`` lists the install commands and the test commands.
+- Document the installation and test commands for contributors.
   It also lists the lint commands and the documentation commands.
   Common tasks point at a guide or a page.
   The file records the pitfalls.
