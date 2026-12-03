@@ -47,8 +47,12 @@ def internal_modes(atoms, hessian):
     help="Central finite-displacement step in angstrom.",
 )
 @click.option("--plane", type=click.Choice(["xy", "xz", "yz"]), default="xy")
-@click.option("--azimuth", type=float, default=0.0,
-              help="Rotate the view about its vertical axis in degrees.")
+@click.option(
+    "--azimuth",
+    type=float,
+    default=0.0,
+    help="Rotate the view about its vertical axis in degrees.",
+)
 @click.option(
     "--arrow-length",
     default=0.75,
