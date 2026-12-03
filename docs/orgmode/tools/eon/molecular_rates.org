@@ -77,7 +77,9 @@ The molecule inset overlays the measured equilibrium geometry and the outgoing
 half of the optimized tunneling orbit. The opaque molecule is the reactant.
 The translucent gray replicas show the path at the temperature recorded in
 the rate file. For CON input the dispatcher uses readcon atom identifiers and
-checks the temperature and bead count against the normalized rate. The
+checks the temperature and bead count against the normalized rate. Supply =atom_id=
+in the equilibrium extxyz when the orbit uses nonsequential identifiers.
+For sequential identifiers the reference rows follow identifier order. The
 minimum and saddle spectra supply the harmonic reference curves.
 
 #+begin_src sh
