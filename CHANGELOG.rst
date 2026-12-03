@@ -4,6 +4,9 @@ rgpycrumbs 1.15.0 (2026-12-03)
 Added
 -----
 
+- Match native i-PI orbit observations to measured gradients with
+  ``eon ipi-orbit-observations``. Reconstruct a reflected molecular rate
+  from archived ORCA gradients with ``orca observed-ring-rate``.
 - Normalize molecular instanton rates with ``eon molecular-instanton-rate``, compare rates at matching inverse temperatures with ``eon instanton-rate-comparison``, and compare evaluation counts with ``eon instanton-costs``.
 - Add ``rgpycrumbs eon harmonic-diffusivity`` to map HTST and qq-HTST hop rates onto log10 diffusivity (cm²/s) against a reference CSV.
 - Compute classical and quasi-quantum harmonic transition-state rates from signed vibrational spectra.
