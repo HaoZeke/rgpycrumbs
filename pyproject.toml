@@ -182,6 +182,9 @@ ban-relative-imports = "all"
 "rgpycrumbs/eon/instanton_rate_comparison.py" = [
   "PLC0415",
 ] # PEP 723 CLI script, deferred optional imports
+"rgpycrumbs/eon/ipi_molecular_rate.py" = [
+  "PLC0415",
+] # Raw archive reconstruction loads its optional scientific dependencies on use.
 "rgpycrumbs/eon/molecular_instanton_rate.py" = [
   "PLC0415",
 ] # PEP 723 CLI script, deferred optional imports
