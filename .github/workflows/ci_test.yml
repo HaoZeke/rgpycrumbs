@@ -28,7 +28,7 @@ jobs:
       # Feature extras were dropped (PEP 723 / ensure_import). Install marker
       # deps with --with so uv tests still cover interpolation + align suites.
       - name: Run interpolation tests
-        run: uv run --extra test --with "scipy>=1.11" pytest -m interpolation
+        run: uv run --extra test --with "scipy>=1.11" --with "readcon>=0.18" pytest -m interpolation
       - name: Run align tests
         run: uv run --extra test --with "ase>=3.22" --with "scipy>=1.11" pytest -m align
       - name: Run instanton tests
