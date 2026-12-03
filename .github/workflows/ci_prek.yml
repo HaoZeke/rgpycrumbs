@@ -12,6 +12,8 @@ jobs:
     steps:
     - uses: actions/checkout@v4
       with:
+        # Validate the proposed release commit and its reachable tags.
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
         fetch-depth: 0
     - name: Version copies match the tag
       run: python3 scripts/check_version.py
