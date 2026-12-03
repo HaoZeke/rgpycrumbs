@@ -25,16 +25,27 @@ def fields(lines, heading):
     raise ValueError(f"missing i-PI partition table {heading}")
 
 
+def report_value(pattern, text, field):
+    match = re.search(pattern, text)
+    if match is None:
+        raise ValueError(f"missing i-PI {field}")
+    return match[1]
+
+
 def molecular_rate(minimum, orbit):
     """Use the native log(Qvib*N) convention with a shared reactant energy zero."""
     constants = importlib.import_module("scipy.constants")
     rlines, ilines = minimum.splitlines(), orbit.splitlines()
     rtemp, itemp = [
-        float(re.search(r"Temperature:\s+([\d.eE+-]+) K", text)[1])
+        float(report_value(r"Temperature:\s+([\d.eE+-]+) K", text, "temperature"))
         for text in (minimum, orbit)
     ]
-    nbeads = int(re.search(r"Instanton rate\. Nbeads (\d+)", orbit)[1])
-    nreact = int(re.search(r"Reactants\. Nbeads (\d+)", minimum)[1])
+    nbeads = int(
+        report_value(r"Instanton rate\. Nbeads (\d+)", orbit, "orbit bead count")
+    )
+    nreact = int(
+        report_value(r"Reactants\. Nbeads (\d+)", minimum, "reactant bead count")
+    )
     if nreact != nbeads or not np.isclose(rtemp, itemp, rtol=1e-12) or itemp <= 0:
         raise ValueError(
             "reactant and orbit require matching temperature and full ring size"

@@ -252,7 +252,7 @@ def main(
         table = np.genfromtxt(images, delimiter=",", names=True)
         cols = [
             k.removeprefix("gradient_")
-            for k in table.dtype.names
+            for k in (table.dtype.names or ())
             if k.startswith("gradient_")
         ]
         if not cols:

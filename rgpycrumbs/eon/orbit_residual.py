@@ -134,16 +134,20 @@ def observed_eon_forces(frames):
         period = 2 * half * unit_seconds
         period_source = "twice the recorded eOn half-period"
     else:
+
+        def positive_parameter(key: str) -> float:
+            value = lineb.get(key)
+            if (
+                not isinstance(value, (float, int))
+                or not np.isfinite(value)
+                or value <= 0
+            ):
+                raise click.UsageError(f"expected positive finite eOn {key}")
+            return float(value)
+
         hbar, kb, temperature = (
-            lineb.get(key) for key in ("hbar", "boltzmann", "temperature")
+            positive_parameter(key) for key in ("hbar", "boltzmann", "temperature")
         )
-        if not all(
-            isinstance(value, (float, int)) and np.isfinite(value) and value > 0
-            for value in (hbar, kb, temperature)
-        ):
-            raise click.UsageError(
-                "eOn metadata must supply a half-period or configured hbar, boltzmann and temperature"
-            )
         period = hbar / (kb * temperature) * unit_seconds
         period_source = "eOn configured hbar, boltzmann and temperature"
     rows = []
