@@ -170,7 +170,8 @@ def export_observed_ring(
             solver = run_solver
         if meta.get("rgsaddle_pin"):
             if solver is not None and (
-                solver["package"] != "rgsaddle" or solver["revision"] != meta["rgsaddle_pin"]
+                solver["package"] != "rgsaddle"
+                or solver["revision"] != meta["rgsaddle_pin"]
             ):
                 raise ValueError("the level and run identify different solvers")
             provenance["rgsaddle_revision"] = meta["rgsaddle_pin"]
