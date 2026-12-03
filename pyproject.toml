@@ -164,23 +164,30 @@ ban-relative-imports = "all"
   "PLR2004",
 ] # lazy loading pattern
 "rgpycrumbs/cli.py" = [ "PLC0415" ] # deferred lock/config imports in dispatch
-"rgpycrumbs/kinetics.py" = [ "PLC0415" ] # scipy is optional, imported on use
 "rgpycrumbs/config.py" = [
   "PLC0415", # deferred tomllib
   "UP038",   # isinstance tuples kept for 3.10
 ]
 "rgpycrumbs/eon/__init__.py" = [ "F401", "PLC0415", "PLE0604" ]
 "rgpycrumbs/eon/_mlflow/log_params.py" = [ "PLC0415" ]
-"rgpycrumbs/eon/harmonic_rates.py" = [ "PLC0415" ] # PEP 723 CLI script, deferred optional imports
-"rgpycrumbs/eon/instanton_rate_comparison.py" = [ "PLC0415" ] # PEP 723 CLI script, deferred optional imports
-"rgpycrumbs/eon/molecular_instanton_rate.py" = [ "PLC0415" ] # PEP 723 CLI script, deferred optional imports
-"rgpycrumbs/eon/orbit_residual.py" = [ "PLC0415" ] # PEP 723 CLI script, deferred optional imports
 "rgpycrumbs/eon/con_splitter.py" = [ "PLC0415" ] # deferred readcon
 "rgpycrumbs/eon/gen_dimer.py" = [
   "PLC0415",
   "TID252",  # dual import: relative package path + absolute for PEP 723
 ]
+"rgpycrumbs/eon/harmonic_rates.py" = [
+  "PLC0415",
+] # PEP 723 CLI script, deferred optional imports
 "rgpycrumbs/eon/helpers.py" = [ "PLC0415" ] # deferred eon-schema
+"rgpycrumbs/eon/instanton_rate_comparison.py" = [
+  "PLC0415",
+] # PEP 723 CLI script, deferred optional imports
+"rgpycrumbs/eon/molecular_instanton_rate.py" = [
+  "PLC0415",
+] # PEP 723 CLI script, deferred optional imports
+"rgpycrumbs/eon/orbit_residual.py" = [
+  "PLC0415",
+] # PEP 723 CLI script, deferred optional imports
 "rgpycrumbs/eon/plot_config.py" = [ "PLC0415", "S112", "UP038" ]
 "rgpycrumbs/eon/plot_dispatch.py" = [ "PLC0415", "S112", "UP038" ]
 "rgpycrumbs/eon/plt_kmc.py" = [ "B905", "ICN001", "PLC0415", "PLR2004" ]
@@ -217,6 +224,7 @@ ban-relative-imports = "all"
 "rgpycrumbs/interpolation.py" = [
   "PLC0415",
 ] # deferred imports for ensure_import
+"rgpycrumbs/kinetics.py" = [ "PLC0415" ] # scipy is optional, imported on use
 "rgpycrumbs/locks.py" = [ "PLC0415" ]
 "run_cov.py" = [ "S603", "S607", "T201" ]
 "scripts/**/*" = [
