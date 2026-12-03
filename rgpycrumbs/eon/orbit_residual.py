@@ -55,13 +55,15 @@ def euclidean_force_residual(
     )
     if not np.isfinite(period) or period <= 0:
         raise ValueError("expected a positive finite orbit period in seconds")
-    omega = 2 * np.pi * np.fft.rfftfreq(len(positions), d=period / len(positions))
     if ring_polymer:
         step = period / len(positions)
-        omega = 2 * np.sin(0.5 * omega * step) / step
-    accel = np.fft.irfft(
-        -(omega[:, None] ** 2) * np.fft.rfft(positions, axis=0), n=len(positions), axis=0
-    )
+        neighbours = np.roll(positions, 1, axis=0) + np.roll(positions, -1, axis=0)
+        accel = (neighbours - 2 * positions) / step**2
+    else:
+        omega = 2 * np.pi * np.fft.rfftfreq(len(positions), d=period / len(positions))
+        accel = np.fft.irfft(
+            -(omega[:, None] ** 2) * np.fft.rfft(positions, axis=0), n=len(positions), axis=0
+        )
     # kg Å/s² to eV/Å introduces two angstrom-to-metre factors.
     return (
         forces
