@@ -87,6 +87,12 @@ uvx --from rgpycrumbs rgpycrumbs eon instanton-rate-comparison markers.csv harmo
     --plot rates.pdf > comparison.csv
 #+end_src
 
+For an indexed collection, supply the corpus directory in place of
+=ring.con= and add =--orbit-trajectory ID=. The plotter opens readcon-db in
+read-only mode, selects the trajectory, and reads each stored CON frame with
+readcon. Atom and bead identifiers and the recorded temperature have the same
+meaning for both input formats.
+
 #+BEGIN_EXPORT rst
 .. click:: rgpycrumbs.eon.molecular_instanton_rate:main
    :prog: rgpycrumbs eon molecular-instanton-rate

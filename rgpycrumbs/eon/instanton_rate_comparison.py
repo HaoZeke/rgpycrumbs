@@ -2,7 +2,7 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["ase", "readcon", "click", "numpy", "scipy", "matplotlib", "xyzrender>=0.3", "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@ae9897e47c1ee72777832f6d68b70239ad1880a5"]
+# dependencies = ["ase", "readcon", "readcon-db", "click", "numpy", "scipy", "matplotlib", "xyzrender>=0.3", "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@ae9897e47c1ee72777832f6d68b70239ad1880a5"]
 # ///
 
 import csv
@@ -13,26 +13,53 @@ import click
 import numpy as np
 
 
+def _corpus_frames(directory, trajectory):
+    import readcon
+    from readcon_db import ConCorpus
+
+    corpus = ConCorpus(str(directory), readonly=True)
+    for key in corpus.select(traj_id=trajectory):
+        (frame,) = readcon.read_con_string(corpus.get_frame_text(*key))
+        yield frame
+
+
 def draw_thermal_orbit(
-    ax, geometry, ring_file, level_file, label, bounds=(0.02, 0.03, 0.36, 0.46), count=9
+    ax,
+    geometry,
+    ring_file,
+    level_file,
+    label,
+    bounds=(0.02, 0.03, 0.36, 0.46),
+    count=9,
+    trajectory=None,
 ):
     """Inset the tunnelling orbit as an xyzrender ensemble of its replicas."""
     from ase.io import read
 
     atoms = read(geometry, format="extxyz")
     level = json.loads(level_file.read_text())
-    if ring_file.suffix == ".con":
+    if ring_file.suffix == ".con" or trajectory is not None:
         import readcon
 
-        frames = list(readcon.iter_con(str(ring_file)))
+        frames = (
+            list(readcon.iter_con(str(ring_file)))
+            if trajectory is None
+            else list(_corpus_frames(ring_file, trajectory))
+        )
         if not frames:
             raise ValueError("empty readcon orbit")
         half = frames[0].metadata.get("evaluation_counts", {}).get("mode") == "rate"
         key = "neb_bead" if half else "tau_over_beta"
         frames.sort(key=lambda f: f.metadata[key])
+        bead_keys = [frame.metadata[key] for frame in frames]
+        if len(set(bead_keys)) != len(frames):
+            raise ValueError("orbit contains duplicate bead coordinates")
         positions = []
         for frame in frames:
-            order = np.argsort([atom.atom_id for atom in frame.atoms])
+            atom_ids = [atom.atom_id for atom in frame.atoms]
+            if len(set(atom_ids)) != len(atom_ids):
+                raise ValueError("orbit contains duplicate atom identifiers")
+            order = np.argsort(atom_ids)
             if [
                 frame.atoms[i].symbol for i in order
             ] != atoms.get_chemical_symbols() or not np.isclose(
@@ -203,6 +230,11 @@ def draw_search_cost(ax, cost_file, cycle):
     help="Equilibrium extxyz, readcon orbit or full bead JSON and normalized level for the inset.",
 )
 @click.option(
+    "--orbit-trajectory",
+    type=click.IntRange(min=0),
+    help="Trajectory ID when the orbit path is a readcon-db corpus directory.",
+)
+@click.option(
     "--orbit-label", default="", help="Method used to calculate the displayed orbit."
 )
 @click.option(
@@ -225,6 +257,7 @@ def main(
     inverse_range,
     orbit,
     orbit_label,
+    orbit_trajectory,
     cost,
     search_cost,
 ):
@@ -300,8 +333,12 @@ def main(
                 fontsize="small",
                 color="0.35",
             )
+    if orbit_trajectory is not None and (not orbit or not orbit[1].is_dir()):
+        raise click.UsageError(
+            "--orbit-trajectory requires a corpus directory in --orbit"
+        )
     if orbit:
-        draw_thermal_orbit(ax, *orbit, orbit_label)
+        draw_thermal_orbit(ax, *orbit, orbit_label, trajectory=orbit_trajectory)
     for label, key in (("HTST", "htst"), ("qq-HTST", "qq_htst")):
         plot_arrhenius(
             ax,
