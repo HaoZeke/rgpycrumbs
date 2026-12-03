@@ -216,11 +216,17 @@ def test_native_export_retains_measurements_and_scoped_counts(tmp_path):
     assert frame.metadata["orbit_provenance"]["solver"] == solver
 
     meta = tmp_path / "run_meta.json"
-    meta.write_text(json.dumps({"reference_energy": -2.0, "solver": solver, "worker_counts": None}))
-    export_observed_ring(con, level, atoms, ring, trace, 4, {"observations": trace}, run_counts=meta)
+    meta.write_text(
+        json.dumps({"reference_energy": -2.0, "solver": solver, "worker_counts": None})
+    )
+    export_observed_ring(
+        con, level, atoms, ring, trace, 4, {"observations": trace}, run_counts=meta
+    )
     frame = next(iter(readcon.iter_con(str(con))))
     assert frame.metadata["evaluation_counts"] == counts
     assert frame.metadata["orbit_provenance"]["solver"] == solver
     level["solver"] = {**solver, "revision": "def456"}
     with pytest.raises(ValueError, match="different solvers"):
-        export_observed_ring(con, level, atoms, ring, trace, 4, {"observations": trace}, run_counts=meta)
+        export_observed_ring(
+            con, level, atoms, ring, trace, 4, {"observations": trace}, run_counts=meta
+        )
