@@ -9,6 +9,7 @@ evaluates those same geometries independently of the instanton optimization.
 # dependencies = ["ase", "click", "numpy", "readcon", "scipy"]
 # ///
 
+import hashlib
 import importlib
 import importlib.util
 import json
@@ -28,6 +29,26 @@ def euclidean_force_residual(
     """
     constants = importlib.import_module("scipy.constants")
 
+    if not np.isfinite(temperature) or temperature <= 0:
+        raise ValueError("expected a positive finite temperature")
+    period = (
+        constants.hbar / (constants.Boltzmann * temperature)
+        if period_seconds is None
+        else period_seconds
+    )
+    # kg Å/s² to eV/Å introduces two angstrom-to-metre factors.
+    mass_scale = constants.atomic_mass * 1e-20 / constants.electron_volt
+    return periodic_force_residual(
+        positions, forces, np.asarray(masses) * mass_scale, period, ring_polymer
+    )
+
+
+def periodic_force_residual(positions, forces, masses, period, ring_polymer=False):
+    """Return F + M d²x/dτ² on a complete uniform periodic grid.
+
+    Length, time, force and each Cartesian mass must form a consistent
+    unit system. The period is the time around the full closed orbit.
+    """
     positions, forces, masses = (
         np.asarray(a, dtype=float) for a in (positions, forces, masses)
     )
@@ -41,36 +62,77 @@ def euclidean_force_residual(
         raise ValueError(
             "positions, forces, and masses must span the same mobile degrees of freedom"
         )
-    if (
-        not all(np.isfinite(a).all() for a in (positions, forces, masses))
-        or not np.isfinite(temperature)
-        or temperature <= 0
-        or np.any(masses <= 0)
+    if not all(np.isfinite(a).all() for a in (positions, forces, masses)) or np.any(
+        masses <= 0
     ):
-        raise ValueError("expected finite inputs and positive masses and temperature")
-    period = (
-        constants.hbar / (constants.Boltzmann * temperature)
-        if period_seconds is None
-        else period_seconds
-    )
+        raise ValueError("expected finite inputs and positive masses")
     if not np.isfinite(period) or period <= 0:
-        raise ValueError("expected a positive finite orbit period in seconds")
+        raise ValueError("expected a positive finite orbit period")
+    omega = 2 * np.pi * np.fft.rfftfreq(len(positions), d=period / len(positions))
     if ring_polymer:
         step = period / len(positions)
-        neighbours = np.roll(positions, 1, axis=0) + np.roll(positions, -1, axis=0)
-        accel = (neighbours - 2 * positions) / step**2
-    else:
-        omega = 2 * np.pi * np.fft.rfftfreq(len(positions), d=period / len(positions))
-        accel = np.fft.irfft(
-            -(omega[:, None] ** 2) * np.fft.rfft(positions, axis=0),
-            n=len(positions),
-            axis=0,
-        )
-    # kg Å/s² to eV/Å introduces two angstrom-to-metre factors.
-    return (
-        forces
-        + (constants.atomic_mass * 1e-20 / constants.electron_volt) * masses * accel
+        omega = 2 * np.sin(0.5 * omega * step) / step
+    accel = np.fft.irfft(
+        -(omega[:, None] ** 2) * np.fft.rfft(positions, axis=0), n=len(positions), axis=0
     )
+    return forces + masses * accel
+
+
+def decompose_fourier_residual(positions, residual, masses):
+    """Project a Cartesian force covector onto the orbit tangent and its normal space."""
+    coordinates = np.asarray(positions, dtype=float)
+    force = np.asarray(residual, dtype=float)
+    mass = np.asarray(masses, dtype=float)
+    if (
+        coordinates.ndim != 2
+        or coordinates.shape != force.shape
+        or len(coordinates) < 3
+        or mass.shape != (coordinates.shape[1],)
+        or not np.isfinite(coordinates).all()
+        or not np.isfinite(force).all()
+        or not np.all(np.isfinite(mass) & (mass > 0))
+    ):
+        raise ValueError(
+            "expected matching finite orbit and force rows and positive masses"
+        )
+
+    # Differentiating with respect to phase gives the same unit tangent as time.
+    beads = len(coordinates)
+    harmonics = np.fft.rfftfreq(beads, d=1 / beads)
+    if beads % 2 == 0:
+        harmonics[-1] = 0  # The Nyquist cosine has zero slope at every sample.
+    spectrum = np.fft.rfft(coordinates - coordinates[0], axis=0)
+    velocity = np.fft.irfft(2j * np.pi * harmonics[:, None] * spectrum, n=beads, axis=0)
+    root_mass = np.sqrt(mass)
+    weighted_velocity = velocity * root_mass
+    speed = np.linalg.norm(weighted_velocity, axis=1)
+    active = speed > np.finfo(float).eps * beads * speed.max()
+    tangent = weighted_velocity[active] / speed[active, None]
+    weighted_force = force[active] / root_mass
+    parallel = np.sum(weighted_force * tangent, axis=1)[:, None] * tangent
+    normal = weighted_force - parallel
+
+    def components(weighted):
+        cartesian = weighted * root_mass
+        return {
+            "max_eV_per_angstrom": float(np.abs(cartesian).max())
+            if cartesian.size
+            else None,
+            "rms_eV_per_angstrom": float(np.sqrt(np.mean(cartesian**2)))
+            if cartesian.size
+            else None,
+        }
+
+    squared_norm = np.sum(weighted_force**2)
+    return {
+        "nonzero_velocity_beads": int(active.sum()),
+        "zero_velocity_beads": np.flatnonzero(~active).tolist(),
+        "tangential": components(parallel),
+        "normal": components(normal),
+        "normal_fraction_squared_inverse_mass_norm": (
+            float(np.sum(normal**2) / squared_norm) if squared_norm > 0 else None
+        ),
+    }
 
 
 def orbit_extent(positions, masses):
@@ -117,8 +179,8 @@ def _factory(spec):
     return getattr(module, name)
 
 
-def observed_eon_forces(frames):
-    """Read signed Cartesian forces from the native rate observation on each bead."""
+def eon_orbit_period(frames):
+    """Read the common period of a native eOn rate orbit in seconds."""
     from scipy import constants
 
     lineb = frames[0].metadata.get("lineb")
@@ -150,12 +212,17 @@ def observed_eon_forces(frames):
         )
         period = hbar / (kb * temperature) * unit_seconds
         period_source = "eOn configured hbar, boltzmann and temperature"
+    if any(frame.metadata.get("lineb") != lineb for frame in frames):
+        raise click.UsageError("all orbit frames must carry the same eOn rate metadata")
+    producer = frames[0].metadata.get("orbit_provenance", {}).get("producer", "eOn")
+    return period, period_source.replace("eOn", producer)
+
+
+def observed_eon_forces(frames):
+    """Read signed Cartesian forces from the native rate observation on each bead."""
+    period, period_source = eon_orbit_period(frames)
     rows = []
     for frame in frames:
-        if frame.metadata.get("lineb") != lineb:
-            raise click.UsageError(
-                "all orbit frames must carry the same eOn rate metadata"
-            )
         observation = frame.metadata.get("lineb_orbit", {})
         ids = observation.get("mobile_atom_ids", [])
         gradients = np.asarray(observation.get("gradients_eV_per_angstrom"), dtype=float)
@@ -214,6 +281,11 @@ def observed_eon_forces(frames):
     is_flag=True,
     help="Report the Fourier and nearest-neighbour spring residuals using the same physical forces.",
 )
+@click.option(
+    "--decompose-residual",
+    is_flag=True,
+    help="Project the Fourier residual onto the mass-weighted orbit tangent and normal space.",
+)
 def main(
     band,
     *,
@@ -224,6 +296,7 @@ def main(
     ipi_half_ring,
     atom_pair,
     compare_discretizations,
+    decompose_residual,
 ):
     """Report stationarity and independent validation costs for a readcon BAND.
 
@@ -325,8 +398,9 @@ def main(
             "provider": f"{producer} lineb_orbit gradients",
             "provider_results": None,
         }
-        period_source = period_source.replace("eOn", producer)
     else:
+        if not ipi_half_ring and "lineb" in templ.metadata:
+            period, period_source = eon_orbit_period(frames)
         evaluator = _factory(provider)(band, **json.loads(options))
         read_counts = getattr(evaluator, "result_counts", lambda: None)
         before = read_counts()
@@ -346,7 +420,7 @@ def main(
     if ipi_half_ring:
         xyz = np.concatenate((xyz, xyz[::-1]))
         forces = np.concatenate((forces, forces[::-1]))
-    finite_bead = ipi_half_ring or provider is None
+    finite_bead = ipi_half_ring or period is not None
     residual = euclidean_force_residual(
         xyz[:, mobile],
         forces[:, mobile],
@@ -389,6 +463,26 @@ def main(
                 "rms_eV_per_angstrom": float(np.sqrt(np.mean(other**2))),
             },
         }
+    if decompose_residual:
+        spectral = residual
+        if finite_bead:
+            spectral = (
+                other
+                if compare_discretizations
+                else euclidean_force_residual(
+                    xyz[:, mobile],
+                    forces[:, mobile],
+                    masses,
+                    temperature,
+                    period_seconds=period,
+                )
+            )
+        decomposition = decompose_fourier_residual(xyz[:, mobile], spectral, masses)
+        with band.open("rb") as orbit:
+            decomposition["orbit_sha256"] = hashlib.file_digest(
+                orbit, "sha256"
+            ).hexdigest()
+        result["fourier_residual_decomposition"] = decomposition
     if tolerance is not None:
         result.update(
             tolerance_eV_per_angstrom=tolerance, within_tolerance=largest <= tolerance
