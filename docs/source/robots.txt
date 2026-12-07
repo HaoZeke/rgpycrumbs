@@ -1,5 +1,6 @@
+# Markdown index: https://rgpycrumbs.rgoswami.me/llms.txt
 User-agent: *
-Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
 Sitemap: https://rgpycrumbs.rgoswami.me/sitemap.xml
