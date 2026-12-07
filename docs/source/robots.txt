@@ -1,0 +1,6 @@
+# Allow search indexing, AI input, and AI training (Content-Signal).
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+Sitemap: https://rgpycrumbs.rgoswami.me/sitemap.xml
