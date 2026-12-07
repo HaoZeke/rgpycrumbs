@@ -6,6 +6,9 @@ on:
     paths:
       - "readme_src.org"
 
+permissions:
+  contents: read
+
 jobs:
   generate-readme:
     name: Export readme_src.org to README.md
@@ -14,7 +17,7 @@ jobs:
       contents: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Install Emacs
         run: |
