@@ -10,7 +10,7 @@ jobs:
   lints:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       with:
         # Validate the proposed release commit and its reachable tags.
         ref: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -25,7 +25,7 @@ jobs:
     - name: Version copies match the tag
       run: python3 scripts/check_version.py
     - name: Install uv
-      uses: astral-sh/setup-uv@v6
+      uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
     - name: Run precommit
       run: |
         uvx prek run -a -vvv
