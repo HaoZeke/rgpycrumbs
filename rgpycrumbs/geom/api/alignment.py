@@ -138,6 +138,98 @@ def _apply_ira_alignment(
     return True
 
 
+def _rmsd_atoms(ref_atoms: Atoms, mobile_atoms: Atoms) -> float:
+    """Compute RMSD between aligned structures, respecting PBC if present."""
+    delta = ref_atoms.get_positions() - mobile_atoms.get_positions()
+    if np.any(ref_atoms.pbc) or np.any(mobile_atoms.pbc):
+        from ase.geometry import find_mic
+
+        periodic = ref_atoms if np.any(ref_atoms.pbc) else mobile_atoms
+        delta, _ = find_mic(delta, periodic.cell, periodic.pbc)
+    diff_sq = delta**2
+    return float(np.sqrt(np.mean(np.sum(diff_sq, axis=1))))
+
+
+def _copy_aligned_state(dst: Atoms, src: Atoms) -> None:
+    """Copy aligned positions, species, masses, and velocities in-place."""
+    dst.positions = src.get_positions().copy()
+    dst.set_atomic_numbers(src.get_atomic_numbers().copy())
+    dst.set_masses(src.get_masses().copy())
+    if src.get_velocities() is not None:
+        dst.set_velocities(src.get_velocities().copy())
+
+
+def _apply_permutation(atoms: Atoms, perm: np.ndarray) -> None:
+    """Permute atomic positions, species, masses, and velocities in-place."""
+    atoms.positions = atoms.get_positions()[perm]
+    atoms.set_atomic_numbers(atoms.get_atomic_numbers()[perm])
+    atoms.set_masses(atoms.get_masses()[perm])
+    if atoms.get_velocities() is not None:
+        atoms.set_velocities(atoms.get_velocities()[perm])
+
+
+def _polish_l2_permutation(
+    ref_atoms: Atoms, candidate: Atoms, max_iter: int = 8
+) -> bool:
+    """Alternating species-preserving L2 assignment + Kabsch refinement.
+
+    Minimizes the L2 RMSD monotonically starting from *candidate*'s current
+    alignment by solving a per-species linear sum assignment on squared
+    Euclidean distances and re-running Kabsch superimposition.
+
+    Returns ``True`` if a non-identity permutation strictly reduced the RMSD.
+    """
+    if len(ref_atoms) != len(candidate):
+        return False
+    ref_nums = ref_atoms.get_atomic_numbers()
+    cand_nums = candidate.get_atomic_numbers()
+    if not np.array_equal(ref_nums, cand_nums):
+        return False
+
+    try:
+        from scipy.optimize import linear_sum_assignment
+    except ImportError:
+        return False
+
+    ref_pos = ref_atoms.get_positions()
+    best_rmsd = _rmsd_atoms(ref_atoms, candidate)
+    permuted_any = False
+    unique_species = np.unique(ref_nums)
+    n_atoms = len(ref_atoms)
+
+    for _ in range(max_iter):
+        cand_pos = candidate.get_positions()
+        perm = np.arange(n_atoms, dtype=int)
+        changed = False
+        for z in unique_species:
+            idx = np.flatnonzero(ref_nums == z)
+            if len(idx) <= 1:
+                continue
+            diff = ref_pos[idx, None, :] - cand_pos[None, idx, :]
+            cost = np.sum(diff * diff, axis=2)
+            _, col_ind = linear_sum_assignment(cost)
+            mapped = idx[col_ind]
+            if not np.array_equal(mapped, idx):
+                perm[idx] = mapped
+                changed = True
+
+        if not changed:
+            break
+
+        trial = candidate.copy()
+        _apply_permutation(trial, perm)
+        minimize_rotation_and_translation(ref_atoms, trial)
+        trial_rmsd = _rmsd_atoms(ref_atoms, trial)
+        if trial_rmsd < best_rmsd - 1e-12:
+            _copy_aligned_state(candidate, trial)
+            best_rmsd = trial_rmsd
+            permuted_any = True
+        else:
+            break
+
+    return permuted_any
+
+
 def align_structure_robust(
     ref_atoms: Atoms,
     mobile_atoms: Atoms,
@@ -150,8 +242,15 @@ def align_structure_robust(
 
     This method minimizes the RMSD between the reference and mobile structures.
     It first attempts to solve the isomorphism problem (finding $P, R, t$)
-    using IRA. If IRA fails or remains unavailable, it defaults to standard
-    Procrustes superimposition (finding $R, t$) via ASE.
+    using IRA. Because IRA optimizes the $L_\\infty$ Hausdorff distance, its
+    chosen permutation on strongly distorted or dissociated fragments can have
+    a larger $L_2$ RMSD than rigid Procrustes alignment; when the input atoms
+    share the same length and species ordering, the IRA result is guarded
+    against fixed-order Procrustes alignment (with $L_2$ assignment polishing)
+    so the returned RMSD never exceeds the fixed-order Kabsch optimum. If IRA
+    fails or remains unavailable, it falls back to periodic translation (when
+    PBC is active) or standard Procrustes superimposition (finding $R, t$) via
+    ASE.
 
     :param ref_atoms: The fixed reference configuration.
     :param mobile_atoms: The configuration to align (modified in-place).
@@ -159,14 +258,59 @@ def align_structure_robust(
                        cutoff distance for IRA graph matching.
     :return: An AlignmentResult.
     """
-    try:
-        if _apply_ira_alignment(ref_atoms, mobile_atoms, ira_config):
-            return AlignmentResult(
-                atoms=mobile_atoms, method=AlignmentMethod.IRA_PERMUTATION
-            )
+    same_order = len(ref_atoms) == len(mobile_atoms) and np.array_equal(
+        ref_atoms.get_atomic_numbers(), mobile_atoms.get_atomic_numbers()
+    )
 
+    ira_candidate = None
+    try:
+        cand = mobile_atoms.copy()
+        if _apply_ira_alignment(ref_atoms, cand, ira_config):
+            ira_candidate = cand
     except Exception as e:
         logging.debug(f"IRA alignment failed: {e}. Proceeding to fallback.")
+
+    if ira_candidate is not None:
+        if len(ref_atoms) == len(ira_candidate) and np.array_equal(
+            ref_atoms.get_atomic_numbers(), ira_candidate.get_atomic_numbers()
+        ):
+            base_ira_rmsd = _rmsd_atoms(ref_atoms, ira_candidate)
+            refined = ira_candidate.copy()
+            minimize_rotation_and_translation(ref_atoms, refined)
+            _polish_l2_permutation(ref_atoms, refined)
+            if _rmsd_atoms(ref_atoms, refined) < base_ira_rmsd - 1e-12:
+                ira_candidate = refined
+
+        if same_order:
+            rmsd_ira = _rmsd_atoms(ref_atoms, ira_candidate)
+
+            ase_candidate = mobile_atoms.copy()
+            minimize_rotation_and_translation(ref_atoms, ase_candidate)
+            ase_permuted = _polish_l2_permutation(ref_atoms, ase_candidate)
+            rmsd_ase = _rmsd_atoms(ref_atoms, ase_candidate)
+
+            if rmsd_ase < rmsd_ira - 1e-9:
+                logging.debug(
+                    "IRA L_inf match gave larger L2 RMSD (%.6f > %.6f); "
+                    "using lower-RMSD Procrustes alignment.",
+                    rmsd_ira,
+                    rmsd_ase,
+                )
+                _copy_aligned_state(mobile_atoms, ase_candidate)
+                return AlignmentResult(
+                    atoms=mobile_atoms,
+                    method=(
+                        AlignmentMethod.IRA_PERMUTATION
+                        if ase_permuted
+                        else AlignmentMethod.ASE_PROCRUSTES
+                    ),
+                )
+
+        _copy_aligned_state(mobile_atoms, ira_candidate)
+        return AlignmentResult(
+            atoms=mobile_atoms, method=AlignmentMethod.IRA_PERMUTATION
+        )
+
     if np.any(ref_atoms.pbc) or np.any(mobile_atoms.pbc):
         from rgpycrumbs._aux import ensure_import
 
