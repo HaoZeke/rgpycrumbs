@@ -167,3 +167,31 @@ def draw_map(df, atoms, references, settings, fit_cfg):
         return output
     finally:
         plt.close(fig)
+
+
+def paired_paths(tables, paths):
+    """Match legacy eOn steps by numeric identity, never by list position."""
+    import re
+
+    def indexed(items):
+        by_id = {}
+        for path in items:
+            match = re.search(r"([0-9]+)$", path.stem)
+            if not match:
+                msg = f"A multistep legacy path needs a numeric step suffix on {path.name}"
+                raise ValueError(msg)
+            key = int(match[1])
+            if key in by_id:
+                msg = f"Duplicate legacy step {key}"
+                raise ValueError(msg)
+            by_id[key] = path
+        return by_id
+
+    if len(tables) == len(paths) == 1 and not paths[0].stem[-1].isdigit():
+        return tables, paths
+    data, geometries = indexed(tables), indexed(paths)
+    if not data or data.keys() != geometries.keys():
+        msg = "Unpaired legacy energy or coordinate files. Select matching step numbers."
+        raise ValueError(msg)
+    order = sorted(data)
+    return [data[i] for i in order], [geometries[i] for i in order]

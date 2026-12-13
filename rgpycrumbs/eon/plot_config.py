@@ -130,6 +130,7 @@ _PATH_KEYS: frozenset[str] = frozenset(
         "sp_file",
         "input_h5",
         "input_traj",
+        "corpus",
         "output_file",
         "output",
         "cache_file",
@@ -326,9 +327,15 @@ def surface_fit_config(settings: dict[str, Any]):
     try:
         from chemparseplot.plot.neb import SurfaceFitConfig
 
+        extra = {}
+        if settings.get("field_noise") is not None:
+            extra["smoothing"] = settings["field_noise"]
+        if settings.get("fixed_scale"):
+            extra["optimize"] = False
         return SurfaceFitConfig(
             auto_thin=auto_thin,
             max_surface_points=max_surface_points,
+            **extra,
         )
     except ImportError:  # pragma: no cover
         from types import SimpleNamespace
