@@ -1,0 +1,169 @@
+# SPDX-License-Identifier: MIT
+"""Use native band stamps for eOn and GPRidge figures."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import numpy as np
+from chemparseplot.parse.eon import con_io
+from chemparseplot.parse.eon.neb import NebOverlayStructure, ase_read
+from chemparseplot.parse.file_ import find_file_paths
+
+
+def _stamped(path):
+    return con_io.read_first_frame(path).metadata.get("neb_bead") is not None
+
+
+def _source(settings):
+    corpus = settings.get("corpus")
+    source = settings["source"]
+    if corpus is not None:
+        if source != "eon" or settings.get("con_file") or settings.get("input_traj"):
+            msg = "Use --corpus on its own to select the band and its structures"
+            raise ValueError(msg)
+        return Path(corpus)
+    frames = settings.get("frames")
+    if frames is not None:
+        return frames if _is_band(frames) else None
+    if settings.get("atoms_list") is not None:
+        return None
+    if source == "traj" and settings.get("input_traj"):
+        path = Path(settings["input_traj"])
+        if path.is_dir() or (con_io.is_con_path(path) and _stamped(path)):
+            return path
+        return None
+    if source != "eon" or settings["input_dat_pattern"] != "neb_*.dat":
+        return None
+    pattern = settings["input_path_pattern"]
+    default = pattern == "neb_path_*.con"
+    con = settings.get("con_file")
+    if con is None and default and Path("readcon.db").is_dir():
+        return Path("readcon.db")
+    paths = find_file_paths(str(pattern))
+    final = Path(con or "neb.con")
+    if (default or con) and final.is_file() and _stamped(final) and final not in paths:
+        paths.append(final)
+    if paths:
+        stamps = [_stamped(path) for path in paths]
+        if all(stamps):
+            return paths
+        if any(stamps):
+            msg = "Mixed stamped and legacy paths. Select one run with --input-path-pattern."
+            raise ValueError(msg)
+    return None
+
+
+def _is_band(frames):
+    return len(frames) and getattr(frames[0], "metadata", {}).get("neb_bead") is not None
+
+
+def native_steps(settings):
+    """Select stamped frames first, retaining explicit table input as a legacy path."""
+    selected = _source(settings)
+    ids = settings.get("trajectory_id") or None
+    if selected is None:
+        if ids:
+            msg = "--trajectory-id needs a readcon-db corpus"
+            raise ValueError(msg)
+        return None
+    from chemparseplot.parse.eon.neb_history import read_neb_history
+
+    if isinstance(ids, int):
+        ids = [ids]
+    return read_neb_history(selected, trajectory_ids=ids)
+
+
+def _match_reference(atoms, step, kmax):
+    from rgpycrumbs._aux import ensure_import
+    from rgpycrumbs.geom.api.alignment import IRAConfig, align_structure_robust
+
+    target = step.atoms[int(np.argmax(step.energy))]
+    ids = atoms.arrays.get("atom_id")
+    if ids is not None:
+        rows = {int(v): i for i, v in enumerate(ids)}
+        wanted = target.arrays["atom_id"]
+        if set(rows) == set(wanted) and len(rows) == len(atoms):
+            ordered = atoms[[rows[key] for key in wanted]]
+            if np.array_equal(ordered.numbers, target.numbers):
+                return ordered
+    if np.array_equal(target.numbers, atoms.numbers) and ids is None:
+        return atoms
+    if not np.array_equal(np.sort(target.numbers), np.sort(atoms.numbers)):
+        msg = "A reference must have the same chemical composition as the band"
+        raise ValueError(msg)
+    ensure_import("ira_mod")
+    config = IRAConfig(enabled=True, kmax=kmax)
+    aligned = align_structure_robust(target, atoms.copy(), config).atoms
+    if not np.array_equal(aligned.numbers, target.numbers):
+        msg = "Could not match the reference atoms to this band"
+        raise ValueError(msg)
+    return aligned
+
+
+def native_references(step, additional, alignment, kmax):
+    """Use the same endpoints and alignment for reference points and beads."""
+    from chemparseplot.parse.eon.neb_history import native_rmsd
+    from chemparseplot.parse.neb_utils import calculate_landscape_coords
+
+    from rgpycrumbs._aux import ensure_import
+
+    points = []
+    first, last = step.atoms[0], step.atoms[-1]
+    for path, label in additional:
+        ref = ase_read(path)
+        ordered = _match_reference(ref, step, kmax)
+        if alignment == "ira":
+            r, p = calculate_landscape_coords(
+                [ref], ensure_import("ira_mod").IRA(), kmax, ref_a=first, ref_b=last
+            )
+        else:
+            r, p = native_rmsd([ordered], (first, last))
+        points.append(
+            NebOverlayStructure(ordered, float(r[0]), float(p[0]), label or Path(path).stem)
+        )
+    return points
+
+
+def draw_map(df, atoms, references, settings, fit_cfg):
+    """Write a 2D plan and molecular strip, optionally with an energy relief."""
+    import matplotlib.pyplot as plt
+    from chemparseplot.parse.eon.neb import estimate_rbf_smoothing
+    from chemparseplot.plot.neb_map import fit_neb_map, plot_neb_map
+    from chemparseplot.plot.structs import convert_energy
+
+    unit = settings["energy_unit"]
+
+    def convert(key):
+        return convert_energy(df[key].to_numpy(), unit)
+
+    scale = settings.get("rbf_smoothing")
+    if scale is None:
+        scale = estimate_rbf_smoothing(df)
+    data = fit_neb_map(
+        df["r"].to_numpy(), df["p"].to_numpy(), convert("z"),
+        steps=df["step"].to_numpy(), grad_r=convert("grad_r"), grad_p=convert("grad_p"),
+        references=references,
+        project_path=settings["project_path"],
+        method=settings["surface_type"],
+        rbf_smooth=scale,
+        fit_last=settings["landscape_path"] == "last",
+        n_inducing=settings.get("n_inducing"),
+        surface_fit=fit_cfg,
+        support_radius=settings.get("support_radius"),
+    )
+    fig = plot_neb_map(
+        data, atoms, title=settings["title"], energy_unit=unit,
+        show_height=settings["landscape_mode"] == "relief",
+        cmap=settings.get("cmap_landscape"),
+    )
+    try:
+        if not settings.get("output_file"):
+            plt.show()
+            return None
+        output = Path(settings["output_file"])
+        output.parent.mkdir(exist_ok=True, parents=True)
+        fig.savefig(output, dpi=settings["dpi"], facecolor=fig.get_facecolor())
+        return output
+    finally:
+        plt.close(fig)

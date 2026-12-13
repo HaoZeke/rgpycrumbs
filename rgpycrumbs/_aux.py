@@ -215,7 +215,7 @@ def _resolve_pip_spec(module_name: str) -> str:
 _UNPUBLISHED_GIT = {
     "readcon-ops": (
         "readcon-ops @ git+https://github.com/lode-org/readcon-ops.git"
-        "@760ecf5b36e3f8e949c42c9eff40cc74b3b20825"
+        "@d05ab65b4f15b5fe0019cb684e060a3c3e60b948"
     ),
 }
 
