@@ -164,12 +164,14 @@ def draw_map(df, atoms, references, settings, fit_cfg):
         viewer.parent.mkdir(exist_ok=True, parents=True)
         write_neb_explorer(
             viewer, data, atoms, title=settings["title"], energy_unit=unit,
+            color_by_id=settings.get("color_by_id", False),
             contact_cutoff=settings.get("contact_cutoff"), cmap=settings.get("cmap_landscape"),
         )
         if web_only or output is None:
             return viewer
     fig = plot_neb_map(
         data, atoms, title=settings["title"], energy_unit=unit,
+        color_by_id=settings.get("color_by_id", False),
         show_height=settings["landscape_mode"] == "relief",
         cmap=settings.get("cmap_landscape"),
     )
@@ -202,7 +204,9 @@ def paired_paths(tables, paths):
             by_id[key] = path
         return by_id
 
-    if len(tables) == len(paths) == 1 and not paths[0].stem[-1].isdigit():
+    if len(tables) == len(paths) == 1 and not any(
+        p.stem[-1].isdigit() for p in (tables[0], paths[0])
+    ):
         return tables, paths
     data, geometries = indexed(tables), indexed(paths)
     if not data or data.keys() != geometries.keys():
