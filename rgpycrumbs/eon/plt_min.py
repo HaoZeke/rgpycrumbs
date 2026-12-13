@@ -30,8 +30,8 @@ valley projection. Supports:
 #   "rgpycrumbs",
 # ]
 # [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "0087baca6f20493cdbf922b761abcbd0c9b2ea49" }
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "2dd23af43128115ec9000f3aa1ccaac43eb72b91" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "3a852cb8e59651fe8f9dcab2b43e7a50e847a893" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "82925bd5768fd001cbe211cecd8316765df4d1e6" }
 # ///
 # Optional deps (jax for landscapes) via uv PEP 723 or RGPYCRUMBS_AUTO_DEPS=1.
 

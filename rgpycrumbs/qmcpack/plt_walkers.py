@@ -20,7 +20,7 @@ by default every timer is drawn, the largest first::
 #   "matplotlib>=3.8.2",
 #   "pint>=0.22",
 #   "cmcrameri>=1.7",
-#   "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@03ee7c5f198cb775fa8f7f64682a3e32495c0fac",
+#   "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@3a852cb8e59651fe8f9dcab2b43e7a50e847a893",
 # ]
 # ///
 

@@ -28,7 +28,7 @@ changing the source key used to select rows. One figure,
 #   "ase>=3.22",
 #   "pandas>=2.0",
 #   "cmcrameri>=1.7",
-#   "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@16b32663c39aa63b18e1461bb0a7b7c150826c1a",
+#   "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@3a852cb8e59651fe8f9dcab2b43e7a50e847a893",
 # ]
 # ///
 

@@ -25,7 +25,7 @@ and ``<prefix>-efficiency``::
 #   "ase>=3.22",
 #   "pandas>=2.0",
 #   "cmcrameri>=1.7",
-#   "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@f68ad5012778d82d59d2b85be733a85eb273c647",
+#   "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@3a852cb8e59651fe8f9dcab2b43e7a50e847a893",
 # ]
 # ///
 
