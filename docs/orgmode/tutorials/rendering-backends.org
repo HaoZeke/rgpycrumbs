@@ -64,7 +64,7 @@ rearrangement. A depth buffer resolves overlapping sites. The radius is
 the covalent radius of each element. The shading gives depth cues.
 
 #+begin_export rst
-.. figure:: /_static/tutorial/gallery_spheres.png
+.. figure:: /_figures/rgpycrumbs/tutorial/gallery_spheres.png
    :alt: Shaded atoms at three points on the cycloaddition path.
 #+end_export
 

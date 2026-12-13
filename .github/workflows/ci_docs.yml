@@ -22,10 +22,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      # TODO: remove once readcon-ops is on PyPI. Its git dependency minimage
-      # builds a Rust extension with maturin.
-      # docbld runs genfigs in the test environment, which builds minimage from git.
-      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
       - uses: prefix-dev/setup-pixi@14c8aabd75893f83f4ab30c03e7cf853c8208961 # v0.8.10
         with:
           cache: true
@@ -37,7 +33,7 @@ jobs:
       - name: Generate Docs
         shell: pixi run bash -e {0}
         run: |
-          pixi r docbld
+          pixi run -e docs docbld
 
       - name: Upload artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

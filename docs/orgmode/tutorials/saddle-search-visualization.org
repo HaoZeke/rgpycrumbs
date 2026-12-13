@@ -52,7 +52,7 @@ rgpycrumbs eon plt-saddle --job-dir data/ethane/saddle_search --plot-type profil
 #+end_src
 
 #+begin_export rst
-.. figure:: /_static/tutorial/saddle_profile.png
+.. figure:: /_figures/rgpycrumbs/tutorial/saddle_profile.png
    :alt: Two panels against iteration. The energy rises to 1.3 eV at iteration 20 and settles near 0.11 eV, and the lowest curvature stays positive until iteration 27 and then turns negative.
 #+end_export
 
@@ -76,7 +76,7 @@ rgpycrumbs eon plt-saddle --job-dir data/ethane/saddle_search --plot-type landsc
 #+end_src
 
 #+begin_export rst
-.. figure:: /_static/tutorial/saddle_landscape.png
+.. figure:: /_figures/rgpycrumbs/tutorial/saddle_landscape.png
    :alt: The search path on progress and deviation coordinates, from R at the left to SP at the right, with colour fading away from sampled points, with ball-and-stick structures of the reactant and the saddle point below.
 #+end_export
 
@@ -107,7 +107,7 @@ rgpycrumbs eon plt-saddle --job-dir data/ethane/saddle_search --plot-type conver
 #+end_src
 
 #+begin_export rst
-.. figure:: /_static/tutorial/saddle_convergence.png
+.. figure:: /_figures/rgpycrumbs/tutorial/saddle_convergence.png
    :alt: Two panels against iteration. The convergence value on a log scale rises to about 7 by iteration 20 and falls to 0.002 at iteration 38, and the step size stays at 0.2 until iteration 26 and then drops close to zero.
 #+end_export
 

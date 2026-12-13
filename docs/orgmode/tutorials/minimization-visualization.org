@@ -54,7 +54,7 @@ rgpycrumbs eon plt-min --job-dir data/ethane/minimization --prefix minimization.
 #+end_src
 
 #+begin_export rst
-.. figure:: /_static/tutorial/min_profile.png
+.. figure:: /_figures/rgpycrumbs/tutorial/min_profile.png
    :alt: The energy in eV against iteration. It falls at every iteration from minus 199.526 eV to minus 199.633 eV, with the steepest drop at iteration 7.
 #+end_export
 
@@ -73,7 +73,7 @@ rgpycrumbs eon plt-min --job-dir data/ethane/minimization --prefix minimization.
 #+end_src
 
 #+begin_export rst
-.. figure:: /_static/tutorial/min_landscape.png
+.. figure:: /_figures/rgpycrumbs/tutorial/min_landscape.png
    :alt: The minimization path on progress and deviation coordinates, from the initial structure at the left to the minimized one at the right, with the fitted surface faded away from the observations, with ball-and-stick structures of both below.
 #+end_export
 
@@ -101,7 +101,7 @@ rgpycrumbs eon plt-min --job-dir data/ethane/minimization --prefix minimization.
 #+end_src
 
 #+begin_export rst
-.. figure:: /_static/tutorial/min_convergence.png
+.. figure:: /_figures/rgpycrumbs/tutorial/min_convergence.png
    :alt: Two panels against iteration. The force norm on a log scale jumps to 1.8 at iteration 6 and falls to 0.004 at iteration 29, and the step size peaks at 0.2 at iteration 6.
 #+end_export
 
