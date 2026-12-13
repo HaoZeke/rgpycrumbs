@@ -20,10 +20,10 @@ FES CSVs are not this field.
 # ]
 # [tool.uv.sources.chemparseplot]
 # git = "https://github.com/HaoZeke/chemparseplot"
-# rev = "4a4bad30757657a4b7c044bd84f2cabcb07a5558"
+# rev = "0087baca6f20493cdbf922b761abcbd0c9b2ea49"
 # [tool.uv.sources.rgpycrumbs]
 # git = "https://github.com/HaoZeke/rgpycrumbs"
-# rev = "15a5c20d35019d2b95d99753af888660e7161b1d"
+# rev = "5abfb5748974ea482f675284f85f0230e41cf7ac"
 # ///
 
 from __future__ import annotations
