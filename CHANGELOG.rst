@@ -1,3 +1,17 @@
+rgpycrumbs 1.16.1 (2026-12-13)
+==============================
+
+Fixed
+-----
+
+- Align structures in place with ASE through
+  ``rgpycrumbs.eon.alignment.minimize_rotation_and_translation``.
+  The fragment detection command also exposes the connected component
+  calculation used by the NEB examples.
+- Name the reactant minimum as the energy reference for the ethane search
+  in the illustrated tutorial and the English captions.
+
+
 rgpycrumbs 1.16.0 (2026-12-13)
 ==============================
 
