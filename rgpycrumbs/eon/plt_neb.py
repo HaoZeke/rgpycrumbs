@@ -250,7 +250,9 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
     if companion and (web_output or Path(companion).suffix.lower() != ".html"):
         msg = "Choose one HTML path, using --interactive-html with a static figure or -o page.html"
         raise ValueError(msg)
-    if settings.get("contact_cutoff") is not None and not (companion or web_output or atlas):
+    if settings.get("contact_cutoff") is not None and not (
+        companion or web_output or atlas
+    ):
         msg = "The contact cutoff applies to an HTML explorer"
         raise ValueError(msg)
     composite = landscape_mode in {"atlas", "relief"} or web_output or companion or atlas
