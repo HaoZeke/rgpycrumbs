@@ -12,7 +12,6 @@ from pathlib import Path
 
 import click
 import numpy as np
-import readcon
 
 
 def differences(left, right):
@@ -35,6 +34,8 @@ def digest(file):
 
 
 def compare(cold, warm, require_absolute, rate_inputs=()):
+    import readcon  # noqa: PLC0415 - only the trajectory comparison needs CON I/O
+
     runs = (cold, warm)
     fields, inputs, counts, trajectories = {}, {}, {}, {}
 
