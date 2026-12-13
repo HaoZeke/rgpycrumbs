@@ -43,10 +43,11 @@ jobs:
 
       - name: Stage the public manual without Sphinx caches
         run: |
-          rsync -a --exclude='.doctrees/' --exclude='.buildinfo' docs/build/ public-manual/
+          rsync -a --exclude='.doctrees/' --exclude='.buildinfo*' --exclude='/reports/' docs/build/ public-manual/
           test -s public-manual/index.html
           test -s public-manual/robots.txt
           test -s public-manual/sitemap.xml
+          test -s public-manual/llms-full.txt
 
       - name: Deploy to Cloudflare Pages
         if: github.event_name == 'push'
