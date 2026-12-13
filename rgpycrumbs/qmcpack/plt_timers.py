@@ -23,7 +23,7 @@ exclusive column of the parent, so the parent reads faster at the same cost::
 #   "matplotlib>=3.8.2",
 #   "pint>=0.22",
 #   "cmcrameri>=1.7",
-#   "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@534228d1761cad64d51043480c5fd8ffe3fb758f",
+#   "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@ea00cdbec4a2fbed93372b6a4cd5bd2e52728919",
 # ]
 # ///
 

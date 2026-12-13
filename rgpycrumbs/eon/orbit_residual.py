@@ -8,7 +8,7 @@ evaluates those same geometries independently of the instanton optimization.
 # requires-python = ">=3.11"
 # dependencies = ["rgpycrumbs", "ase", "click", "numpy", "readcon", "scipy"]
 # [tool.uv.sources]
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "05df76569fb1f017d205172fa77b1311371d66e9" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "05be1ece393cd5f80e5ff72f7de1281888d2fa34" }
 # ///
 
 import importlib
