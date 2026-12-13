@@ -12,47 +12,23 @@
 # License: MIT
 # Website: https://rgoswami.me
 
-if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo "Usage: $0 <input-org-file> [output-markdown-file]"
-    exit 1
+set -euo pipefail
+
+if (( $# < 1 || $# > 2 )); then
+    echo "Usage: $0 <input-org-file> [output-markdown-file]" >&2
+    exit 2
+fi
+test -f "$1"
+export OUTPUT_MD
+OUTPUT_MD=$(realpath -m -- "${2:-${1%.org}.md}")
+if [[ "$1" -ef "$OUTPUT_MD" ]]; then
+    echo "Choose a separate Markdown output file" >&2
+    exit 2
 fi
 
-# Input Org file
-ORG_FILE=$1
-
-# Output Markdown file
-MD_FILE=${2:-"${ORG_FILE%.org}.md"}
-
-# Check if the output file name is different from the input file name
-if [ "${ORG_FILE%.org}.md" != "$MD_FILE" ]; then
-    # Temporary Org file with the final Markdown filename
-    TEMP_ORG_FILE="${MD_FILE%.md}.org"
-
-    # Copy original Org file to temporary file
-    cp "$ORG_FILE" "$TEMP_ORG_FILE"
-
-    # Use the temporary file for exporting
-    EXPORT_FILE="$TEMP_ORG_FILE"
-else
-    # Use the original file for exporting
-    EXPORT_FILE="$ORG_FILE"
-fi
-
-# Emacs command to export Org file to Markdown, with the layout that
-# org_to_md.el sets up
-emacs --batch "$EXPORT_FILE" \
+# An absolute destination keeps the export independent of the buffer's directory.
+emacs -Q --batch "$1" \
     -l "$(cd "$(dirname "$0")" && pwd)/org_to_md.el" \
-    --eval "(org-md-export-to-markdown)" \
-    --kill
-
-# Cleanup: remove temporary Org file if it was created
-if [ -f "$TEMP_ORG_FILE" ]; then
-    rm "$TEMP_ORG_FILE"
-fi
-
-# Check if Markdown file was created
-if [ -f "$MD_FILE" ]; then
-    echo "Exported to $MD_FILE"
-else
-    echo "Export failed."
-fi
+    --eval "(let ((org-export-use-babel nil)) (org-export-to-file 'md (getenv \"OUTPUT_MD\")))"
+test -s "$OUTPUT_MD"
+printf 'Exported to %s\n' "$OUTPUT_MD"
