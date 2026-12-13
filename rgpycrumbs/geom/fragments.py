@@ -125,7 +125,18 @@ def find_fragments_bond_order(
         rerr = f"The method {method} did not return bond orders."
         raise ValueError(rerr)
 
-    # WBO matrix analysis
+    # tblite exposes either the square matrix or a trailing channel axis.
+    # Keep both atom axes even for a single atom.
+    bond_order_matrix = np.asarray(bond_order_matrix, dtype=float)
+    if bond_order_matrix.shape == (num_atoms, num_atoms, 1):
+        bond_order_matrix = bond_order_matrix[:, :, 0]
+    if bond_order_matrix.shape != (num_atoms, num_atoms):
+        msg = f"Expected a {num_atoms} by {num_atoms} bond-order matrix, got {bond_order_matrix.shape}"
+        raise ValueError(msg)
+    if not np.isfinite(bond_order_matrix).all():
+        msg = "Bond orders must be finite."
+        raise ValueError(msg)
+
     # k=1 excludes the diagonal (self-interactions/valency)
     indices = np.argwhere(np.triu(bond_order_matrix, k=1) > threshold)
     row_indices, col_indices = indices[:, 0], indices[:, 1]
