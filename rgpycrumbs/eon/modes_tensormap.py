@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Normal modes from an eOn Hessian job as a metatensor TensorMap.
+"""Normal modes from an eOn Hessian job as paired metatensor TensorMaps.
 
 .. versionadded:: 1.11.0
 
 eOn's Hessian job writes ``modes.con``: one frame per eigenvalue of the
 mass-weighted Hessian, lowest first, with the unit Cartesian mode in the
 readcon ``displacements`` section and ``mode_eigenvalue``, ``hbar_omega`` and
-``wavenumber`` in the frame metadata. This gathers them into one TensorMap
-with two blocks, so the modes travel with their labels into any metatensor
-consumer:
+``wavenumber`` in the frame metadata. TensorMap blocks must share sample dimensions.
+The two tables use different samples and share a mode index, so they travel
+as a pair of independently loadable maps, ``modes.mts`` and
+``modes.spectrum.mts``.
 
 - key ``block=0``, the modes: samples ``atom``, components ``xyz``,
   properties ``mode``. Values in Angstrom, each mode of unit norm.
@@ -32,7 +33,12 @@ consumer:
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from metatensor import TensorMap
 
 import click
 import numpy as np
@@ -71,11 +77,65 @@ def read_modes(path: Path) -> tuple[np.ndarray, np.ndarray]:
     return np.stack(modes, axis=-1), np.asarray(spectrum)
 
 
-def modes_tensormap(modes: np.ndarray, spectrum: np.ndarray):
-    """The two-block TensorMap described in the module docstring."""
+@dataclass(frozen=True)
+class ModeMaps:
+    """Atom displacements and mode spectra linked by the mode labels."""
+
+    displacements: TensorMap
+    spectrum: TensorMap
+
+    def block(self, block: int):
+        """Select the displacement (0) or spectrum (1) block."""
+        if block not in (0, 1):
+            raise KeyError(block)
+        return (self.displacements, self.spectrum)[block].block(block=block)
+
+    @staticmethod
+    def paths(output: Path) -> tuple[Path, Path]:
+        """Resolve the displacement and companion spectrum filenames."""
+        path = Path(output)
+        if path.suffix != ".mts":
+            path = path.with_name(path.name + ".mts")
+        return path, path.with_suffix(".spectrum.mts")
+
+    def save(self, output: Path) -> tuple[Path, Path]:
+        """Write each map in the native metatensor format."""
+        import metatensor
+
+        path, companion = self.paths(output)
+        metatensor.save(str(path), self.displacements)
+        metatensor.save(str(companion), self.spectrum)
+        return path, companion
+
+    @classmethod
+    def load(cls, output: Path) -> ModeMaps:
+        """Read a pair and verify the shared mode axis."""
+        import metatensor
+
+        path, companion = cls.paths(output)
+        result = cls(metatensor.load(str(path)), metatensor.load(str(companion)))
+        if result.block(0).properties != result.block(1).samples:
+            msg = f"Mode labels differ between {path} and {companion}"
+            raise ValueError(msg)
+        return result
+
+
+def modes_tensormap(modes: np.ndarray, spectrum: np.ndarray) -> ModeMaps:
+    """Construct two native maps with matching mode labels."""
     from metatensor import Labels, TensorBlock, TensorMap  # noqa: PLC0415
 
+    modes = np.asarray(modes, dtype=np.float64)
+    spectrum = np.asarray(spectrum, dtype=np.float64)
+    if modes.ndim != 3 or modes.shape[1] != 3 or not modes.size:
+        msg = "Expected nonempty modes with shape (atoms, 3, modes)"
+        raise ValueError(msg)
     n_atoms, _, n_modes = modes.shape
+    if spectrum.shape != (n_modes, len(QUANTITIES)):
+        msg = f"Expected one spectrum row per mode with columns {QUANTITIES}"
+        raise ValueError(msg)
+    if not np.isfinite(modes).all() or not np.isfinite(spectrum).all():
+        msg = "Mode displacements and frequencies must be finite"
+        raise ValueError(msg)
     mode_labels = Labels(["mode"], np.arange(n_modes, dtype=np.int32)[:, None])
     displacement = TensorBlock(
         values=np.ascontiguousarray(modes),
@@ -91,8 +151,10 @@ def modes_tensormap(modes: np.ndarray, spectrum: np.ndarray):
             ["quantity"], np.arange(len(QUANTITIES), dtype=np.int32)[:, None]
         ),
     )
-    keys = Labels(["block"], np.array([[0], [1]], dtype=np.int32))
-    return TensorMap(keys, [displacement, values])
+    return ModeMaps(
+        TensorMap(Labels(["block"], np.array([[0]], dtype=np.int32)), [displacement]),
+        TensorMap(Labels(["block"], np.array([[1]], dtype=np.int32)), [values]),
+    )
 
 
 @click.command()
@@ -103,20 +165,20 @@ def modes_tensormap(modes: np.ndarray, spectrum: np.ndarray):
     type=click.Path(path_type=Path),
     default=Path("modes.mts"),
     show_default=True,
-    help="metatensor file to write.",
+    help="Displacements file. The spectrum uses the sibling .spectrum.mts file.",
 )
 def main(modes_con, output):
-    """Write the normal modes in MODES_CON as a metatensor TensorMap."""
-    import metatensor  # noqa: PLC0415
+    """Write the normal modes in MODES_CON as paired metatensor TensorMaps."""
 
     logging.basicConfig(level="INFO", format="%(message)s")
     modes, spectrum = read_modes(modes_con)
-    metatensor.save(str(output), modes_tensormap(modes, spectrum))
+    path, companion = modes_tensormap(modes, spectrum).save(output)
     log.info(
-        "%d modes of %d atoms to %s; lowest %.3f cm^-1",
+        "%d modes of %d atoms to %s and %s, lowest %.3f cm^-1",
         modes.shape[2],
         modes.shape[0],
-        output,
+        path,
+        companion,
         spectrum[0, 2],
     )
 

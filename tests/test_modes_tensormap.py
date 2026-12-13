@@ -113,3 +113,24 @@ def test_a_frame_without_displacements_is_refused(tmp_path):
     readcon.write_con(str(tmp_path / "modes.con"), [frame])
     with pytest.raises(ValueError, match="displacements"):
         mod.read_modes(tmp_path / "modes.con")
+
+
+def test_spectrum_and_modes_load_independently(tmp_path):
+    eigenvalues, modes = _two_atom_modes()
+    spectrum = np.column_stack((eigenvalues, eigenvalues * HBAR, eigenvalues * 2))
+    maps = mod.modes_tensormap(modes, spectrum)
+    path, companion = maps.save(tmp_path / "sample")
+    assert path.name == "sample.mts"
+    assert companion.name == "sample.spectrum.mts"
+    table = metatensor.load(str(companion)).block(block=1)
+    assert table.properties.names == ["quantity"]
+    np.testing.assert_array_equal(table.values, spectrum)
+    pair = mod.ModeMaps.load(path)
+    np.testing.assert_array_equal(pair.block(0).values, modes)
+    np.testing.assert_array_equal(pair.block(1).values, spectrum)
+    with pytest.raises(ValueError, match="one spectrum row"):
+        mod.modes_tensormap(modes, spectrum[:-1])
+    smaller = mod.modes_tensormap(modes[..., :-1], spectrum[:-1])
+    metatensor.save(str(companion), smaller.spectrum)
+    with pytest.raises(ValueError, match="Mode labels differ"):
+        mod.ModeMaps.load(path)
