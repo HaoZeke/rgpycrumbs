@@ -50,6 +50,9 @@ Changed
 Fixed
 -----
 
+- Run the NEB, saddle and minimum plotters from a checkout with the dependencies
+  of the selected plotting module. The Müller–Brown command reports an empty
+  iteration log before loading its colour map.
 - Apply lock constraints to isolated uv scripts, retain the plotting extras
   on a pinned requirement and honour native package pins before CPU defaults.
   The Git fallback for readcon-ops checks that its version satisfies the request.
