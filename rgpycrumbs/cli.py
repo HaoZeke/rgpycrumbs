@@ -204,7 +204,7 @@ def _get_scripts_in_folder(folder_name: str) -> list[str]:
 
 
 def _script_path(group: str, script_name: str) -> Path:
-    """Resolve the same public name as discovery, including cli_ entry points."""
+    """Resolve the same public name as discovery, including ``cli_`` entry points."""
     filename = script_name.replace("-", "_") + ".py"
     folder = PACKAGE_ROOT / group
     prefixed = folder / ("cli_" + filename)
