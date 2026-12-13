@@ -105,7 +105,9 @@ COMMAND_DEFAULTS: dict[str, dict[str, Any]] = {
         "input_dat_pattern": "neb_*.dat",
         "trace_step": None,
         "input_path_pattern": "neb_path_*.con",
-        "sp_file": "sp.con",
+        "sp_file": None,
+        "interactive_html": None,
+        "contact_cutoff": None,
         "cache_file": ".neb_landscape.parquet",
     },
     "min": {
@@ -132,6 +134,7 @@ _PATH_KEYS: frozenset[str] = frozenset(
         "input_traj",
         "corpus",
         "output_file",
+        "interactive_html",
         "output",
         "cache_file",
         "peak_dir",
