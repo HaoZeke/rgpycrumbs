@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["click>=8.1", "pandas", "numpy", "chemparseplot[plot]"]
+# dependencies = ["click>=8.1", "pandas", "numpy", "matplotlib>=3.8.2", "chemparseplot[plot]"]
 # [tool.uv.sources]
 # chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "b839186e83089bafcf8f989d92eccaf7107992bb" }
 # ///

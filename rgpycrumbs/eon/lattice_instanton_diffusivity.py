@@ -2,7 +2,7 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["rgpycrumbs", "click", "numpy", "scipy"]
+# dependencies = ["rgpycrumbs", "click", "numpy"]
 # [tool.uv.sources]
 # rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "20f0862945fde993e44343e26755f671d3e4f582" }
 # ///
@@ -12,10 +12,15 @@ from pathlib import Path
 
 import click
 import numpy as np
-from scipy import constants
 
 from rgpycrumbs.eon.harmonic_diffusivity import log10_diffusivity_cm2_per_s
 from rgpycrumbs.kinetics import log_finite_bead_partition
+
+# CODATA 2022 (https://physics.nist.gov/constants). The simulation uses
+# angstrom, atomic mass units and eV. The wavenumbers are in inverse cm.
+_ATOMIC_MASS_KG = 1.660_539_068_92e-27
+_ELECTRON_VOLT_J = 1.602_176_634e-19
+_LIGHT_SPEED_CM_S = 29_979_245_800
 
 
 def lattice_diffusivity(level, minimum, seed, hop_length, path_multiplicity, dimension):
@@ -64,30 +69,30 @@ def lattice_diffusivity(level, minimum, seed, hop_length, path_multiplicity, dim
         or min(thermal, temperature, hbar) <= 0
     ):
         raise ValueError("expected positive thermal and action scales")
-    time_s = 1e-10 * np.sqrt(constants.atomic_mass / constants.electron_volt)
-    omega = 2 * np.pi * constants.c * 100 * frequencies * time_s
+    time_s = 1e-10 * np.sqrt(_ATOMIC_MASS_KG / _ELECTRON_VOLT_J)
+    omega = 2 * np.pi * _LIGHT_SPEED_CM_S * frequencies * time_s
     log_q = log_finite_bead_partition(hbar * omega / thermal, beads)
     log_flux = rate["log_k_times_Zr"] + reference / thermal
     log_rate = log_flux - log_q - np.log(time_s)
     log_d = log10_diffusivity_cm2_per_s(
         log_rate, hop_length, path_multiplicity, dimension
     )
-    return dict(
-        temperature_K=temperature,
-        beads=beads,
-        mobile_atoms=mobile,
-        masses_amu=masses.tolist(),
-        retained_modes=rate["modes"],
-        negative_modes=1,
-        log_Q_vib=log_q,
-        log_flux_reactant_electronic_zero=log_flux,
-        time_unit_s=time_s,
-        log10_hop_rate_per_s=log_rate / np.log(10),
-        hop_length_angstrom=hop_length,
-        path_multiplicity=path_multiplicity,
-        lattice_dimension=dimension,
-        log10_diffusivity_cm2_per_s=float(log_d),
-    )
+    return {
+        "temperature_K": temperature,
+        "beads": beads,
+        "mobile_atoms": mobile,
+        "masses_amu": masses.tolist(),
+        "retained_modes": rate["modes"],
+        "negative_modes": 1,
+        "log_Q_vib": log_q,
+        "log_flux_reactant_electronic_zero": log_flux,
+        "time_unit_s": time_s,
+        "log10_hop_rate_per_s": log_rate / np.log(10),
+        "hop_length_angstrom": hop_length,
+        "path_multiplicity": path_multiplicity,
+        "lattice_dimension": dimension,
+        "log10_diffusivity_cm2_per_s": float(log_d),
+    }
 
 
 @click.command()
