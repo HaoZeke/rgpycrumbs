@@ -106,7 +106,8 @@ html.light[data-accent-color="cyan"] {
     --yue-c-code-text: #005468;
 }
 html.light article code.literal,
-html.light article code.literal .pre {
+html.light article code.literal .pre,
+html.light article .sig :is(.sig-name, .sig-prename, .sig-param) .pre {
     color: var(--yue-c-code-text);
 }
 html.light article .admonition .admonition-title {
