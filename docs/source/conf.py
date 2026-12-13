@@ -29,7 +29,7 @@ extensions = [
 
 ookcite_collections = {"eon": "vHUlEf95XzN2"}
 ookcite_strict = True
-ookcite_timeout = 25
+ookcite_timeout = 25.0
 
 templates_path = ["_templates"]
 exclude_patterns = ["_static/tutorial/**", "_static/gallery/**"]
