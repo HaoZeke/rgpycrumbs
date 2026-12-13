@@ -26,6 +26,7 @@ inspects and clears the cache.
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
+#   "rgpycrumbs",
 #   "click>=8.1",
 #   "numpy>=1.26",
 #   "ase>=3.26",
@@ -34,6 +35,8 @@ inspects and clears the cache.
 #   "fairchem-core>=2.22",
 #   "vesin>=0.6",
 # ]
+# [tool.uv.sources]
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "20f0862945fde993e44343e26755f671d3e4f582" }
 # ///
 
 from __future__ import annotations

@@ -19,8 +19,11 @@ its key. ``clear`` skips an entry whose key is locked by a running
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
+#   "rgpycrumbs",
 #   "click>=8.1",
 # ]
+# [tool.uv.sources]
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "20f0862945fde993e44343e26755f671d3e4f582" }
 # ///
 
 from __future__ import annotations
