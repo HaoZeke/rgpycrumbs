@@ -42,6 +42,7 @@ lint    = [ "pyright>=1.1.414", "ruff>=0.15.2" ]
 release = [ "build>=0.10", "towncrier>=24.8.0", "twine>=4.0", "wheel>=0.40" ]
 
 test = [
+  "ase>=3.22,<4",
   "pytest>=9.0",
   "pytest-cov>=4.1.0",
   "pytest-pep723>=0.1.0",
