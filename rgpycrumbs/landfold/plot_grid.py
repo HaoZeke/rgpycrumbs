@@ -3,6 +3,7 @@
 # requires-python = ">=3.11"
 # dependencies = [
 #   "click",
+#   "matplotlib>=3.8.2",
 #   "chemparseplot[plot]",
 # ]
 # [tool.uv.sources]
