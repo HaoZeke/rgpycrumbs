@@ -5,17 +5,34 @@
 # Metadata first, including the heading
 #+begin_export rst
 :description: Use rgpycrumbs to fit potential energy surfaces, analyse chemical structures and run scientific Python tools for reaction paths and atomistic simulations.
-:cover: https://rgpycrumbs.rgoswami.me/_images/reaction-web.png
+:cover: https://rgpycrumbs.rgoswami.me/_images/bicyclobutane-web.png
 
 ==============
 ``rgpycrumbs``
 ==============
 
 :Author: `Rohit Goswami <https://rgoswami.me>`_
+
+Where does the bicyclobutane ring open? Select an image on the
+path, turn the molecule and compare its energy with the surface
+fitted to 3,660 samples.
+
+.. figure:: /_figures/methods/bicyclobutane-web.png
+   :alt: Image 8 and the mlFSM reference lie at the bend in the bicyclobutane path. The strip shows both structures alongside the reactant and product.
+   :target: https://rgpycrumbs.rgoswami.me/bicyclobutane.html
+
+   The diamond marks the highest image on the band. The star locates the independent mlFSM structure. Select the figure to explore the path.
+
+`Explore the path <https://rgpycrumbs.rgoswami.me/bicyclobutane.html>`_ ·
+`Print the plate <https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/c455351b1a0e42cc9cf0674a5226416b7066dbf7/methods/bicyclobutane.pdf>`_ ·
+:doc:`Run a band from scratch <tutorials/neb-corpus>` ·
+:doc:`Reproduce three MethodsX maps <tutorials/neb-examples>`
 #+end_export
 
-Follow two forming bonds in a Diels–Alder reaction. Match each structure
-to its energy on the path, or take the same data into a Python notebook.
+* Follow two forming bonds
+
+Match each structure to its energy along a Diels–Alder path,
+or take the same data into a Python notebook.
 
 #+begin_export rst
 .. figure:: /_figures/atlas/reaction-web.png
@@ -82,8 +99,8 @@ digraph G {
 * Key Features
 
 - *NEB Visualization* :: 1D energy profiles, 2D reaction valley landscapes
-  with GP surface fitting, four rendering backends (xyzrender, ASE, solvis,
-  ovito), OCI-NEB refinement-sample overlays, and band evolution ([[file:tutorials/neb-visualization.org][tutorial]])
+  with full GP surfaces, relative variance contours and a geometry strip,
+  interactive viewers, OCI-NEB refinement-sample overlays, and band evolution ([[file:tutorials/neb-visualization.org][tutorial]])
 - *Single-Ended Methods* :: Dimer/saddle search and minimization trajectory
   visualization with the same 2D projection framework
 - *Surface Fitting* :: JAX-based gradient-enhanced kernels (Matern, IMQ, RBF)
@@ -99,6 +116,8 @@ digraph G {
      :caption: Tutorials
 
      quickstart
+     tutorials/neb-corpus
+     tutorials/neb-examples
      tutorials/first-project
      tutorials/cli-command-atlas
      tutorials/module-atlas

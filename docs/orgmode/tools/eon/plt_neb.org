@@ -3,15 +3,33 @@
 
 * Nudged elastic band paths and landscapes
 
-~plt-neb~ plots the output of a nudged elastic band (NEB) calculation from eOn.
-A profile plot draws the energy of the images along the path, one curve for each =neb_*.dat= file.
-A landscape plot places the images on a plane of structural distances from the reactant and the product, over a surface fitted to their energies.
-Either plot can carry a strip of rendered structures.
+Read a nudged elastic band (NEB) directly from a readcon-db corpus.
+Follow the [[file:../../tutorials/neb-corpus.org][five-site example]] to make =cluster/readcon.db= or use the
+corpus from an eOn calculation.
+
+#+begin_src bash
+rgpycrumbs eon plt-neb --corpus cluster/readcon.db --landscape-mode relief \
+    --surface-type grad_imq --fixed-scale --rbf-smoothing .075 \
+    --field-noise 0.00001 --color-by-id --contact-cutoff 1.32 \
+    --interactive-html pentamer.html -o pentamer.pdf
+#+end_src
+
+#+begin_export rst
+.. figure:: /_figures/interactive/pentamer-web.png
+   :alt: Each site keeps its colour across the band, including the highest image at 0.623 eV.
+   :target: https://rgpycrumbs.rgoswami.me/pentamer.html
+
+   Select the figure to turn the cluster and inspect the contacts.
+#+end_export
+
+Use ~--landscape-mode atlas~ for the plan and structures alone.
+Use ~-o path.html~ for a standalone interactive plot. The
+[[file:../../tutorials/neb-examples.org][three reference paths]] show both projections alongside the structures.
 
 * Landscape coordinates
 
 Each image becomes a point at its root mean square deviation (RMSD) from the reactant and from the product.
-Iterative Rotations and Assignments (IRA) aligns each pair of structures and matches their atoms before the RMSD.
+For stamped bands readcon-ops uses atom IDs. Choose ~--alignment ira~ to search for permutations with Iterative Rotations and Assignments (IRA).
 By default, ~plt-neb~ rotates this plane into a progress coordinate /s/ from reactant to product and a distance /d/ from the line between them.
 The method follows R. Goswami, "Two-dimensional RMSD projections for reaction path visualization and validation", /MethodsX/ (2026), [[https://doi.org/10.1016/j.mex.2026.103851][doi:10.1016/j.mex.2026.103851]].
 
@@ -19,7 +37,7 @@ The surface behind the band comes from the images of every iteration.
 The default =--surface-type rbf= fits a thin-plate spline to their energies.
 The =grad_= types, such as =grad_matern= and =grad_imq=, fit a Gaussian process (GP) to the energies and to gradients made from the force along the band.
 
-* Usage
+* Paired files from older eOn runs
 
 In a folder of eOn NEB output, with the =neb_*.dat= and =neb_path_*.con= files of each saved iteration:
 

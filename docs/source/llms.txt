@@ -29,6 +29,8 @@ eOn configuration options are not listed here. The option schema is published wi
 - [Saddle search visualization](https://rgpycrumbs.rgoswami.me/tutorials/saddle-search-visualization): dimer and saddle trajectories
 - [Minimization visualization](https://rgpycrumbs.rgoswami.me/tutorials/minimization-visualization): minimization trajectories
 - [Rendering backends](https://rgpycrumbs.rgoswami.me/tutorials/rendering-backends): xyzrender, ASE, solvis, and ovito
+- [A stamped NEB corpus](https://rgpycrumbs.rgoswami.me/tutorials/neb-corpus) with interactive energies, structures and contacts
+- [MethodsX paths](https://rgpycrumbs.rgoswami.me/tutorials/neb-examples) with independent reference geometries
 - [First project](https://rgpycrumbs.rgoswami.me/tutorials/first-project): NEB output to an energy-landscape figure
 
 ## How-to
