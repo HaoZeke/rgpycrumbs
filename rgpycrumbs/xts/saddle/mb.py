@@ -3,8 +3,6 @@ import re
 import warnings
 from pathlib import Path
 
-import cmcrameri.cm as cmc
-import matplotlib.pyplot as plt
 import numpy as np
 
 from rgpycrumbs.func.muller_brown import muller_brown
@@ -58,9 +56,12 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     nimgs = int(args.nimgs)
-    X, Y, Z = _surface_grid()
-
     path_arr = parse_iteration_paths(Path(args.ifile).read_text().splitlines())
+
+    import cmcrameri.cm as cmc
+    import matplotlib.pyplot as plt
+
+    X, Y, Z = _surface_grid()
     plt.figure(figsize=(12, 9))
     plt.contourf(X, Y, Z, 50, cmap=cmc.batlow, alpha=0.6)
     plt.colorbar()
