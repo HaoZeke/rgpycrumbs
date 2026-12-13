@@ -10,7 +10,7 @@ import click
 
 F = TypeVar("F", bound=Callable[..., object])
 
-RENDERER_CHOICES = ("ase", "xyzrender", "solvis", "ovito")
+RENDERER_CHOICES = ("ase", "xyzrender", "spheres", "solvis", "ovito")
 
 CONFIG_HELP = (
     "TOML plot config. Prefer this over long CLI flag lists for suite runs. "
@@ -67,7 +67,7 @@ def add_render_options(func: F) -> F:
             show_default=True,
             help=(
                 "Rendering backend for structure images. "
-                "xyzrender/ase work with the default dispatcher setup; "
+                "Choose spheres to show unbonded sites without a display. "
                 "solvis and ovito require separate heavy installs. "
                 "Prefer [shared] strip_renderer in --config for suites."
             ),

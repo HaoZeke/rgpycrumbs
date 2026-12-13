@@ -37,11 +37,13 @@ https://realpython.com/python-script-structure/
 #   "ase",
 #   "polars",
 #   "h5py",
-#   "chemparseplot[neb,plot] @ git+https://github.com/HaoZeke/chemparseplot.git@67fed69ea20449a62e2176d898af5551449f2717",
+#   "chemparseplot[neb,plot]",
 #   "xyzrender>=0.1.3",
 #   "readcon>=0.17.1",
 #   "rgpycrumbs>=1.10.4",
 # ]
+# [tool.uv.sources]
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "625702a770d7cc8fc8edaea6e8df65a886ea609f" }
 # ///
 #
 # Dispatch model (prefer ``rgpycrumbs eon plt-neb`` / ``python -m rgpycrumbs.cli``;
