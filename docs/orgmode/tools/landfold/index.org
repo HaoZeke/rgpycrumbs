@@ -1,17 +1,50 @@
-#+TITLE: landfold Tools
+#+TITLE: Landfold plots
 #+OPTIONS: toc:nil title:nil todo:nil num:nil author:nil
 
-* landfold helpers
+* Read the cells before fitting a surface
 
-Dispatch landfold artifacts to chemparseplot. =plot-energy= is the
-MethodsX representation (energy on a metric 2D plane). =plot-fes= is
-the occupancy invert diagnostic.
+The [[https://github.com/lode-org/landfold/tree/main/examples/cosmo-lj38][LJ38 example]] projects 3,451 structures onto a plane. Its
+=out/fes.csv= gives the coordinates, inverted occupancy and density
+of each cell. Run the following in =examples/cosmo-lj38= after
+=bash run.sh=. The file records the thermal scale of 0.168.
 
-#+BEGIN_EXPORT rst
+#+begin_src bash
+rgpycrumbs landfold plot-grid --input out/fes.csv --output grid.png \
+    --title 'LJ38   /   Transition-state sample'
+#+end_src
+
+#+begin_export rst
+.. figure:: /_figures/rgpycrumbs/gallery/grid.png
+   :alt: Two clusters of occupied cells with the probability along each axis in the margins.
+
+   The 80 by 80 grid has 1,208 occupied cells. The gaps show where
+   there were no observations. The margins sum the density along
+   each axis.
+#+end_export
+
+This sample contains transition states. Their frequency on this map
+depends on how the sample was constructed. The colours cannot tell us
+the equilibrium populations of the two minima.
+
+- Use ~plot-grid~ to inspect the cells directly. Add ~--no-marginals~
+  for just the map or ~--on free-energy~ for the stored field.
+- Use [[file:plot_fes.org][plot-fes]] to interpolate between occupied cells.
+- Use [[file:plot_energy.org][plot-energy]] when each structure carries its own measured energy.
+
+The LJ38 data are adapted from Michele Ceriotti,
+[[https://github.com/lab-cosmo/sampling-tutorial/tree/bf9b1018215102021847ffb374706defbbe0c16e/ex5][exercise 5, Statistical methods in atomistic computer simulations]]
+(2019), [[https://creativecommons.org/licenses/by-sa/4.0/][CC BY-SA 4.0]].
+
+** Grid options
+
+#+begin_export rst
+.. click:: rgpycrumbs.landfold.plot_grid:main
+   :prog: rgpycrumbs landfold plot-grid
+   :nested: full
+
 .. toctree::
-   :maxdepth: 2
-   :caption: CLI Tools
+   :maxdepth: 1
 
    plot_energy
    plot_fes
-#+END_EXPORT
+#+end_export
