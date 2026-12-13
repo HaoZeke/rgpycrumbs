@@ -117,18 +117,19 @@ def median_pairwise_distance(x: jnp.ndarray) -> jnp.ndarray:
 
 
 def minimize_log_parameters(loss_fn, x0) -> jnp.ndarray:
-    """Minimize a float32 JAX objective of log-parameters with L-BFGS-B."""
+    """Minimize a JAX objective in the starting precision with L-BFGS-B."""
+    dtype = jnp.result_type(jnp.asarray(x0), jnp.float32)
     scipy_optimize = ensure_import("scipy.optimize")
     value_and_grad = jax.jit(jax.value_and_grad(loss_fn))
 
     def objective(log_params):
-        value, grad = value_and_grad(jnp.asarray(log_params, dtype=jnp.float32))
+        value, grad = value_and_grad(jnp.asarray(log_params, dtype=dtype))
         return float(value), np.asarray(grad, dtype=np.float64)
 
     result = scipy_optimize.minimize(
         objective, np.asarray(x0, dtype=np.float64), jac=True, method="L-BFGS-B"
     )
-    return jnp.asarray(result.x, dtype=jnp.float32)
+    return jnp.asarray(result.x, dtype=dtype)
 
 
 def covariance_roundoff_factor(matrix_order: int, dtype: jnp.dtype) -> jnp.ndarray:

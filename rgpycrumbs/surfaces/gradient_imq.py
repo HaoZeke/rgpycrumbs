@@ -78,7 +78,7 @@ def _grad_imq_solve(x, y_full, noise_scalar, epsilon, noise_per_obs=None):
         prior_variance = jnp.diag(K_full).reshape(N, D_plus_1)
         noise_diag = _heteroscedastic_noise(noise_per_obs, prior_variance)
     else:
-        noise_diag = jnp.full(N * D_plus_1, noise_scalar)
+        noise_diag = jnp.full(N * D_plus_1, noise_scalar, dtype=K_full.dtype)
     jitter = covariance_roundoff_jitter(K_full)
     K_full = K_full + jnp.diag(noise_diag + jitter)
     K_inv = jnp.linalg.inv(K_full)

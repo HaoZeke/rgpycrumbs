@@ -6,6 +6,20 @@ from rgpycrumbs.surfaces._hyperparameters import (
 )
 
 
+def surface_sites(x):
+    """Preserve double precision on demand and use at least single precision.
+
+    Coordinates determine the precision for the kernel, targets and queries.
+    A scalar from a command line and a NumPy scalar representing the same
+    kernel length must select the same rounding bound.
+    """
+    sites = jnp.asarray(x)
+    dtype = jnp.float64 if sites.dtype == jnp.float64 else jnp.float32
+    if jnp.issubdtype(sites.dtype, jnp.integer):
+        dtype = float
+    return jnp.asarray(sites, dtype=dtype)
+
+
 def safe_cholesky_solve(K, y, noise_scalar):
     """
     Solve with covariance-scaled roundoff jitter.
@@ -126,12 +140,14 @@ class BaseSurface:
             optimize: Whether to optimize parameters via MLE.
             **kwargs: Additional model-specific parameters.
         """
-        self.x_obs = jnp.asarray(x_obs, dtype=jnp.float32)
-        self.y_obs = jnp.asarray(y_obs, dtype=jnp.float32)
+        self.x_obs = surface_sites(x_obs)
+        self.y_obs = jnp.asarray(y_obs, dtype=self.x_obs.dtype)
         # Center the data
         self.y_mean = jnp.mean(self.y_obs)
         self.y_centered = self.y_obs - self.y_mean
 
+        if length_scale is not None:
+            length_scale = jnp.asarray(length_scale, dtype=self.x_obs.dtype)
         self._fit(smoothing, length_scale, optimize)
         self._solve()
 
@@ -154,7 +170,7 @@ class BaseSurface:
         Returns:
             jnp.ndarray: Predicted values (M,).
         """
-        x_query = jnp.asarray(x_query, dtype=jnp.float32)
+        x_query = jnp.asarray(x_query, dtype=self.x_obs.dtype)
         preds = []
         for i in range(0, x_query.shape[0], chunk_size):
             chunk = x_query[i : i + chunk_size]
@@ -174,7 +190,7 @@ class BaseSurface:
         Returns:
             jnp.ndarray: Predicted variances (M,).
         """
-        x_query = jnp.asarray(x_query, dtype=jnp.float32)
+        x_query = jnp.asarray(x_query, dtype=self.x_obs.dtype)
         vars_list = []
         for i in range(0, x_query.shape[0], chunk_size):
             chunk = x_query[i : i + chunk_size]
@@ -231,15 +247,15 @@ class BaseGradientSurface:
                 instead of the global smoothing parameter.
             **kwargs: Additional model-specific parameters.
         """
+        self.x = surface_sites(x)
         self._noise_per_obs = (
-            jnp.asarray(noise_per_obs, dtype=jnp.float32)
+            jnp.asarray(noise_per_obs, dtype=self.x.dtype)
             if noise_per_obs is not None
             else None
         )
-        self.x = jnp.asarray(x, dtype=jnp.float32)
-        y_energies = jnp.asarray(y, dtype=jnp.float32)[:, None]
+        y_energies = jnp.asarray(y, dtype=self.x.dtype)[:, None]
         grad_vals = (
-            jnp.asarray(gradients, dtype=jnp.float32)
+            jnp.asarray(gradients, dtype=self.x.dtype)
             if gradients is not None
             else jnp.zeros_like(self.x)
         )
@@ -250,6 +266,8 @@ class BaseGradientSurface:
         self.y_flat = self.y_full.flatten()
         self.D_plus_1 = self.x.shape[1] + 1
 
+        if length_scale is not None:
+            length_scale = jnp.asarray(length_scale, dtype=self.x.dtype)
         self._fit(smoothing, length_scale, optimize)
         self._solve()
 
@@ -272,7 +290,7 @@ class BaseGradientSurface:
         Returns:
             jnp.ndarray: Predicted values (M,).
         """
-        x_query = jnp.asarray(x_query, dtype=jnp.float32)
+        x_query = jnp.asarray(x_query, dtype=self.x.dtype)
         preds = []
         for i in range(0, x_query.shape[0], chunk_size):
             chunk = x_query[i : i + chunk_size]
@@ -292,7 +310,7 @@ class BaseGradientSurface:
         Returns:
             jnp.ndarray: Predicted variances (M,).
         """
-        x_query = jnp.asarray(x_query, dtype=jnp.float32)
+        x_query = jnp.asarray(x_query, dtype=self.x.dtype)
         vars_list = []
         for i in range(0, x_query.shape[0], chunk_size):
             chunk = x_query[i : i + chunk_size]
