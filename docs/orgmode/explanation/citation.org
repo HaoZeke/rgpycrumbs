@@ -2,68 +2,51 @@
 #+AUTHOR: [[https://rgoswami.me][Rohit Goswami]]
 #+EMAIL: rgoswami@ieee.org
 #+OPTIONS: toc:nil num:nil
-#+BIBLIOGRAPHY: ~/Documents/zotLib.bib
 
-* How to Cite rgpycrumbs
+* Cite the software
 
-If you use rgpycrumbs in your research, please cite the relevant papers based on functionality used.
+Record the release and the command or function that produced the result.
+Rohit Goswami's [[https://doi.org/10.5281/zenodo.18529798][rgpycrumbs software record]] covers all releases.
+The repository supplies a [[https://github.com/HaoZeke/rgpycrumbs/blob/main/CITATION.cff][machine-readable citation]].
+If the workflow also uses chemparseplot, include
+[[https://doi.org/10.5281/zenodo.18529752][its software record]].
 
-** Software Citation
+For a calculation, keep the input, launcher arguments and resolved environment.
+The following papers describe specific parts of a workflow. Choose the
+ones that apply to the calculation and its analysis.
 
-cite:[goswami2024rgpycrumbs]
+** Reaction paths
 
-** Visualization Methods
+- For a path drawn in terms of its distances from both endpoints, cite
+  R. Goswami, [[https://doi.org/10.1016/j.mex.2026.103851][Two-Dimensional RMSD Projections for Reaction Path Visualization and Validation]] (/MethodsX/, 2026).
+  The rotation separates reaction progress from departure along the
+  perpendicular axis.
+- For a climbing image refined with Hessian information, cite
+  R. Goswami and coauthors, [[https://doi.org/10.3389/fchem.2026.1807063][Enhanced Climbing Image Nudged Elastic Band Method with Hessian Eigenmode Alignment]] (/Frontiers in Chemistry/, 2026).
+  Parsing the output of an ordinary band alone does not imply this refinement.
 
-When using 2D reaction valley projection (landscape visualization, =grad_imq=, =grad_matern=, Nystrom approximation):
+** Gaussian processes
 
-cite:[goswami2026valley]
+- For saddle searches accelerated with a Gaussian process, see
+  R. Goswami and coauthors, [[https://doi.org/10.1021/acs.jctc.5c00866][Efficient Implementation of Gaussian Process Regression Accelerated Saddle Point Searches with Application to Molecular Reactions]] (/Journal of Chemical Theory and Computation/, 2025).
+- For selection of the training set during the search, see
+  R. Goswami and H. Jónsson, [[https://doi.org/10.1002/cphc.202500730][Adaptive Pruning for Increased Robustness and Reduced Computational Overhead in Gaussian Process Accelerated Saddle Point Searches]].
 
-The method maps NEB trajectories onto a two-dimensional projection defined by
-permutation-corrected RMSD from reactant and product configurations, with a
-rotated coordinate frame decomposing into reaction progress (=s=) and orthogonal
-deviation (=d=).
+** Comparing algorithms
 
-** NEB Methods
+For a hierarchical analysis of performance across test problems, cite
+R. Goswami, [[https://doi.org/10.1063/5.0283639][Bayesian Hierarchical Models for Quantitative Estimates for Performance Metrics Applied to Saddle Search Algorithms]] (/AIP Advances/, 2025).
+Keep the number of force evaluations separate from the number of iterations.
 
-When using NEB orchestration or enhanced CI-NEB:
+** Simulation and data formats
 
-cite:[goswami2026neb]
-
-Enhanced Climbing Image NEB method with Hessian eigenmode alignment.
-
-** Gaussian Process Methods
-
-When using surface fitting, GP models, or saddle search acceleration:
-
-cite:[goswami2025gpr goswami2025pruning]
-
-- GPR-accelerated saddle point searches (JCTC 2025)
-- Adaptive pruning for robustness (ChemPhysChem 2025)
-
-** Statistical Analysis
-
-When using Bayesian hierarchical models for performance analysis:
-
-cite:[goswami2025bayesian]
-
-** Combined Citation
-
-cite:[goswami2024rgpycrumbs goswami2026valley goswami2026neb goswami2025gpr goswami2025pruning goswami2025bayesian]
-
-** Acknowledgments
-
-#+begin_src text
-Computational workflows used rgpycrumbs (https://github.com/HaoZeke/rgpycrumbs).
-Surface fitting employed the 2D reaction valley projection method [cite:@goswami2026valley].
-NEB calculations used enhanced CI-NEB [cite:@goswami2026neb]. Gaussian process
-acceleration followed [cite:@goswami2025gpr @goswami2025pruning].
-#+end_src
-
-** Related Software
-
-*** metatensor/metatomic
-
-cite:[bigiMetatensorMetatomicFoundational2026]
+- For ORCA, follow the [[https://www.faccts.de/docs/orca/5.0/tutorials/first_steps/howtocite.html][citation instructions]] for the version and methods
+  used. For ORCA 5, see [[https://doi.org/10.1002/wcms.1606][F. Neese's software update]] (2022).
+- For eOn, see S. T. Chill and coauthors,
+  [[https://doi.org/10.1088/0965-0393/22/5/055002][EON software for long time simulations of atomic scale systems]] (2014),
+  and the [[https://github.com/TheochemUI/eOn][references for the selected method]].
+- For atomistic models or tensors exchanged through Metatomic and Metatensor,
+  see F. Bigi and coauthors, [[https://doi.org/10.1063/5.0304911][Metatensor and Metatomic: Foundational Libraries for Interoperable Atomistic Machine Learning]] (/The Journal of Chemical Physics/, 2026).
 
 ** See Also
 

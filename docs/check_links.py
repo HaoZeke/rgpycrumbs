@@ -12,7 +12,7 @@ from urllib.parse import unquote, urlsplit
 LITERAL = {"code", "pre", "script", "style", "svg", "math", "noscript"}
 MARKUP = re.compile(
     r"#\+(?:begin|end|options|caption|attr|name|title|include|author|toc|html|property)"
-    r"|@@(?:rst|html|md):|(?:^|\s)\.\. [a-z][\w:-]*::"
+    r"|(?:\bcite:\[|\[cite:@|:cite:\x60)|@@(?:rst|html|md):|(?:^|\s)\.\. [a-z][\w:-]*::"
     r"|:(?:py:)?(?:ref|doc|meth|data|attr|mod|class|func|download|term|exc|obj|const|code|command|math):[\x60\u2018]"
     r"|\[\[(?:https?:|file:|#)|\]\[[^]]{1,100}\]\]|(?:^|\s)\*{2}[^ *][^*]{1,120}\*{2}"
     r"|(?<!\w)=[A-Za-z][A-Za-z0-9._()/:-]+=($|[\s.,)?:])|(?:^|\s)~[A-Za-z][\w./()_-]+~"
