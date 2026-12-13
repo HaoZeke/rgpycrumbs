@@ -8,14 +8,15 @@ The lowest of 33 samples in this hydrogen scan lies at 0.671 Å. The spacing lim
 
 #+begin_export rst
 .. figure:: /_figures/atlas/hydrogen-web.png
-   :alt: A hydrogen bond scan with a steep repulsive wall and a shallow energy minimum.
+   :alt: A scan of the H–H bond in molecular hydrogen with a steep repulsive wall and a shallow energy minimum.
    :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/hydrogen.pdf
 #+end_export
 
 [[file:../../tutorials/molecular-atlas.org][Reproduce the plate]] with the ORCA scan in a neighbouring chemparseplot checkout.
 
 #+begin_src bash
-uv run --script examples/plot_atlas/render.py --scene hydrogen --output figures
+uv run --script examples/plot_atlas/render.py --scene hydrogen \
+    --chemparseplot ../chemparseplot --output figures
 #+end_src
 
 #+begin_export rst
