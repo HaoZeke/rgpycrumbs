@@ -21,8 +21,8 @@ does not invert the histogram. It loads that grid and calls
 #   "rgpycrumbs",
 # ]
 # [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "625702a770d7cc8fc8edaea6e8df65a886ea609f" }
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "20f0862945fde993e44343e26755f671d3e4f582" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "344bc5af23d7001b2d4e3b771d9b8d5ee9b6f9b0" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "a174efea389ba2da19d0c100f9fa076b46f380a5" }
 # ///
 
 from __future__ import annotations
@@ -73,9 +73,18 @@ if warn_on_direct_script_import is not None:
 @click.option("--ylabel", default=r"$s_2$", show_default=True)
 @click.option(
     "--method",
+    type=click.Choice([
+        "grad_imq", "grad_imq_ny", "grad_matern", "grad_rq", "grad_se",
+        "imq", "matern", "tps", "rbf", "idw",
+    ]),
     default="grad_imq",
     show_default=True,
     help="rgpycrumbs.surfaces model (grad_imq matches eOn NEB TOML).",
+)
+@click.option(
+    "--support-radius",
+    type=click.FloatRange(min=0, min_open=True),
+    help="Fade the fit beyond this distance from a measured point (plane units).",
 )
 @click.option("--auto-thin/--no-auto-thin", default=True, show_default=True)
 @click.option("--max-surface-points", default=300, show_default=True, type=click.IntRange(2))
@@ -86,6 +95,7 @@ if warn_on_direct_script_import is not None:
     type=float,
     help="IMQ/Matern length hint. Default is 0.1 of the (s1,s2) span.",
 )
+@click.option("--show-pts/--hide-pts", default=False, help="Draw all retained observations.")
 def main(
     inp,
     output,
@@ -97,10 +107,12 @@ def main(
     xlabel,
     ylabel,
     method,
+    support_radius,
     auto_thin,
     max_surface_points,
     n_inducing,
     rbf_smooth,
+    show_pts,
 ) -> None:
     from chemparseplot.parse.landfold import load_fes_csv
     from chemparseplot.plot.landfold import plot_fes
@@ -119,14 +131,21 @@ def main(
         floor=floor,
         fmax=fmax,
         method=method,
+        support_radius=support_radius,
         surface_fit=SurfaceFitConfig(
             auto_thin=auto_thin, max_surface_points=max_surface_points
         ),
         n_inducing=n_inducing,
         rbf_smooth=rbf_smooth,
+        show_pts=show_pts,
     )
     output.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(output, dpi=170, facecolor="white")
+    from matplotlib import pyplot as plt
+
+    try:
+        fig.savefig(output, dpi=170, facecolor="white", bbox_inches="tight")
+    finally:
+        plt.close(fig)
     click.echo(str(output))
 
 
