@@ -25,7 +25,7 @@ to its energy on the path, or take the same data into a Python notebook.
 :doc:`Reproduce the barrier <tutorials/first-project>` ·
 :doc:`Plot the band <tutorials/neb-visualization>` ·
 :doc:`Explore ten molecular landscapes <tutorials/molecular-atlas>` ·
-`Watch the film (80 s) <https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/molecular-landscapes.mp4>`_
+`Watch the film (80 s) <https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/molecular-landscapes.mp4>`_ · `Watch on Odysee <https://odysee.com/@rgvids/molecular-landscapes>`_
 #+end_export
 
 * Overview
