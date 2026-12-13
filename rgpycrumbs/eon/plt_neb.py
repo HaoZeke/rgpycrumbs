@@ -43,7 +43,7 @@ https://realpython.com/python-script-structure/
 #   "rgpycrumbs",
 # ]
 # [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "625702a770d7cc8fc8edaea6e8df65a886ea609f" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "f68cc8ad5bbf11874e9b0b4a4bc25d9e41eaf947" }
 # rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "20f0862945fde993e44343e26755f671d3e4f582" }
 # ///
 #
@@ -579,6 +579,7 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
                 auto_thin=auto_thin,
                 max_surface_points=max_surface_points,
                 surface_fit=fit_cfg,
+                fade_distance_above=settings.get("support_radius"),
             )
 
             if getattr(surface, "norm", None) is not None:
@@ -1609,6 +1610,12 @@ plot_neb = library_plot("neb", plot_neb_from_settings)
     type=click.Choice(["none", "all", "crit_points"]),
     default="none",
     help="Structures to render on the path. Requires --con-file.",
+)
+@click.option(
+    "--support-radius",
+    type=click.FloatRange(min=0, min_open=True),
+    default=None,
+    help="Fade the fitted surface beyond this distance in Å from the nearest sample.",
 )
 @click.option(
     "--surface-type",

@@ -67,7 +67,6 @@ rgpycrumbs eon plt-neb --plot-type landscape --landscape-mode surface \
    :alt: A fitted energy surface on the progress and deviation axes, with dashed variance contours and the final band on top.
 #+end_export
 
-The IMQ surface spans -2.16 eV to 0.19 eV over the map.
-It reaches down to the product valley, but its highest point lies 0.60 eV below the saddle point, at 0.79 eV.
-As in the tutorial, the surface colors span the range of the surface.
-The colorbar covers the energies of the band, from -1.95 eV to 0.79 eV.
+The final band and the IMQ fit share a colour scale.
+The fitted background alone understates the rise towards the saddle, marked with a star.
+Compare its colour with the points on the band.
