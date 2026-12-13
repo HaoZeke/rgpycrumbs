@@ -12,6 +12,7 @@ html_logo = "../../branding/logo/pycrumbs_notext.svg"
 
 # -- General configuration ---------------------------------------------------
 extensions = [
+    "sphinx_ookcite",
     "sphinx_click",  # Generates the CLI reference (Options/Args)
     "sphinxcontrib.programoutput",  # Runs 'uv run ...' for dynamic examples
     # Include autodoc since sphinx-click relies on its mocking machinery.
@@ -25,6 +26,10 @@ extensions = [
     "sphinx_design",  # grids, cards, tabs, dropdowns (Shibuya-friendly)
     "sphinxcontrib.mermaid",  # architecture / data-flow diagrams
 ]
+
+ookcite_collections = {"eon": "vHUlEf95XzN2"}
+ookcite_strict = True
+ookcite_timeout = 25
 
 templates_path = ["_templates"]
 exclude_patterns = ["_static/tutorial/**", "_static/gallery/**"]
