@@ -38,8 +38,10 @@ def _source(settings):
     pattern = settings["input_path_pattern"]
     default = pattern == "neb_path_*.con"
     con = settings.get("con_file")
-    if con is None and default and Path("readcon.db").is_dir():
-        return Path("readcon.db")
+    if con is None and default:
+        corpus = con_io.find_job_corpus()
+        if corpus is not None:
+            return corpus
     paths = find_file_paths(str(pattern))
     final = Path(con or "neb.con")
     if (default or con) and final.is_file() and _stamped(final) and final not in paths:
