@@ -4,7 +4,8 @@
 
 # Metadata first, including the heading
 #+begin_export rst
-:cover: https://github.com/HaoZeke/rgpycrumbs/blob/main/branding/logo/pycrumbs_logo.webp
+:description: Use rgpycrumbs to fit potential energy surfaces, analyse chemical structures and run scientific Python tools for reaction paths and atomistic simulations.
+:cover: https://rgpycrumbs.rgoswami.me/_images/pycrumbs_logo.webp
 
 ==============
 ``rgpycrumbs``
