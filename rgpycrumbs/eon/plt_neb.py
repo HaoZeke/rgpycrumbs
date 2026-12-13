@@ -200,6 +200,8 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
     Prefer :func:`plot_neb` for library callers. This entry is the shared
     implementation used by the Click CLI after ``resolve_from_click``.
 
+    .. versionadded:: 1.10.2
+
     Parameters
     ----------
     settings:
@@ -210,8 +212,6 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
     -------
     pathlib.Path | None
         Output path when a figure is written.
-
-    .. versionadded:: 1.10.2
     """
     from rgpycrumbs._aux import enable_library_auto_deps
 

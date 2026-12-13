@@ -82,6 +82,7 @@ mermaid_version = "11.4.0"
 mermaid_init_js = "mermaid.initialize({startOnLoad:true, theme:'neutral'});"
 
 html_theme_options = {
+    "show_ai_links": False,
     "og_image_url": "https://rgpycrumbs.rgoswami.me/_images/reaction-web.png",
     "github_url": "https://github.com/HaoZeke/rgpycrumbs",
     "accent_color": "teal",
@@ -136,6 +137,8 @@ html_sidebars = {
     ],
 }
 
+# Keep source backlinks attached to the module defining a re-exported object.
+viewcode_follow_imported_members = False
 autoapi_dirs = ["../../rgpycrumbs"]
 html_baseurl = "https://rgpycrumbs.rgoswami.me/"
 sitemap_url_scheme = "{link}"
