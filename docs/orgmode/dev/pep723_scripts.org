@@ -9,52 +9,52 @@ Each CLI script in rgpycrumbs uses [[https://peps.python.org/pep-0723/][PEP 723]
 own dependencies. This lets =uv run --script= resolve and install exactly what
 the script needs without polluting the base environment.
 
-* Format
+* Run a small example
 
-The metadata block sits at the top of the script, inside a TOML comment fence:
+Save this as =midpoint.py=. The same inverse distance interpolator
+used in rgpycrumbs gives equal weight to two sites at equal distance.
 
 #+begin_src python
 # /// script
 # requires-python = ">=3.11"
-# dependencies = [
-#     "click>=8.0",
-#     "matplotlib>=3.7",
-#     "rgpycrumbs",
-# ]
+# dependencies = ["rgpycrumbs", "numpy"]
 # ///
+from rgpycrumbs.surfaces.inverse_distance import InverseDistanceSurface
 
-import click
-import matplotlib.pyplot as plt
-from rgpycrumbs.neb.plotting import plot_neb_band
-
-@click.command()
-@click.argument("datafile")
-def main(datafile):
-    ...
-
-if __name__ == "__main__":
-    main()
+surface = InverseDistanceSurface([[0, 0], [1, 0]], [1, 2])
+print(float(surface([[0.5, 0]])[0]))
 #+end_src
-
-* Running Scripts
 
 #+begin_src bash
-# Via the dispatcher
-rgpycrumbs plt-neb path/to/neb.dat
-
-# Standalone (useful during development)
-uv run --script rgpycrumbs/neb/cli_plt_neb.py path/to/neb.dat
+uv run --script midpoint.py
 #+end_src
 
-=uv= reads the =# /// script= block, creates an ephemeral environment with the
-listed dependencies, and executes the script.
+The result is =1.5=. Move the query to =[1, 0]= and the interpolator
+returns the measured value, =2.0=.
 
-* Adding a New Script
+* Run a package command
 
-1. Create =rgpycrumbs/<module>/cli_<name>.py=
-2. Add the PEP 723 header with the script's dependencies
-3. Implement a =click= CLI; delegate logic to library functions
-4. The dispatcher picks it up automatically by filename convention
+The [[file:../tutorials/neb-corpus.org][five-site example]] produces =cluster/readcon.db=. Run either
+command from the repository root to draw its map and molecular strip.
+
+#+begin_src bash
+rgpycrumbs eon plt-neb --corpus cluster/readcon.db \
+  --landscape-mode atlas --surface-type idw --color-by-id -o exchange.pdf
+uv run --script rgpycrumbs/eon/plt_neb.py --corpus cluster/readcon.db \
+  --landscape-mode atlas --surface-type idw --color-by-id -o exchange.pdf
+#+end_src
+
+For an installed command, set ~RGPKGS_FORCE_UV=1~ to request the
+isolated path. Use ~--dev~ on the dispatcher to run in the current
+Python environment.
+
+* Register another script
+
+Place a public module under a command group. For example,
+=rgpycrumbs/eon/plt_neb.py= registers as =eon plt-neb=. A leading
+=cli_= is optional. The dispatcher discovers modules with a PEP 723
+script block and ignores names starting with an underscore. Test the
+script with =uv run --script= as well as the installed command.
 
 * Related
 
