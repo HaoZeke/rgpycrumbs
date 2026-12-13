@@ -268,7 +268,7 @@ from rgpycrumbs.interpolation import spline_interp
 
 - [[file:cli_architecture.org][CLI Architecture]] - How lazy imports work in PEP 723 scripts
 - [[file:../contributing/test_requirements.org][Test Requirements]] - Testing optional dependencies
-- [[file:../tools/index.org][Tools Documentation]] - Tools using lazy imports
+- [[file:../tutorials/cli-command-atlas.org][Tools Documentation]] - Tools using lazy imports
 
 * Library plot path
 

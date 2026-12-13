@@ -45,7 +45,7 @@ This section contains technical documentation for developers working on rgpycrum
 
 * Quick Start for Developers
 
-** Setup Development Environment**
+** Setup Development Environment
 
 #+begin_src bash
 git clone https://github.com/HaoZeke/rgpycrumbs
@@ -53,7 +53,7 @@ cd rgpycrumbs
 uv sync --all-extras
 #+end_src
 
-** Run Tests**
+** Run Tests
 
 #+begin_src bash
 uv run pytest -m pure  # Pure Python tests
@@ -61,7 +61,7 @@ uv run pytest -m interpolation  # Tests requiring scipy
 uv run pytest -m surfaces  # Tests requiring jax
 #+end_src
 
-** Add New CLI Command**
+** Add New CLI Command
 
 1. Create script in =rgpycrumbs/<module>/cli_<name>.py=
 2. Add PEP 723 header with dependencies
@@ -73,5 +73,5 @@ See [[file:cli_architecture.org][CLI Architecture]] for details.
 * Related
 
 - [[file:../index.org][Main Documentation]]
-- [[file:../tools/index.org][Tools Documentation]]
+- [[file:../tutorials/cli-command-atlas.org][Tools Documentation]]
 - [[https://github.com/HaoZeke/rgpycrumbs][GitHub Repository]]

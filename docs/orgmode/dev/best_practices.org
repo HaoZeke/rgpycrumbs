@@ -70,4 +70,4 @@ with ThreadPoolExecutor(max_workers=4) as executor:
 ** See Also
 
 - [[file:contributing.org][Contributing Guidelines]]
-- [[file:../howto/index.org][How-to Guides]]
+- [[file:../howto/dev_testing.org][Testing guide]]

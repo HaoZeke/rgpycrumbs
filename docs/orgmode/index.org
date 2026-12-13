@@ -100,6 +100,8 @@ digraph G {
 
      quickstart
      tutorials/first-project
+     tutorials/cli-command-atlas
+     tutorials/module-atlas
      tutorials/molecular-atlas
      tutorials/figure-gallery
      tutorials/neb-visualization
