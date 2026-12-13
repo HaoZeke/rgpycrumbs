@@ -49,7 +49,7 @@ https://realpython.com/python-script-structure/
 # [tool.uv.sources]
 # readcon-ops = { git = "https://github.com/lode-org/readcon-ops.git", rev = "d05ab65b4f15b5fe0019cb684e060a3c3e60b948" }
 # chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "42ef80aa52ea36015b6cf66f7df3516f2af6563d" }
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "a705b4369175554cc453a1aa433f6da37be2e797" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "ef97e375d8e35e2c5bd159581beeafc4620446b0" }
 # ///
 #
 # Dispatch model (prefer ``rgpycrumbs eon plt-neb`` / ``python -m rgpycrumbs.cli``;
@@ -344,6 +344,12 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
     augment_dat = settings.get("augment_dat")
     augment_con = settings.get("augment_con")
     augment_observations = settings.get("augment_observations")
+    if steps and (augment_dat or augment_con):
+        msg = "Use --augment-observations with a stamped band. Paired files need legacy input."
+        raise ValueError(msg)
+    if augment_observations and plot_type != "landscape":
+        msg = "--augment-observations requires a landscape or HTML view"
+        raise ValueError(msg)
 
     # 1. Setup Theme
     active_theme = get_theme(
