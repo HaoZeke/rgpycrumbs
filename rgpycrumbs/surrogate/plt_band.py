@@ -151,9 +151,9 @@ if warn_on_direct_script_import is not None:
 @click.option(
     "--landscape-fade-variance",
     type=float,
-    default=0.95,
+    default=1.0,
     show_default=True,
-    help="Fade the GP surface where its relative variance exceeds this level (0-1, the outermost labelled contour); 1 or more keeps all of it.",
+    help="Show the full GP by default. Values below 1 fade cells above this relative variance.",
 )
 @click.option(
     "--landscape-window",
