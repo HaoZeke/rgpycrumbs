@@ -13,7 +13,7 @@
     font-display: swap;
     src: url("https://cdn.jsdelivr.net/fontsource/fonts/atkinson-hyperlegible-next:vf@5.3.1/latin-wght-italic.woff2") format("woff2");
 }
-html {
+html:root {
     --sy-f-sys: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui;
     --sy-f-text: var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
     --sy-f-heading: var(--sy-f-text);
@@ -96,4 +96,25 @@ article a:focus-visible img {
         transition: none !important;
         animation: none !important;
     }
+}
+html.light {
+    --sy-c-link: #00665c;
+    --yue-c-code-text: #005b52;
+}
+html.light[data-accent-color="cyan"] {
+    --sy-c-link: #005e72;
+    --yue-c-code-text: #005468;
+}
+html.light article code.literal,
+html.light article code.literal .pre {
+    color: var(--yue-c-code-text);
+}
+html.light article .admonition .admonition-title {
+    color: var(--sy-c-text);
+}
+html.light :is(.sy-lside, .sy-rside) a.current {
+    color: var(--sy-c-link);
+}
+article :is(pre, .highlight, .math, .table-wrapper)[tabindex="0"]:focus-visible {
+    outline-offset: -3px;
 }

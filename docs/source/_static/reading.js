@@ -1,0 +1,41 @@
+/* Supplement the theme's navigation headings and horizontally scrolling examples. */
+function prepareManual() {
+    for (const heading of document.querySelectorAll('.toctree-wrapper > [role="heading"]:not([aria-level])')) {
+        const section = heading.closest("section");
+        const title = section?.querySelector(":scope > :is(h1,h2,h3,h4,h5,h6)");
+        heading.setAttribute("aria-level", title ? Number(title.tagName[1]) + 1 : 2);
+    }
+
+    // Only put a region in the tab order while the reader needs to scroll it.
+    function updateFocus(element) {
+        const overflow = window.getComputedStyle(element).overflowX;
+        const scrollable = (overflow === "auto" || overflow === "scroll")
+            && element.scrollWidth > element.clientWidth + 1;
+        if (scrollable && !element.hasAttribute("tabindex")) {
+            element.tabIndex = 0;
+            element.dataset.scrollFocus = "true";
+        } else if (!scrollable && element.dataset.scrollFocus === "true") {
+            element.removeAttribute("tabindex");
+            delete element.dataset.scrollFocus;
+        }
+    }
+
+    const regions = document.querySelectorAll("article :is(pre,.highlight,.math,.table-wrapper,.output_area,.literal-block-wrapper)");
+    const updateAll = () => regions.forEach(updateFocus);
+    updateAll();
+    document.fonts?.ready.then(updateAll);
+    if ("ResizeObserver" in window) {
+        const observer = new ResizeObserver(entries => {
+            for (const entry of entries) updateFocus(entry.target);
+        });
+        regions.forEach(region => observer.observe(region));
+    } else {
+        window.addEventListener("resize", updateAll);
+    }
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", prepareManual, { once: true });
+} else {
+    prepareManual();
+}
