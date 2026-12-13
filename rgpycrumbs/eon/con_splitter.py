@@ -171,12 +171,18 @@ def _with_cell(frame, atoms):
 
 def _write_fresh_geometry(dest: Path, atoms, energy: float | None) -> None:
     """Write a new geometry. Old forces, displacements, and spreads stay unset."""
-    from chemparseplot.parse.eon.con_io import write_atoms_as_con
+    import readcon
 
+    # A fresh ASE geometry has no CON sections to preserve. Its energy is in eV.
     clone = atoms.copy()
     clone.calc = None
-    energies = [energy] if energy is not None else None
-    write_atoms_as_con(dest, [clone], energies=energies)
+    frame = readcon.ConFrame.from_ase(clone)
+    if energy is not None:
+        frame.set_energy(float(energy))
+    if hasattr(frame, "set_frame_index"):
+        frame.set_frame_index(0)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    readcon.write_con(str(dest), [frame])
 
 
 def _write_output_frame(
@@ -193,8 +199,6 @@ def _write_output_frame(
     match the input bytes. A translation uses ``frame_with_positions``. A
     rotation or a reorder goes through ``from_ase`` with the calculator cleared.
     """
-    from chemparseplot.parse.eon.con_io import frame_with_positions, write_con_frames
-
     if frame is not None and energy is None and frame.energy is not None:
         energy = float(frame.energy)
     if frame is None:
@@ -202,6 +206,8 @@ def _write_output_frame(
             energy = _energy_from_atoms(atoms)
         _write_fresh_geometry(dest, atoms, energy)
         return
+    from chemparseplot.parse.eon.con_io import frame_with_positions, write_con_frames
+
     unchanged = (
         _sections_still_true(frame, atoms)
         and _positions_unmoved(frame, atoms)

@@ -6,12 +6,11 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
-from chemparseplot.parse.eon import con_io
-from chemparseplot.parse.eon.neb import NebOverlayStructure, ase_read
-from chemparseplot.parse.file_ import find_file_paths
 
 
 def _stamped(path):
+    from chemparseplot.parse.eon import con_io
+
     return con_io.read_first_frame(path).metadata.get("neb_bead") is not None
 
 
@@ -29,6 +28,8 @@ def _source(settings):
     if settings.get("atoms_list") is not None:
         return None
     if source == "traj" and settings.get("input_traj"):
+        from chemparseplot.parse.eon import con_io
+
         path = Path(settings["input_traj"])
         if path.is_dir() or (con_io.is_con_path(path) and _stamped(path)):
             return path
@@ -38,10 +39,10 @@ def _source(settings):
     pattern = settings["input_path_pattern"]
     default = pattern == "neb_path_*.con"
     con = settings.get("con_file")
-    if con is None and default:
-        corpus = con_io.find_job_corpus()
-        if corpus is not None:
-            return corpus
+    if con is None and default and Path("readcon.db").is_dir():
+        return Path("readcon.db")
+    from chemparseplot.parse.file_ import find_file_paths
+
     paths = find_file_paths(str(pattern))
     final = Path(con or "neb.con")
     if (default or con) and final.is_file() and _stamped(final) and final not in paths:
@@ -116,6 +117,7 @@ def _match_reference(atoms, step, kmax, *, allow_reassignment=False):
 
 def native_references(step, additional, alignment, kmax):
     """Use the same endpoints and alignment for reference points and beads."""
+    from chemparseplot.parse.eon.neb import NebOverlayStructure, ase_read
     from chemparseplot.parse.eon.neb_history import native_rmsd
     from chemparseplot.parse.neb_utils import calculate_landscape_coords
 
