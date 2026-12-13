@@ -133,3 +133,38 @@ def test_landscape_from_band_con_with_archive_observations(tmp_path):
     assert result.exit_code == 0, result.output
     assert "Added" in result.output or out.exists()
     assert out.exists()
+
+
+def test_trace_step_reads_matching_hdf5_path(tmp_path):
+    h5 = _write_old_band(tmp_path / "band.h5")
+    band = read_band(h5)
+    with h5py.File(h5, "a") as f:
+        step = f.create_group("trace/0007")
+        step["energies"] = band.energies + 0.1
+        g = step.create_group("global_gp")
+        g["n_images"] = N_IMAGES
+        g["dof"] = 3 * N_ATOMS
+        g["positions"] = band.positions.ravel()
+        g["gradients"] = band.gradients.ravel()
+    out = tmp_path / "iteration.svg"
+    args = ["--source", "hdf5", "--input-h5", str(h5), "-o", str(out), "--trace-step"]
+    selected = _plt([*args, "7"])
+    assert selected.exit_code == 0, selected.output
+    assert "<svg" in out.read_text()
+    missing = _plt([*args, "8"])
+    assert missing.exit_code != 0
+    assert "Available steps are 7" in missing.output
+    wrong_source = _plt(["--trace-step", "7"])
+    assert wrong_source.exit_code != 0
+    assert "--source hdf5" in wrong_source.output
+
+
+def test_normalized_force_is_conjugate_to_normalized_arc_length():
+    from rgpycrumbs.eon.plt_neb import _normalize_path
+
+    data = np.zeros((5, 3))
+    data[1] = [0, 2, 4]
+    data[3] = [0, -0.5, 0]
+    _normalize_path(data)
+    np.testing.assert_array_equal(data[1], [0, 0.5, 1])
+    np.testing.assert_array_equal(data[3], [0, -2, 0])

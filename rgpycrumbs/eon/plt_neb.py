@@ -37,7 +37,7 @@ https://realpython.com/python-script-structure/
 #   "ase",
 #   "polars",
 #   "h5py",
-#   "chemparseplot[neb,plot]>=1.13.0,<2",
+#   "chemparseplot[neb,plot] @ git+https://github.com/HaoZeke/chemparseplot.git@67fed69ea20449a62e2176d898af5551449f2717",
 #   "xyzrender>=0.1.3",
 #   "readcon>=0.17.1",
 #   "rgpycrumbs>=1.10.4",
@@ -121,7 +121,6 @@ from chemparseplot.parse.trajectory.hdf5 import (
     history_to_landscape_df as hdf5_history_to_landscape_df,
 )
 from chemparseplot.parse.trajectory.hdf5 import (
-    history_to_profile_dats,
     result_to_atoms_list,
 )
 from chemparseplot.parse.trajectory.hdf5 import (
@@ -188,6 +187,14 @@ NEB_PROFILE_MAIN_HEIGHT_IN = 3.55
 
 
 # --- CLI ---
+def _normalize_path(data: np.ndarray) -> None:
+    """Rescale arc length and its conjugate force in the same profile."""
+    length = float(np.max(data[1]))
+    if length > 0:
+        data[1] = data[1] / length
+        data[3] = data[3] * length
+
+
 def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
     """Run the eOn NEB plot pipeline from a resolved settings mapping.
 
@@ -217,6 +224,11 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
     source = settings["source"]
     input_traj = settings.get("input_traj")
     input_h5 = settings.get("input_h5")
+    trace_step = settings.get("trace_step")
+    if trace_step is not None and (source != "hdf5" or not input_h5):
+        msg = "--trace-step requires --source hdf5 and --input-h5"
+        raise ValueError(msg)
+    selected = {"trace_step": trace_step} if trace_step is not None else {}
     plot_type = settings["plot_type"]
     landscape_mode = settings["landscape_mode"]
     landscape_path = settings["landscape_path"]
@@ -266,7 +278,7 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
     # not dE/dindex, so Hermite overshoots and looks jerky. Use a plain cubic
     # spline through the energies instead (smooth curve, no force slope).
     # Explicit none|spline from the user is left alone.
-    if rc_mode in ("index", "mw") and spline_method == "hermite":
+    if rc_mode in ("index", "mw", "rmsd") and spline_method == "hermite":
         log.info(
             f"rc-mode={rc_mode}: switching spline-method hermite → spline "
             "(the parallel force is a Cartesian slope, not one along this "
@@ -397,22 +409,15 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
                 log.critical(msg)
                 raise RuntimeError(msg)
             h5_str = str(input_h5)
-            # Prefer history file for multi-step landscape
-            try:
+            if trace_step is not None:
+                atoms_list = result_to_atoms_list(
+                    h5_str, require_species=True, **selected
+                )
+                df = trajectory_to_landscape_df(atoms_list, ira_kmax=ira_kmax)
+            else:
                 df = hdf5_history_to_landscape_df(h5_str, ira_kmax=ira_kmax)
-            except Exception:
-                log.warning("History read failed, falling back to single-step result.")
-                from chemparseplot.parse.trajectory.hdf5 import (
-                    result_to_atoms_list as _r2a,
-                )
-                from chemparseplot.parse.trajectory.neb import (
-                    trajectory_to_landscape_df as _traj_ldf,
-                )
-
-                hdf5_atoms = _r2a(h5_str)
-                df = _traj_ldf(hdf5_atoms, ira_kmax=ira_kmax)
-            if atoms_list is None:
-                atoms_list = result_to_atoms_list(h5_str)
+                if atoms_list is None and (has_strip or project_path):
+                    atoms_list = result_to_atoms_list(h5_str, require_species=True)
         else:
             dat_paths = find_file_paths(input_dat_pattern)
             con_paths = find_file_paths(str(input_path_pattern))
@@ -878,50 +883,36 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
     else:
         # --- Profile Plot ---
         strip_payload = []
-        if source == "hdf5":
-            if not input_h5:
-                msg = "--input-h5 is required when --source hdf5 is used"
-                raise ValueError(msg)
-            h5_str = str(input_h5)
-            # Use history final step if available, else result
-            try:
-                dats = history_to_profile_dats(h5_str)
-                data = dats[-1]
-            except Exception:
-                data = hdf5_result_to_profile_dat(h5_str)
-            if atoms_list is None:
-                atoms_list = result_to_atoms_list(h5_str)
+        if source in {"hdf5", "traj"}:
+            if source == "hdf5":
+                if not input_h5:
+                    msg = "--input-h5 is required when --source hdf5 is used"
+                    raise ValueError(msg)
+                h5_str = str(input_h5)
+                data = hdf5_result_to_profile_dat(h5_str, **selected)
+                if (has_strip or rc_mode == "rmsd") and (
+                    atoms_list is None or trace_step is not None
+                ):
+                    atoms_list = result_to_atoms_list(
+                        h5_str, require_species=True, **selected
+                    )
+            else:
+                data = trajectory_to_profile_dat(traj_atoms_list)
+                if atoms_list is None:
+                    atoms_list = traj_atoms_list
 
-            if rc_mode == "index":
+            if rc_mode == "rmsd":
+                rmsd = compute_profile_rmsd(
+                    atoms_list,
+                    cache_file=cache_file,
+                    force_recompute=force_recompute or trace_step is not None,
+                    ira_kmax=ira_kmax,
+                )
+                data[1] = rmsd["r"].to_numpy()
+            elif rc_mode == "index":
                 data[1] = np.arange(data.shape[1])
             elif normalize_rc:
-                data[1] = data[1] / data[1].max() if data[1].max() > 0 else data[1]
-
-            y_col = 2 if plot_mode == "energy" else 4
-            data[y_col] = convert_neb_values(data[y_col], plot_mode, energy_unit)
-            if plot_mode == "energy":
-                data[3] = convert_energy(data[3], energy_unit)
-            color = active_theme.highlight_color
-            plot_energy_path(
-                ax,
-                data[1],
-                data[y_col],
-                data[3],
-                color,
-                1.0,
-                20,
-                method=spline_method,
-            )
-        elif source == "traj":
-            # Trajectory source: single extxyz file -> one profile
-            data = trajectory_to_profile_dat(traj_atoms_list)
-            if atoms_list is None:
-                atoms_list = traj_atoms_list
-
-            if rc_mode == "index":
-                data[1] = np.arange(data.shape[1])
-            elif normalize_rc:
-                data[1] = data[1] / data[1].max() if data[1].max() > 0 else data[1]
+                _normalize_path(data)
 
             y_col = 2 if plot_mode == "energy" else 4
             data[y_col] = convert_neb_values(data[y_col], plot_mode, energy_unit)
@@ -1031,7 +1022,7 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
                 elif rc_mode == "index":
                     data[1] = np.arange(data.shape[1])
                 elif normalize_rc:
-                    data[1] = data[1] / data[1].max() if data[1].max() > 0 else data[1]
+                    _normalize_path(data)
 
                 # Style Logic
                 is_last = idx == len(file_paths_to_plot) - 1
@@ -1526,6 +1517,12 @@ plot_neb = library_plot("neb", plot_neb_from_settings)
         "output, or an older gpridge band.h5. The layout is detected from the "
         "file."
     ),
+)
+@click.option(
+    "--trace-step",
+    type=click.IntRange(min=0),
+    default=None,
+    help="Read this gprn outer iteration from /trace. Omit for the final band.",
 )
 @click.option(
     "--augment-observations",
