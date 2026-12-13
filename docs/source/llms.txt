@@ -21,6 +21,7 @@ eOn configuration options are not listed here. The option schema is published wi
 
 ## Tutorials
 
+- [Figure gallery](https://rgpycrumbs.rgoswami.me/tutorials/figure-gallery): reproduce profiles, path maps and fitted surfaces
 - [NEB reaction path visualization](https://rgpycrumbs.rgoswami.me/tutorials/neb-visualization): profiles, landscapes, and backends
 - [Saddle search visualization](https://rgpycrumbs.rgoswami.me/tutorials/saddle-search-visualization): dimer and saddle trajectories
 - [Minimization visualization](https://rgpycrumbs.rgoswami.me/tutorials/minimization-visualization): minimization trajectories
