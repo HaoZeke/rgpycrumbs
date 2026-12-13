@@ -25,11 +25,12 @@ does not invert the histogram. It loads that grid and calls
 # rev = "4a4bad30757657a4b7c044bd84f2cabcb07a5558"
 # [tool.uv.sources.rgpycrumbs]
 # git = "https://github.com/HaoZeke/rgpycrumbs"
-# rev = "06f2c148e3bdb3e32da52913870bf75119375d90"
+# rev = "15a5c20d35019d2b95d99753af888660e7161b1d"
 # ///
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import click
@@ -148,4 +149,6 @@ def main(
 
 
 if __name__ == "__main__":
+    # Preserve double-precision coordinates in the isolated plotting process.
+    os.environ.setdefault("JAX_ENABLE_X64", "True")
     main()
