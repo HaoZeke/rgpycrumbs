@@ -76,9 +76,15 @@ def test_replay_preserves_the_band_and_removes_physical_launches(tmp_path):
     assert report["counts"]["warm"]["physical_launches"] == 0
     assert report["differences"]["absolute_rate.log10_rate_per_s"]["max_abs"] == 0
     assert report["input_sha256"]["rate_inputs"] == [
-        {"file": spectrum.name, "sha256": hashlib.sha256(spectrum.read_bytes()).hexdigest()}
+        {
+            "file": spectrum.name,
+            "sha256": hashlib.sha256(spectrum.read_bytes()).hexdigest(),
+        }
     ]
-    assert report["source_level_counts"] == {"band_calls": 3, "evaluation_counts": {"total": 3}}
+    assert report["source_level_counts"] == {
+        "band_calls": 3,
+        "evaluation_counts": {"total": 3},
+    }
     for trajectory in ("lineb.con", "lineb-orbit.con"):
         info = report["trajectories"][trajectory]
         assert info["frames"] == 3

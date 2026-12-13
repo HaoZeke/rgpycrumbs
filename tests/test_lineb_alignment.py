@@ -49,13 +49,20 @@ def test_rotated_stretch_and_reverse_have_the_same_action(tmp_path):
         main,
         [
             str(ledger),
-            "--images", "3",
-            "--mass", "1",
-            "--mass", "1",
-            "--target-energy", "0",
-            "--width", "0.25",
-            "--spring", "2",
-            "--endpoint-kappa", "3",
+            "--images",
+            "3",
+            "--mass",
+            "1",
+            "--mass",
+            "1",
+            "--target-energy",
+            "0",
+            "--width",
+            "0.25",
+            "--spring",
+            "2",
+            "--endpoint-kappa",
+            "3",
         ],
     )
     assert result.exit_code == 0, result.output
@@ -77,7 +84,10 @@ def test_rotated_stretch_and_reverse_have_the_same_action(tmp_path):
             assert middle["remainder"] == pytest.approx(0, abs=1e-13)
             assert middle["chord_rotation_after_nudging"] == pytest.approx(0, abs=1e-13)
             ends = values["endpoints"]
-            assert [e["signed_equipotential_normal"] for e in ends] == [-3 * sign, 3 * sign]
+            assert [e["signed_equipotential_normal"] for e in ends] == [
+                -3 * sign,
+                3 * sign,
+            ]
             for endpoint in ends:
                 assert endpoint["equipotential_tangent"] == pytest.approx(2 * sqrt(2))
                 assert endpoint["norm"] == pytest.approx(sqrt(17))
