@@ -20,7 +20,7 @@ MIN = (
     "--prefix minimization.con --label ethane"
 )
 LANDSCAPE = (
-    "--plot-type landscape --surface-type grad_matern --project-path "
+    "--plot-type landscape --surface-type grad_matern --project-path --support-radius 0.06 "
     "--plot-structures endpoints"
 )
 OUT_DIR = DOCS / "source" / "_static" / "tutorial"

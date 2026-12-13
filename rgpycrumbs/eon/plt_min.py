@@ -30,7 +30,7 @@ valley projection. Supports:
 #   "rgpycrumbs",
 # ]
 # [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "625702a770d7cc8fc8edaea6e8df65a886ea609f" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "f68cc8ad5bbf11874e9b0b4a4bc25d9e41eaf947" }
 # rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "20f0862945fde993e44343e26755f671d3e4f582" }
 # ///
 # Optional deps (jax for landscapes) via uv PEP 723 or RGPYCRUMBS_AUTO_DEPS=1.
@@ -163,6 +163,7 @@ def plot_min_from_settings(settings: dict[str, Any]) -> Path | None:
             dpi,
             project_path=project_path,
             surface_type=surface_type,
+            support_radius=settings.get("support_radius"),
             ira_kmax=ira_kmax,
             energy_unit=energy_unit,
             energy_cap=energy_cap,
@@ -225,6 +226,12 @@ plot_min = library_plot("min", plot_min_from_settings)
     is_flag=True,
     default=True,
     help="Project landscape into (s, d) coordinates.",
+)
+@click.option(
+    "--support-radius",
+    type=click.FloatRange(min=0, min_open=True),
+    default=None,
+    help="Fade the fitted surface beyond this distance in Å from the nearest sample.",
 )
 @click.option(
     "--surface-type",
@@ -319,6 +326,7 @@ def _plot_landscape(
     *,
     project_path,
     surface_type,
+    support_radius=None,
     ira_kmax,
     energy_unit,
     energy_cap=None,
@@ -370,6 +378,7 @@ def _plot_landscape(
         ira_kmax=ira_kmax,
         project_path=project_path,
         surface_type=surface_type,
+        support_radius=support_radius,
         energy_unit=energy_unit,
         energy_cap=energy_cap,
         energy_cap_window=energy_cap_window,

@@ -69,12 +69,12 @@ The run ends in the staggered minimum, with a torsion of 60.0 degrees and an ene
 #+begin_src bash
 rgpycrumbs eon plt-min --job-dir data/ethane/minimization --prefix minimization.con \
   --label ethane --plot-type landscape --surface-type grad_matern --project-path \
-  --plot-structures endpoints -o min_landscape.png
+  --support-radius 0.06 --plot-structures endpoints -o min_landscape.png
 #+end_src
 
 #+begin_export rst
 .. figure:: /_static/tutorial/min_landscape.png
-   :alt: The minimization path on progress and deviation coordinates, from the initial structure at the left to the minimized one at the right, over a background that falls in energy from left to right, with ball-and-stick structures of both below.
+   :alt: The minimization path on progress and deviation coordinates, from the initial structure at the left to the minimized one at the right, with the fitted surface faded away from the observations, with ball-and-stick structures of both below.
 #+end_export
 
 The landscape places each frame by its root mean square deviation (RMSD) from the start and from the final structure.
@@ -86,10 +86,10 @@ The frames bunch up along /s/, with gaps at the large steps of iterations 3, 6 a
 
 The background is a fitted surface, by default a Gaussian process (GP) with a gradient-enhanced Matérn kernel.
 The GP takes the energy of each frame, and a slope from the energy change between the neighbouring frames along the direction of the path in the map.
-Here the fit follows the fall in energy along /s/, but only roughly.
-It sits 0.056 eV below the energy of frame 6, the frame after the largest step.
-Its colors also span the range of the fitted surface, 0.008 to 0.095 eV, and not the range of 0 to 0.107 eV on the colorbar.
-Read the energies from the colors of the path, which follow the colorbar.
+The coloured points show measured energies on the same scale as the fitted background.
+The =--support-radius 0.06= option fades the fit where the nearest sample lies more than 0.06 Å away.
+Look at the gaps around iterations 3, 6 and 14.
+They show how little the trajectory tells us about energies perpendicular to the path.
 
 * Convergence panel
 
