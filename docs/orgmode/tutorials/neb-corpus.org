@@ -39,8 +39,8 @@ stay the same.
 
 ** Run the band
 
-From the [[https://github.com/HaoZeke/rgpycrumbs/tree/26b8ad40c65648bbd1a6a97c542381429dab35ce][rgpycrumbs checkout]], use [[https://docs.astral.sh/uv/][uv]] to run the
-[[https://github.com/HaoZeke/rgpycrumbs/blob/26b8ad40c65648bbd1a6a97c542381429dab35ce/examples/neb/cluster_rotation.py][five-site example]] in a new output directory. The script constructs
+From the [[https://github.com/HaoZeke/rgpycrumbs/tree/a9c67f6056a09437fbea2b5aebbbbaade8f63e10][rgpycrumbs checkout]], use [[https://docs.astral.sh/uv/][uv]] to run the
+[[https://github.com/HaoZeke/rgpycrumbs/blob/a9c67f6056a09437fbea2b5aebbbbaade8f63e10/examples/neb/cluster_rotation.py][five-site example]] in a new output directory. The script constructs
 the endpoints and declares its dependencies. It requires no input files.
 
 #+begin_src bash
@@ -112,6 +112,31 @@ the energy and the slope along each path. It extrapolates across
 the entire grid. The three line styles mark relative variance levels
 0.05, 0.50 and 0.95. Those levels compare uncertainty within this
 fit. They are neither error bars in eV nor confidence probabilities.
+
+** Export the whole figure in one run
+
+Choose a new directory. With the installed
+command the following invocation fits the plane once and writes both
+views. The same options work with the uv script above.
+
+#+begin_src bash
+rgpycrumbs eon plt-neb --corpus cluster/readcon.db \
+  --surface-type grad_imq --field-noise 0.00001 --fixed-scale --rbf-smoothing .075 \
+  --color-by-id --title 'Five sites exchange places' --contact-cutoff 1.32 \
+  --atlas-dir pentamer-atlas
+#+end_src
+
+Open =pentamer-atlas/index.html= offline. The directory includes
+=plan.pdf=, =height.pdf= and their full-size and web PNGs. The
+geometries are inside the viewer. Check that you can share the
+coordinates before passing it on.
+
+Compare the measured energies in =path.csv= with the predictions
+in =field.npz=. The latter also contains the grid and the relative
+variance. =manifest.json= records units and SHA-256 digests.
+=references.bib= contains the plotting references unless citation
+output is disabled. See [[https://rgpycrumbs.rgoswami.me/explanation/citation][Citing the methods]] to select individual
+papers, or use [[https://chemparseplot.rgoswami.me/tutorials/neb-corpus][the Python API]] for a fitted field of your own.
 
 ** Use a calculation of your own
 
