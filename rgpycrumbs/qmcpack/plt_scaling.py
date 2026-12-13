@@ -22,7 +22,7 @@ node count of each series::
 #   "matplotlib>=3.8.2",
 #   "pint>=0.22",
 #   "cmcrameri>=1.7",
-#   "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@99b569f060f44eb876e8bcff15566be4d5ab9356",
+#   "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@534228d1761cad64d51043480c5fd8ffe3fb758f",
 # ]
 # ///
 

@@ -31,8 +31,8 @@ using the generalized (s, d) reaction valley projection. Supports:
 #   "rgpycrumbs",
 # ]
 # [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "99b569f060f44eb876e8bcff15566be4d5ab9356" }
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "a93b354e5fcd079f962bb60495d15703d8d16ec2" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "534228d1761cad64d51043480c5fd8ffe3fb758f" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "05df76569fb1f017d205172fa77b1311371d66e9" }
 # ///
 # Optional deps (jax for landscapes) via uv PEP 723 or RGPYCRUMBS_AUTO_DEPS=1.
 
