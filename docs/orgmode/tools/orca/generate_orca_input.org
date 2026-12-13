@@ -7,8 +7,9 @@
 
 ** Usage
 #+BEGIN_EXPORT rst
-.. command-output:: python -m rgpycrumbs.cli orca generate-orca-input --help
-   :cwd: ../../
+.. click:: rgpycrumbs.orca.generate_orca_input:main
+   :prog: rgpycrumbs orca generate-orca-input
+   :nested: full
 #+END_EXPORT
 
 ** Reference

@@ -116,6 +116,14 @@ html.light article .admonition .admonition-title {
 html.light :is(.sy-lside, .sy-rside) a.current {
     color: var(--sy-c-link);
 }
+.sy-lside li[class*="toctree-"] > button {
+    min-width: 1.75rem;
+    min-height: 1.75rem;
+}
+.sy-lside li[class*="toctree-"]:has(> button) > a {
+    padding-inline-end: 2rem;
+    min-height: 1.75rem;
+}
 article :is(pre, .highlight, .math, .table-wrapper)[tabindex="0"]:focus-visible {
     outline-offset: -3px;
 }
