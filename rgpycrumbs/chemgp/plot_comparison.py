@@ -9,8 +9,8 @@
 #   "rgpycrumbs",
 # ]
 # [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "3a852cb8e59651fe8f9dcab2b43e7a50e847a893" }
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "82925bd5768fd001cbe211cecd8316765df4d1e6" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "99b569f060f44eb876e8bcff15566be4d5ab9356" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "a93b354e5fcd079f962bb60495d15703d8d16ec2" }
 # ///
 """Compare verified search exports through a reproducible TOML profile."""
 
