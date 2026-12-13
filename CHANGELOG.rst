@@ -50,6 +50,8 @@ Changed
 Fixed
 -----
 
+- Pin the five-site tutorial to a checkout containing all four uv commands,
+  from building the band to exporting its plan and height views.
 - Keep verbose plot diagnostics within the requested plot. A subsequent QMCPACK
   command prints the measured energy first, even when a font is unavailable.
 - Run the NEB, saddle and minimum plotters from a checkout with the dependencies
