@@ -16,6 +16,7 @@ Merge order (later wins for explicit CLI overrides only)::
 
 from __future__ import annotations
 
+import logging
 import sys
 from pathlib import Path
 from typing import Any
@@ -352,6 +353,19 @@ def surface_fit_config(settings: dict[str, Any]):
         )
 
 
+def _run_with_logging(runner: Any, settings: dict[str, Any]) -> Any:
+    """Keep verbose output local to the requested plot, including on failure."""
+    if not settings.get("verbose"):
+        return runner(settings)
+    root = logging.getLogger()
+    previous = root.level
+    try:
+        root.setLevel(logging.DEBUG)
+        return runner(settings)
+    finally:
+        root.setLevel(previous)
+
+
 def run_plot(
     command: str,
     runner: Any,
@@ -372,7 +386,7 @@ def run_plot(
         config_path=config,
         cli_overrides=overrides or None,
     )
-    return runner(settings)
+    return _run_with_logging(runner, settings)
 
 
 def run_from_click(
@@ -393,7 +407,7 @@ def run_from_click(
 
     settings = resolve_from_click(command, ctx, config=config, **params)
     try:
-        return runner(settings)
+        return _run_with_logging(runner, settings)
     except FileNotFoundError as exc:
         raise click.ClickException(str(exc)) from exc
     except ValueError as exc:

@@ -86,12 +86,7 @@ from chemparseplot.plot.optimization import (
 from chemparseplot.plot.theme import get_theme, setup_global_theme
 from rich.logging import RichHandler
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(levelname)s - %(message)s",
-    handlers=[RichHandler(rich_tracebacks=True, show_path=False, markup=True)],
-)
-log = logging.getLogger("rich")
+log = logging.getLogger(__name__)
 
 IRA_KMAX_DEFAULT = 1.8
 
@@ -125,9 +120,6 @@ def plot_saddle_from_settings(settings: dict[str, Any]) -> Path | None:
     perspective_tilt = settings["perspective_tilt"]
     output = settings.get("output")
     dpi = settings["dpi"]
-    verbose = settings["verbose"]
-    if verbose:
-        logging.getLogger().setLevel(logging.DEBUG)
 
     output = default_output_path("saddle", plot_type, output)
     trajectory = settings.get("trajectory")
@@ -427,4 +419,9 @@ def _plot_mode_evolution(traj, output, dpi):
 
 
 if __name__ == "__main__":
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(levelname)s - %(message)s",
+        handlers=[RichHandler(rich_tracebacks=True, show_path=False, markup=True)],
+    )
     main()
