@@ -88,6 +88,7 @@ digraph G {
 
      quickstart
      tutorials/first-project
+     tutorials/figure-gallery
      tutorials/neb-visualization
      tutorials/saddle-search-visualization
      tutorials/minimization-visualization
