@@ -77,7 +77,7 @@ rgpycrumbs eon plt-neb --plot-type landscape --landscape-mode path --no-project-
 #+end_export
 
 Each image becomes a point at its root mean square deviation (RMSD) from the reactant and from the product.
-The shaded background interpolates the energies of the images in all four snapshots, so it covers only the region that the bands visited.
+The paths trace the images of all four saved bands. The points show where energies were evaluated.
 
 Images 2 and 3 sit further from the product than image 1 does.
 For these two images, IRA matches the atoms to the product in a different order from the one in the files.
@@ -106,7 +106,7 @@ A band that stays near /d/ = 0 follows the direct line between the end points.
 
 #+begin_src bash
 rgpycrumbs eon plt-neb --plot-type landscape --landscape-mode surface \
-  --surface-type grad_matern --support-radius 0.18 --project-path \
+  --surface-type grad_matern --project-path \
   --input-dat-pattern "data/diels_alder/neb_*.dat" \
   --input-path-pattern "data/diels_alder/neb_path_*.con" \
   --con-file data/diels_alder/neb.con --sp-file data/diels_alder/sp.con \
@@ -123,8 +123,7 @@ With =--surface-type grad_matern=, the surface is a Gaussian process (GP) with a
 The default =rbf= fits a thin-plate spline to the energies alone.
 The gradients come from the force along the path, projected onto the direction of the band in the map.
 The dashed contours show relative GP variance, scaled from zero at the smallest variance on the displayed grid to one at the largest.
-The =--support-radius 0.18= option fades the surface wherever the nearest measured point lies more than 0.18 Å away in the map.
-The radius measures sampling distance and has no probabilistic interpretation.
+Follow the contours away from the band. Colour continues across the entire plane, including the extrapolation where the GP has few observations.
 
 The fitted background and the band share a colour bar.
 Compare the points near the star with the background.
@@ -231,7 +230,7 @@ The =--show-evolution= flag draws the earlier snapshots as faint lines behind th
 
 #+begin_src bash
 rgpycrumbs eon plt-neb --plot-type landscape --landscape-mode surface \
-  --surface-type grad_matern --support-radius 0.18 --project-path \
+  --surface-type grad_matern --project-path \
   --plot-structures crit_points --strip-renderer xyzrender --strip-dividers \
   --input-dat-pattern "data/diels_alder/neb_*.dat" \
   --input-path-pattern "data/diels_alder/neb_path_*.con" \

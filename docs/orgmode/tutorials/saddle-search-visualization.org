@@ -71,13 +71,13 @@ The saddle point lies 0.112 eV above the minimum, and its curvature along the di
 
 #+begin_src bash
 rgpycrumbs eon plt-saddle --job-dir data/ethane/saddle_search --plot-type landscape \
-  --surface-type grad_matern --project-path --support-radius 0.06 --plot-structures endpoints \
+  --surface-type grad_matern --project-path --plot-structures endpoints \
   -o saddle_landscape.png
 #+end_src
 
 #+begin_export rst
 .. figure:: /_figures/rgpycrumbs/tutorial/saddle_landscape.png
-   :alt: The search path on progress and deviation coordinates, from R at the left to SP at the right, with colour fading away from sampled points, with ball-and-stick structures of the reactant and the saddle point below.
+   :alt: The search path on progress and deviation coordinates, from R at the left to SP at the right, over a GP surface with contours of relative variance. The reactant and saddle point appear below.
 #+end_export
 
 The landscape places each frame by its root mean square deviation (RMSD) from the reactant and from the saddle point.
@@ -95,9 +95,7 @@ Those slopes are finite differences per Å of path length in this plane.
 The fitted surface and the path share one colour scale.
 Compare the points around iteration 20 with the surface behind them.
 Placing two structures with different energies at nearly the same coordinates makes the fit unreliable.
-The =--support-radius 0.06= option fades the background more than 0.06 Å from any sampled point.
-It says where the data are sparse.
-It cannot recover a coordinate the projection discarded.
+Dashed contours show how the variance changes over the full GP surface. Even a small variance cannot recover the coordinate discarded by the projection.
 
 * Convergence panel
 
