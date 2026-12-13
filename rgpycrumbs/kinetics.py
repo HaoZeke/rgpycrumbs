@@ -65,3 +65,9 @@ def harmonic_log_rates(
         - beta_barrier
     )
     return HarmonicLogRates(classical, quantum)
+
+
+def log_finite_bead_partition(beta_hbar_omega, beads):
+    """Log partition of positive harmonic modes on a primitive P-bead ring."""
+    arg = beads * np.arcsinh(np.asarray(beta_hbar_omega) / (2 * beads))
+    return float(-np.sum(arg + np.log(-np.expm1(-2 * arg))))
