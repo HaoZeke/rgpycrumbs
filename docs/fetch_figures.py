@@ -9,14 +9,28 @@ from __future__ import annotations
 import argparse
 import hashlib
 import re
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from urllib.request import urlopen
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, build_opener
 
 PIN = Path(__file__).with_name("figures.pin")
 HUB = "https://huggingface.co/datasets"
+ATTEMPTS = 3
+MAX_BYTES = 32 * 1024 * 1024
+
+
+class SecureRedirect(HTTPRedirectHandler):
+    """Follow Hub storage redirects over HTTPS only."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urlsplit(newurl).scheme != "https":
+            reason = "The figure store redirected outside HTTPS"
+            raise ValueError(reason)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def read_pin(pin: Path):
@@ -26,7 +40,8 @@ def read_pin(pin: Path):
     if not re.fullmatch(r"[\w-]+/[\w-]+", repo) or not re.fullmatch(
         r"[a-f0-9]{40}", revision
     ):
-        raise ValueError(f"{pin} needs a dataset name and a full revision")
+        msg = f"{pin} needs a dataset name and a full revision"
+        raise ValueError(msg)
     entries = {}
     for row in rows:
         digest, name = row.split()
@@ -35,10 +50,12 @@ def read_pin(pin: Path):
             or not re.fullmatch(r"(?:[\w-]+/)*[\w.-]+\.(?:png|webp|svg|jpg)", name)
             or name in entries
         ):
-            raise ValueError(f"Invalid or duplicate entry in {pin}: {row}")
+            msg = f"Invalid or duplicate entry in {pin}: {row}"
+            raise ValueError(msg)
         entries[name] = digest
     if not entries:
-        raise ValueError(f"No figures in {pin}")
+        msg = f"No figures in {pin}"
+        raise ValueError(msg)
     return f"{HUB}/{repo}/resolve/{revision}", entries
 
 
@@ -50,7 +67,8 @@ def fetch_figures(output: Path, *, pin: Path = PIN, offline: bool = False):
     def install(name):
         target = root / name
         if not target.resolve().is_relative_to(root):
-            raise ValueError(f"Path outside the figure directory: {name}")
+            msg = f"Path outside the figure directory: {name}"
+            raise ValueError(msg)
         expected = entries[name]
         if (
             target.is_file()
@@ -58,19 +76,25 @@ def fetch_figures(output: Path, *, pin: Path = PIN, offline: bool = False):
         ):
             return
         if offline:
-            raise ValueError(f"Missing figure or SHA-256 mismatch: {target}")
+            msg = f"Missing figure or SHA-256 mismatch: {target}"
+            raise ValueError(msg)
         target.parent.mkdir(parents=True, exist_ok=True)
-        for attempt in range(3):
+        opener = build_opener(SecureRedirect)
+        for attempt in range(ATTEMPTS):
             try:
-                with urlopen(f"{base}/{name}", timeout=45) as response:
-                    data = response.read()
+                with opener.open(f"{base}/{name}", timeout=45) as response:
+                    data = response.read(MAX_BYTES + 1)
+                if len(data) > MAX_BYTES:
+                    msg = f"{name} exceeds the figure size limit"
+                    raise ValueError(msg)
                 break
             except OSError:
-                if attempt == 2:
+                if attempt + 1 == ATTEMPTS:
                     raise
                 time.sleep(2**attempt)
         if hashlib.sha256(data).hexdigest() != expected:
-            raise ValueError(f"SHA-256 mismatch for {name} at {base}")
+            msg = f"SHA-256 mismatch for {name} at {base}"
+            raise ValueError(msg)
         with NamedTemporaryFile(dir=target.parent, delete=False) as handle:
             handle.write(data)
         tmp = Path(handle.name)
@@ -82,7 +106,7 @@ def fetch_figures(output: Path, *, pin: Path = PIN, offline: bool = False):
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         list(pool.map(install, entries))
-    print(f"Verified {len(entries)} figures at {base}")
+    sys.stdout.write(f"Verified {len(entries)} figures at {base}\n")
 
 
 if __name__ == "__main__":
