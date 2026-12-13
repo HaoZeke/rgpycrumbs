@@ -19,20 +19,23 @@ its key. ``clear`` skips an entry whose key is locked by a running
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
-#   "rgpycrumbs",
 #   "click>=8.1",
 # ]
-# [tool.uv.sources]
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "20f0862945fde993e44343e26755f671d3e4f582" }
 # ///
 
 from __future__ import annotations
 
 import json
 import shutil
+import sys
 from pathlib import Path
 
 import click
+
+# A direct uv script run exposes the uma directory alone. Its cache helpers
+# use only the standard library and are in the same source distribution.
+if __name__ == "__main__" and Path(__file__).with_name("_cache.py").is_file():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 try:
     from rgpycrumbs._aux import warn_on_direct_script_import
