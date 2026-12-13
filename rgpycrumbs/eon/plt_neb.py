@@ -40,11 +40,14 @@ https://realpython.com/python-script-structure/
 #   "chemparseplot[neb,plot]",
 #   "xyzrender>=0.1.3",
 #   "readcon>=0.17.1",
+#   "readcon-db>=0.3.1",
+#   "readcon-ops",
 #   "rgpycrumbs",
 # ]
 # [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "f68cc8ad5bbf11874e9b0b4a4bc25d9e41eaf947" }
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "20f0862945fde993e44343e26755f671d3e4f582" }
+# readcon-ops = { git = "https://github.com/lode-org/readcon-ops.git", rev = "d05ab65b4f15b5fe0019cb684e060a3c3e60b948" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "99a50671b45d648bf951bffd9885fe2f1846440a" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "831710256ffd9e94d643158d2c0ba745dcd005d6" }
 # ///
 #
 # Dispatch model (prefer ``rgpycrumbs eon plt-neb`` / ``python -m rgpycrumbs.cli``;
@@ -234,6 +237,12 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
     project_path = settings["project_path"]
     rc_mode = settings["rc_mode"]
     plot_structures = settings["plot_structures"]
+    composite = landscape_mode in {"atlas", "relief"}
+    if composite:
+        plot_type = "landscape"
+        if settings["plot_mode"] != "energy":
+            msg = "The atlas and relief views require measured energies"
+            raise ValueError(msg)
     rbf_smoothing = settings.get("rbf_smoothing")
     show_pts = settings["show_pts"]
     plot_mode = settings["plot_mode"]
@@ -273,6 +282,20 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
     arrow_head_width = settings.get("arrow_head_width", 0.3)
     arrow_tail_width = settings.get("arrow_tail_width", 0.1)
     spline_method = settings["spline_method"]
+    from rgpycrumbs.eon.neb_records import native_steps
+
+    steps = native_steps(settings)
+    alignment = settings.get("alignment", "ids")
+    if steps:
+        source = "native"
+        if plot_type == "profile":
+            steps = steps[start:end]
+            if not steps:
+                msg = "No bands in the requested start:end range"
+                raise ValueError(msg)
+        elif plot_mode != "energy":
+            msg = "Native landscapes need energy. Use a profile for eigenvalues."
+            raise ValueError(msg)
     # Hermite uses -f_para as dE/d(rc). With image index that derivative is
     # not dE/dindex, so Hermite overshoots and looks jerky. Use a plain cubic
     # spline through the energies instead (smooth curve, no force slope).
@@ -280,7 +303,7 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
     if plot_mode == "eigenvalue" and source in {"traj", "hdf5"}:
         msg = "The trajectory profile provides energy and forces only. Supply an eOn eigenvalue table."
         raise ValueError(msg)
-    if rc_mode == "mw" and source != "eon":
+    if rc_mode == "mw" and source not in {"eon", "native"}:
         msg = "Mass-weighted coordinates require the reaction_coordinate_mw field in an eOn band"
         raise ValueError(msg)
     if (
@@ -367,7 +390,18 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
     profile_strip_render = None
 
     # Only attempt to load structures if specifically requested or needed for the plot type
-    if con_file:
+    if steps:
+        from rgpycrumbs.eon.neb_records import native_references
+
+        atoms_list = list(steps[-1].atoms)
+        additional_atoms_data = native_references(
+            steps[-1], additional_con or (), alignment, ira_kmax
+        )
+        if sp_file and Path(sp_file) != Path("sp.con"):
+            (sp_data,) = native_references(
+                steps[-1], [(sp_file, "SP")], alignment, ira_kmax
+            )
+    elif con_file:
         try:
             overlay_bundle = load_structures_and_calculate_additional_rmsd(
                 con_file, additional_con, ira_kmax, sp_file
@@ -389,7 +423,7 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
     # In-memory ConFrame path (path_frames / plot(frames, kind="neb")): treat as traj.
     frames = settings.get("frames")
     traj_atoms_list = settings.get("atoms_list")
-    if traj_atoms_list is None and frames is not None:
+    if not steps and traj_atoms_list is None and frames is not None:
         from chemparseplot.parse.eon.frame_series import atoms_list_from_frames
 
         traj_atoms_list = atoms_list_from_frames(frames)
@@ -405,7 +439,11 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
         # --- Landscape Plot ---
         z_label = default_neb_ylabel(plot_mode, energy_unit)
 
-        if source == "traj":
+        if steps:
+            from chemparseplot.parse.eon.neb_history import history_to_landscape_df
+
+            df = history_to_landscape_df(steps, alignment=alignment, ira_kmax=ira_kmax)
+        elif source == "traj":
             df = trajectory_to_landscape_df(traj_atoms_list, ira_kmax=ira_kmax)
             # Use traj structures for con_file features when not provided
             if atoms_list is None:
@@ -424,7 +462,7 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
             else:
                 df = hdf5_history_to_landscape_df(h5_str, ira_kmax=ira_kmax)
                 if atoms_list is None and (
-                    has_strip or project_path or augment_observations
+                    has_strip or project_path or composite or augment_observations
                 ):
                     atoms_list = result_to_atoms_list(h5_str, require_species=True)
         else:
@@ -441,6 +479,12 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
                 con_paths = [con_file]
 
             y_col = 2 if plot_mode == "energy" else 4
+            if composite:
+                from chemparseplot.parse.eon.neb import ase_read
+                from rgpycrumbs.eon.neb_records import paired_paths
+
+                dat_paths, con_paths = paired_paths(dat_paths, con_paths)
+                atoms_list = ase_read(con_paths[-1], index=":")
 
             df = aggregate_neb_landscape_data(
                 dat_paths,
@@ -448,13 +492,17 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
                 y_col,
                 None,
                 cache_file=cache_file,
-                force_recompute=force_recompute,
+                force_recompute=force_recompute or composite,
                 ira_kmax=ira_kmax,
                 augment_dat=augment_dat,
                 augment_con=augment_con,
                 ref_atoms=atoms_list[0] if atoms_list else None,  # main reactant
                 prod_atoms=atoms_list[-1] if atoms_list else None,  # main product
             )
+
+            if composite and df["step"].max() != len(dat_paths) - 1:
+                msg = "Cannot match the last energy table to its geometries"
+                raise ValueError(msg)
 
         if augment_observations:
             # Oracle evaluations join the surface fit, placed by their RMSD
@@ -471,9 +519,18 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
                 str(augment_observations),
                 atomic_numbers=atoms_list[0].get_atomic_numbers(),
             )
-            df_obs = observations_to_landscape_df(
-                obs, atoms_list[0], atoms_list[-1], ira_kmax
-            )
+            if steps and alignment == "ids":
+                from chemparseplot.parse.eon.neb_history import observation_landscape
+
+                df_obs = observation_landscape(obs, steps[-1])
+            else:
+                df_obs = observations_to_landscape_df(
+                    obs, atoms_list[0], atoms_list[-1], ira_kmax
+                )
+                if steps:
+                    df_obs = df_obs.with_columns(
+                        (pl.col("z") - steps[-1].energy[0]).alias("z")
+                    )
             log.info(
                 "Added %d oracle evaluations from %s",
                 df_obs.height,
@@ -486,6 +543,13 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
             final_step = df.filter(pl.col("step") == df["step"].max())
             reference = float(final_step["z"][0])
             df = df.with_columns((pl.col("z") - reference).alias("z"))
+
+        if composite:
+            from rgpycrumbs.eon.neb_records import draw_map
+
+            plt.close(fig)
+            references = ([sp_data] if sp_data is not None else []) + additional_atoms_data
+            return draw_map(df, atoms_list, references, settings, fit_cfg)
 
         # A collection of single-point calculations has no path endpoints.
         # Only the final band defines the origin and axis for every overlay.
@@ -991,8 +1055,7 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
                             perspective_tilt=perspective_tilt,
                         )
         else:
-            # eOn source: multiple .dat files
-            dat_paths = find_file_paths(input_dat_pattern)
+            dat_paths = list(steps) if steps else find_file_paths(input_dat_pattern)
             if not dat_paths and input_dat_pattern == DEFAULT_INPUT_PATTERN:
                 # The band's profile lives in neb.con metadata; the .dat files
                 # are the legacy copy and may not be written at all.
@@ -1001,7 +1064,7 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
                     if dat_paths:
                         log.info("No %s; reading %s", DEFAULT_INPUT_PATTERN, pattern)
                         break
-            file_paths_to_plot = dat_paths[start:end]
+            file_paths_to_plot = dat_paths if steps else dat_paths[start:end]
 
             if not file_paths_to_plot:
                 msg = "No profile data files found in the requested start:end range"
@@ -1029,11 +1092,14 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
             last_profile_y = None
 
             for idx, fpath in enumerate(file_paths_to_plot):
-                try:
-                    data = load_profile_rows(Path(fpath), rc_mode == "mw")
-                except Exception as ex:
-                    log.error(ex)
-                    continue
+                if steps:
+                    data = fpath.profile(mass_weighted=rc_mode == "mw")
+                else:
+                    try:
+                        data = load_profile_rows(Path(fpath), rc_mode == "mw")
+                    except Exception as ex:
+                        log.error(ex)
+                        continue
 
                 # X-Axis Logic
                 if rc_mode == "rmsd" and rmsd_rc is not None:
@@ -1507,7 +1573,7 @@ plot_neb = library_plot("neb", plot_neb_from_settings)
     ),  # Takes (Path, Label)
     multiple=True,
     default=None,
-    help="Path(s) to additional .con file(s) and label.",
+    help="Reference CON or XYZ file and label. Repeat for multiple structures.",
 )
 @click.option(
     "--augment-dat",
@@ -1528,11 +1594,24 @@ plot_neb = library_plot("neb", plot_neb_from_settings)
     help="Path to explicit saddle point file (eOn sp.con).",
 )
 @click.option(
+    "--corpus",
+    type=click.Path(exists=True, file_okay=False, path_type=Path),
+    help="Read stamped NEB paths from a job readcon.db or a band.con.corpus.",
+)
+@click.option(
+    "--trajectory-id", type=click.IntRange(min=0), multiple=True,
+    help="Select a corpus trajectory by id. Repeat to combine bands from a run.",
+)
+@click.option(
+    "--alignment", type=click.Choice(["ids", "ira"]), default="ids",
+    help="For stamped bands use readcon-ops by atom id, or match permutations with IRA.",
+)
+@click.option(
     "--source",
     type=click.Choice(["eon", "traj", "hdf5"]),
     default="eon",
     help=(
-        "Data source: 'eon' for .dat/.con pairs, 'traj' for a trajectory "
+        "'eon' reads readcon.db, stamped paths or legacy tables. 'traj' reads a trajectory "
         "(extxyz, or a gpridge band.con / band.con.corpus), 'hdf5' for a "
         "ChemGP file or a gpridge band.h5 written with --full-h5 or by an "
         "older run."
@@ -1588,9 +1667,17 @@ plot_neb = library_plot("neb", plot_neb_from_settings)
 )
 @click.option(
     "--landscape-mode",
-    type=click.Choice(["path", "surface"]),
+    type=click.Choice(["path", "surface", "atlas", "relief"]),
     default="surface",
-    help="For landscape plot: 'path' or 'surface'.",
+    help="Atlas draws the 2D map and geometries. Relief adds measured energy heights.",
+)
+@click.option(
+    "--field-noise", type=click.FloatRange(min=0), default=None,
+    help="Smoothing variance for the energy field.",
+)
+@click.option(
+    "--fixed-scale", is_flag=True,
+    help="Use the supplied or estimated length and noise without hyperparameter fitting.",
 )
 @click.option(
     "--landscape-path",
