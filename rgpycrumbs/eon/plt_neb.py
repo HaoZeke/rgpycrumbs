@@ -48,8 +48,8 @@ https://realpython.com/python-script-structure/
 # ]
 # [tool.uv.sources]
 # readcon-ops = { git = "https://github.com/lode-org/readcon-ops.git", rev = "d05ab65b4f15b5fe0019cb684e060a3c3e60b948" }
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "6646988ce6ebc5d7d1ae97ffbad2040566cc6d69" }
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "90cb6eff31117900f09c84ca06ef07b1a537ff5a" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "0087baca6f20493cdbf922b761abcbd0c9b2ea49" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "2dd23af43128115ec9000f3aa1ccaac43eb72b91" }
 # ///
 #
 # Dispatch model (prefer ``rgpycrumbs eon plt-neb`` / ``python -m rgpycrumbs.cli``;
@@ -1384,7 +1384,8 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
             y_label_in = 0.95
             cbar_in = 1.20
             top_in = 0.55
-            gap_map_strip_in = 0.20 if has_strip else 0.0
+            # Keep the axis label and all vertical strip dividers outside the map.
+            gap_map_strip_in = 0.74 if has_strip else 0.0
             bottom_in = 0.18
             fig_w = y_label_in + map_in + cbar_in
             fig_h = top_in + map_in + gap_map_strip_in + strip_h_in + bottom_in
