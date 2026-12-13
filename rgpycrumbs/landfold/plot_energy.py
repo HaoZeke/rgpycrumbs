@@ -18,9 +18,12 @@ FES CSVs are not this field.
 #   "chemparseplot[neb,plot]",
 #   "rgpycrumbs",
 # ]
-# [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "344bc5af23d7001b2d4e3b771d9b8d5ee9b6f9b0" }
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "a174efea389ba2da19d0c100f9fa076b46f380a5" }
+# [tool.uv.sources.chemparseplot]
+# git = "https://github.com/HaoZeke/chemparseplot"
+# rev = "4a4bad30757657a4b7c044bd84f2cabcb07a5558"
+# [tool.uv.sources.rgpycrumbs]
+# git = "https://github.com/HaoZeke/rgpycrumbs"
+# rev = "06f2c148e3bdb3e32da52913870bf75119375d90"
 # ///
 
 from __future__ import annotations
@@ -28,6 +31,9 @@ from __future__ import annotations
 from pathlib import Path
 
 import click
+import numpy as np
+
+from rgpycrumbs.landfold._fit import fit_options, fit_report as summarize_fit
 
 try:
     from rgpycrumbs._aux import warn_on_direct_script_import
@@ -67,41 +73,11 @@ if warn_on_direct_script_import is not None:
 @click.option("--clabel", default=r"$E$", show_default=True)
 @click.option("--xlabel", default=None)
 @click.option("--ylabel", default=None)
+@fit_options
 @click.option(
-    "--method",
-    type=click.Choice(
-        [
-            "grad_imq",
-            "grad_imq_ny",
-            "grad_matern",
-            "grad_rq",
-            "grad_se",
-            "imq",
-            "matern",
-            "tps",
-            "rbf",
-            "idw",
-        ]
-    ),
-    default="grad_imq",
-    show_default=True,
-    help="rgpycrumbs.surfaces model (grad_imq matches eOn NEB TOML).",
-)
-@click.option(
-    "--support-radius",
-    type=click.FloatRange(min=0, min_open=True),
-    help="Fade the fit beyond this distance from a measured point (plane units).",
-)
-@click.option("--auto-thin/--no-auto-thin", default=True, show_default=True)
-@click.option(
-    "--max-surface-points", default=300, show_default=True, type=click.IntRange(2)
-)
-@click.option("--n-inducing", default=None, type=click.IntRange(1))
-@click.option(
-    "--rbf-smooth",
-    default=None,
-    type=float,
-    help="IMQ/Matern length hint. Default is 0.1 of the plane span.",
+    "--path-length",
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    help="Cumulative physical length, one value per row. Requires parallel forces.",
 )
 @click.option("--show-pts/--hide-pts", default=True, show_default=True)
 def main(
@@ -118,8 +94,14 @@ def main(
     max_surface_points,
     n_inducing,
     rbf_smooth,
+    optimize,
+    smoothing,
+    fit_report: bool,
+    path_length,
     show_pts,
 ) -> None:
+    # Preserve lightweight command discovery in installations without plotting extras.
+    import matplotlib.pyplot as plt
     from chemparseplot.parse.representation import from_path_forces, load_energy_table
     from chemparseplot.plot.neb import SurfaceFitConfig
     from chemparseplot.plot.representation import plot_energy
@@ -128,16 +110,28 @@ def main(
         rep = load_energy_table(inp, frame=frame)
     except ValueError as exc:
         raise click.BadParameter(str(exc), param_hint="--input") from exc
-    if rep.f_para is not None and (rep.grad_x is None or rep.grad_y is None):
-        rep = from_path_forces(
-            rep.x,
-            rep.y,
-            rep.energy,
-            rep.f_para,
-            frame=frame,
-            step=rep.step,
-        )
-    fig = plot_energy(
+    if path_length is not None:
+        if rep.f_para is None or not method.startswith("grad_"):
+            msg = "supply parallel forces in the input and select a gradient kernel"
+            raise click.BadParameter(msg, param_hint="--path-length")
+        try:
+            distance = np.loadtxt(path_length, ndmin=2)
+            if distance.shape != (len(rep.x), 1):
+                msg = "expected one cumulative distance per image"
+                raise ValueError(msg)
+            rep = from_path_forces(
+                rep.x,
+                rep.y,
+                rep.energy,
+                rep.f_para,
+                frame=frame,
+                step=rep.step,
+                smooth=False,
+                path_length=distance[:, 0],
+            )
+        except (OSError, ValueError) as exc:
+            raise click.BadParameter(str(exc), param_hint="--path-length") from exc
+    result = plot_energy(
         rep,
         project_path=project_path,
         xlabel=xlabel,
@@ -146,20 +140,24 @@ def main(
         method=method,
         support_radius=support_radius,
         surface_fit=SurfaceFitConfig(
-            auto_thin=auto_thin, max_surface_points=max_surface_points
+            auto_thin=auto_thin,
+            max_surface_points=max_surface_points,
+            optimize=optimize,
+            smoothing=smoothing,
         ),
         n_inducing=n_inducing,
         rbf_smooth=rbf_smooth,
         show_pts=show_pts,
+        return_surface=fit_report,
     )
-    output.parent.mkdir(parents=True, exist_ok=True)
-    from matplotlib import pyplot as plt
-
+    fig = result[0] if fit_report else result
     try:
+        report = summarize_fit(output, result[1]) if fit_report else str(output)
+        output.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(output, dpi=170, facecolor="white", bbox_inches="tight")
     finally:
         plt.close(fig)
-    click.echo(str(output))
+    click.echo(report)
 
 
 if __name__ == "__main__":
