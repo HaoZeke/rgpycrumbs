@@ -39,3 +39,20 @@ if (document.readyState === "loading") {
 } else {
     prepareManual();
 }
+
+/* Count scientific actions by kind. Search terms and citation text stay on the page. */
+document.addEventListener("click", (event) => {
+    const link = event.target.closest("a, button");
+    if (!link || typeof window.antics?.event !== "function") return;
+    if (link.closest(".ookcite-card, .ookcite-widget, .ookcite-bib-block")) {
+        if (link.matches("[download], [data-ook-export]")) {
+            window.antics.event("Export references");
+        } else if (link.matches("[data-ook-copy-text], [data-ook-copy-bib], [data-ook-copy-apa]")) {
+            window.antics.event("Copy reference");
+        }
+    } else if (link.pathname?.endsWith(".pdf")) {
+        window.antics.event("Open PDF");
+    } else if (link.closest("figure") && link.querySelector("img")) {
+        window.antics.event("Inspect figure");
+    }
+}, {capture: true});
