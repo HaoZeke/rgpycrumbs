@@ -1,0 +1,45 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:07.500
+[Instrumental music]
+A carbon cage closes with 12 pentagons and 20 hexagons.
+
+00:00:07.500 --> 00:00:15.000
+The same 38 atoms form two packings.
+The truncated octahedron has the lower energy.
+
+00:00:15.000 --> 00:00:22.500
+The dots show which basin a cluster reaches first.
+Only 68 of 3,451 have nearly even odds.
+
+00:00:22.500 --> 00:00:30.000
+The hydrogen atoms move apart. Of 33 samples,
+the lowest energy occurs at 0.671 angstrom.
+
+00:00:30.000 --> 00:00:37.500
+Two carbon-carbon bonds form along the path.
+Each dot corresponds to a molecular structure.
+
+00:00:37.500 --> 00:00:45.000
+The search climbs 1.306 eV above the start.
+The saddle lies only 0.112 eV above it.
+
+00:00:45.000 --> 00:00:52.500
+The solvers use 93 and 13 force calls.
+Nine extra checks per band confirm the barriers.
+
+00:00:52.500 --> 00:01:00.000
+Local energy and walker count move together
+through the same 32 simulation steps.
+
+00:01:00.000 --> 00:01:07.500
+The opposite edges of a periodic map meet.
+The same 96 synthetic hills wrap around a torus.
+
+00:01:07.500 --> 00:01:15.000
+Four downhill paths lead from two saddles
+to three minima on the Müller-Brown potential.
+
+00:01:15.000 --> 00:01:20.000
+[Music fades]
+LJ38 data adapted from Michele Ceriotti, exercise 5.

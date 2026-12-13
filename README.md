@@ -1,7 +1,25 @@
-> This Org file is the canonical source for contributor-facing documentation.
-> Do not edit the Markdown files rendered from it.
+# rgpycrumbs
 
-A dispatcher-based analysis and visualization suite for chemical physics: importable library modules plus a CLI for self-contained research scripts.
+Follow two forming bonds along a Diels–Alder reaction. The four curves come
+from successive elastic bands. Each dot on the last curve has a corresponding
+molecular structure.
+
+[![Four bands over the reaction coordinate and two carbon–carbon distances in a cycloaddition](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/reaction-web.png)](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/reaction.pdf)
+
+[Reproduce the barrier](https://rgpycrumbs.rgoswami.me/tutorials/first-project.html) · [Watch the film (80 s)](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/molecular-landscapes.mp4) · [Browse ten worked examples](https://rgpycrumbs.rgoswami.me/tutorials/molecular-atlas.html)
+
+`rgpycrumbs` fits surfaces, matches structures and plots atomistic simulations.
+Use its Python modules in a notebook or run a command with [uv](https://docs.astral.sh/uv/).
+To reproduce the carbon cage and the Müller–Brown potential, run the
+following from the [repository](https://github.com/HaoZeke/rgpycrumbs) root.
+
+```
+uv run --script examples/plot_atlas/render.py --scene cage --scene potential
+```
+
+Look in `output/` for a small preview, a full resolution PNG, a PDF and
+an SVG of each figure. The [rendering instructions](https://github.com/HaoZeke/rgpycrumbs/tree/main/examples/plot_atlas) also cover the score
+and the calculations behind the other eight examples.
 
 
 # Table of Contents
@@ -25,7 +43,7 @@ A dispatcher-based analysis and visualization suite for chemical physics: import
 
 ![img](https://raw.githubusercontent.com/HaoZeke/rgpycrumbs/refs/heads/main/branding/logo/pycrumbs_logo.webp)
 
-[![Tests](https://github.com/HaoZeke/rgpycrumbs/actions/workflows/ci_test.yml/badge.svg)](https://github.com/HaoZeke/rgpycrumbs/actions/workflows/ci_test.yml) [![Linting](https://github.com/HaoZeke/rgpycrumbs/actions/workflows/ci_prek.yml/badge.svg)](https://github.com/HaoZeke/rgpycrumbs/actions/workflows/ci_prek.yml) [![Docs](https://github.com/HaoZeke/rgpycrumbs/actions/workflows/ci_docs.yml/badge.svg)](https://github.com/HaoZeke/rgpycrumbs/actions/workflows/ci_docs.yml) [![PyPI](https://img.shields.io/pypi/v/rgpycrumbs)](https://pypi.org/project/rgpycrumbs/) [![Python](https://img.shields.io/pypi/pyversions/rgpycrumbs)](https://pypi.org/project/rgpycrumbs/) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) [![One Good Tutorial docs checklist v1: adopted](https://onegoodtutorial.org/badge/adopted-v1.svg)](https://onegoodtutorial.org/about/badge/?v=1) [![Benchmarks](https://img.shields.io/badge/benchmarks-asv--perch-orange)](https://github.com/HaoZeke/asv-perch) [![Hatch project](https://img.shields.io/badge/%F0%9F%A5%9A-Hatch-4051b5.svg)](https://github.com/pypa/hatch) [![DOI](https://zenodo.org/badge/795596895.svg)](https://doi.org/10.5281/zenodo.18529798)
+[![Tests](https://github.com/HaoZeke/rgpycrumbs/actions/workflows/ci_test.yml/badge.svg)](https://github.com/HaoZeke/rgpycrumbs/actions/workflows/ci_test.yml) [![Linting](https://github.com/HaoZeke/rgpycrumbs/actions/workflows/ci_prek.yml/badge.svg)](https://github.com/HaoZeke/rgpycrumbs/actions/workflows/ci_prek.yml) [![Docs](https://github.com/HaoZeke/rgpycrumbs/actions/workflows/ci_docs.yml/badge.svg)](https://github.com/HaoZeke/rgpycrumbs/actions/workflows/ci_docs.yml) [![PyPI](https://img.shields.io/pypi/v/rgpycrumbs)](https://pypi.org/project/rgpycrumbs/) [![Python](https://img.shields.io/pypi/pyversions/rgpycrumbs)](https://pypi.org/project/rgpycrumbs/) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) [![One Good Tutorial docs checklist v1: adopted](https://onegoodtutorial.org/badge/adopted-v1.svg)](https://onegoodtutorial.org/about/badge/?v=1) [![Benchmarks](https://img.shields.io/badge/benchmarks-asv--perch-orange)](https://github.com/HaoZeke/asv-perch) [![Hatch project](https://img.shields.io/badge/build-Hatch-blue.svg)](https://github.com/pypa/hatch) [![DOI](https://zenodo.org/badge/795596895.svg)](https://doi.org/10.5281/zenodo.18529798)
 
 A **pure-python** computational library and CLI toolkit for chemical physics research.
 `rgpycrumbs` provides both importable library modules for computational tasks (surface fitting, structure analysis, interpolation) and a dispatcher-based CLI for running self-contained research scripts.
@@ -53,43 +71,18 @@ The CLI tools rely on optional dependencies fetched on-demand via PEP 723 + `uv`
 
 `rgpycrumbs` is the central hub of an interlinked suite of libraries.
 
-![img](branding/logo/ecosystem.png)
+![img](https://raw.githubusercontent.com/HaoZeke/rgpycrumbs/main/branding/logo/ecosystem.png)
 
 
 <a id="cli-how"></a>
 
 ## CLI Design Philosophy
 
-The library is designed with the following principles in mind:
-
-- Dispatcher-Based Architecture
-  
-  The top-level `rgpycrumbs.cli` command is a lightweight dispatcher.
-  It does not contain the core logic of the tools itself.
-  Instead, it parses user commands to identify the target script and then invokes it in an isolated subprocess using the `uv` runner.
-  The tools share one command-line interface but stay decoupled.
-
-- Isolated & Reproducible Execution
-  
-  Each script is a self-contained unit that declares its own dependencies via [Python Enhancement Proposal (PEP) 723](https://peps.python.org/pep-0723/) metadata.
-  The `uv` runner uses this information to resolve and install the exact required packages into a temporary, cached environment on-demand.
-  This design guarantees reproducibility and eliminates the risk of dependency conflicts between different tools in the collection.
-
-- Lightweight Core, On-Demand Dependencies
-  
-  The installable `rgpycrumbs` package has minimal core dependencies (`click`, `numpy`).
-  Heavy scientific libraries are not available as optional extras.
-  CLI tools fetch deps via PEP 723 and `uv`.
-  Library modules use `ensure_import` and `RGPYCRUMBS_AUTO_DEPS`.
-  Dependencies are fetched by `uv` only when a script that needs them is executed.
-  For library modules, `ensure_import` resolves dependencies at first use when `RGPYCRUMBS_AUTO_DEPS=1` is set, with CUDA-aware resolution that avoids pulling GPU libraries on CPU-only machines.
-  The base installation stays lightweight either way.
-
-- Modular & Extendable Tooling
-  
-  Each utility is an independent script.
-  This modularity simplifies development, testing, and maintenance, as changes to one tool cannot inadvertently affect another.
-  New tools can be added to the collection without modifying the core dispatcher logic.
+The dispatcher finds the script in the selected command group. It calls
+`uv` with the script's [PEP 723](https://peps.python.org/pep-0723/) dependencies in an isolated environment.
+The base package requires Click, NumPy and Rich. For library use, install
+the optional dependencies in your environment or opt into on-demand
+resolution with `RGPYCRUMBS_AUTO_DEPS=1`.
 
 
 <a id="docs"></a>
@@ -98,7 +91,6 @@ The library is designed with the following principles in mind:
 
 The manual is at <https://rgpycrumbs.rgoswami.me/>, built from the Org files under [docs/orgmode/](https://github.com/HaoZeke/rgpycrumbs/tree/main/docs/orgmode).
 Its map, [llms.txt](https://rgpycrumbs.rgoswami.me/llms.txt), lists the pages with a line on what each covers, and [llms-full.txt](https://github.com/HaoZeke/rgpycrumbs/blob/main/llms-full.txt) has every page but the API reference in one Markdown file, generated by `scripts/llms/build_llms.py`.
-[AGENTS.md](https://github.com/HaoZeke/rgpycrumbs/blob/main/AGENTS.md) has the build, test and documentation commands and the mistakes that are easy to make.
 [skills/](https://github.com/HaoZeke/rgpycrumbs/tree/main/skills) has task guides with scripts that CI runs: running a tool and pinning what it installs, barriers and figures from an eOn NEB run, and adding a tool.
 
 
@@ -134,26 +126,18 @@ from rgpycrumbs.basetypes import nebpath, SaddleMeasure
 
 ## CLI Tools
 
-The general command structure is:
+To list the command groups and inspect the options for a tool, run
 
 ```
-python -m rgpycrumbs.cli [subcommand-group] [script-name] [script-options]
+uvx rgpycrumbs --help
+uvx rgpycrumbs eon plt-neb --help
 ```
 
-You can see the list of available command groups:
+The [command index](https://rgpycrumbs.rgoswami.me/tutorials/cli-command-atlas.html) covers all eleven groups. Each tool declares its own
+dependencies. For instance, `landfold plot-grid` reads a native histogram.
+It needs no surface fit.
 
-```
-$ python -m rgpycrumbs.cli --help
-Usage: rgpycrumbs [OPTIONS] COMMAND [ARGS]...
-
-  A dispatcher that runs self-contained scripts using 'uv'.
-
-Options:
-  --help  Show this message and exit.
-
-Commands:
-  eon  Dispatches to a script within the 'eon' submodule.
-```
+[![LJ38 histogram with two marginal distributions and white unoccupied cells](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/rgpycrumbs/gallery/grid.png)](https://rgpycrumbs.rgoswami.me/tools/landfold/index.html)
 
 
 ### eOn
@@ -180,82 +164,23 @@ Commands:
   The approach projects high-dimensional structures onto 2D coordinates (reactant distance `r` vs product distance `p`) and fits a smooth surface using energy values and their gradients.
   
   [1] R. Goswami, "Two-dimensional RMSD projections for reaction path visualization and validation," *MethodsX*, p. 103851, Mar. 2026, doi: [10.1016/j.mex.2026.103851](https://doi.org/10.1016/j.mex.2026.103851).
-  generating 2D surface plots with optional structure rendering.
   
-  - Basic Usage
+  Use the [pentamer example](https://rgpycrumbs.rgoswami.me/tools/chemgp/index.html) to make `pentamer/gp/band.h5`. This command
+  places the reactant, the highest image and the product below the
+  energy profile.
   
-    This command writes the 2D surface plot of the path in `trajectory.con` to `neb_landscape.png`.
-    
-    ```
-    python -m rgpycrumbs.cli eon plt-neb --con-file trajectory.con --plot-type landscape -o neb_landscape.png
-    ```
+  ```
+  uvx rgpycrumbs eon plt-neb --source hdf5 --input-h5 pentamer/gp/band.h5 \
+    --plot-structures crit_points --strip-renderer spheres \
+    --perspective-tilt 15 --normalize-rc --dpi 160 -o neb.png
+  ```
   
-  - Key Options
+  ![A nine-image elastic band with three snapshots of the five-site cluster](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/rgpycrumbs/gallery/neb.png)
   
-    | Option | What it does | Default |
-    | --- | --- | --- |
-    | `--con-file PATH` | Trajectory file with NEB images | None |
-    | `--plot-type` | `landscape` (2D surface) or `profile` | `profile` |
-    | `--surface-type` | Surface method: `grad_imq`, `grad_matern`, `grad_imq_ny`, `rbf` | `grad_imq` |
-    | `--project-path` / `--no-project-path` | Project to reaction valley coordinates | `--project-path` |
-    | `--plot-structures` | Structure strip: `none`, `all`, `crit_points` | `none` |
-    | `--energy-unit` | Presentation unit: `eV`, `kcal/mol`, `kJ/mol` | `eV` |
-    | `--strip-renderer` | Structure renderer backend | `xyzrender` |
-    | `--xyzrender-config` | xyzrender preset used for strips | `paton` |
-    | `--show-legend` | Show colorbar legend | Off |
-    | `--show-pts` / `--no-show-pts` | Show data points on surface | `--show-pts` |
-    | `--landscape-path` | Path overlay: `final`, `all`, `none` | `final` |
-    | `--ira-kmax` | kmax factor for IRA RMSD calculation | 14.0 |
-    | `-o PATH` | Output image filename | None (display) |
-    
-    Use `--landscape-path all` to overlay all optimization steps and visualize convergence.
-    This shows the full trajectory from initial guess to final path [1].
-  
-  - Examples
-  
-    This example draws the 2D surface from the gradient-enhanced Matérn kernel, with the reactant, saddle point and product structures.
-    
-    ```
-    python -m rgpycrumbs.cli eon plt-neb \
-      --con-file neb.con \
-      --plot-type landscape \
-      --project-path \
-      --plot-structures crit_points \
-      --surface-type grad_matern \
-      --ira-kmax 14 \
-      --energy-unit kJ/mol \
-      --show-legend \
-      -o neb_landscape.png
-    ```
-    
-    The next plot has the surface alone, without the structure strip.
-    
-    ```
-    python -m rgpycrumbs.cli eon plt-neb \
-      --plot-type landscape \
-      --surface-type grad_matern \
-      --no-show-pts \
-      -o surface.png
-    ```
-    
-    The last plot overlays every optimization step to show the convergence.
-    
-    ```
-    python -m rgpycrumbs.cli eon plt-neb \
-      --con-file neb.con \
-      --plot-type landscape \
-      --landscape-path all \
-      --surface-type grad_imq \
-      --show-legend \
-      -o neb_convergence.png
-    ```
-  
-  - Surface Models
-  
-    - `grad_imq`, the gradient-enhanced inverse multiquadric, uses energies and gradients and is the recommended choice.
-    - `grad_matern`, the gradient-enhanced Matérn 5/2, also uses energies and gradients.
-    - `grad_imq_ny` applies the Nyström approximation to `grad_imq` for large datasets of more than 1000 points.
-    - `rbf` fits a thin plate spline, which is fast and needs no gradients.
+  For a two-dimensional view, the [NEB tutorial](https://rgpycrumbs.rgoswami.me/tutorials/neb-visualization.html) compares the interpolants,
+  the extent of the measurements and the evolution of the band. With
+  `--surface-type idw`, the estimated energy lies between the measured
+  extremes. Use `--support-radius` to fade the surface away from the band.
 
 - Splitting `.con` files (`con-splitter`)
 
@@ -368,4 +293,3 @@ This is an academic resource, so **please cite** it as much as possible via:
 
 - The [Zenodo digital object identifier (DOI)](https://doi.org/10.5281/zenodo.18529798) for general use.
 - The `wailord` paper for work with the quantum chemistry program (ORCA).
-
