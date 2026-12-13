@@ -13,7 +13,7 @@
 # ]
 # [tool.uv.sources]
 # rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "6a001fce5a7b4fb6e90021b714a47724117c932a" }
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "9656540fb19fb3e6c859de93ffd2b84f4ba3eb8e" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "93e1736f8f51a6fe4f18cdc1daed8771a69aa4f8" }
 # ///
 """Compare standard NEB and GP-NEB on an isolated Lennard-Jones cluster.
 
@@ -152,7 +152,7 @@ def main(reactant, product, output, interior, tolerance):
             raise click.ClickException(str(exc)) from exc
         folder = output / method
         folder.mkdir(parents=True)
-        steps = read_neb_history(band_frames(band))
+        steps = read_neb_history(band_frames(band, include_summary=True))
         write_neb_corpus(folder / "band.con.corpus", steps)
         stored = write_observation_archive(obs, folder / "obs-archive")
         if stored != len(obs):
