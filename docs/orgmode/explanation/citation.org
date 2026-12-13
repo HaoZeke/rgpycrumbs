@@ -48,6 +48,27 @@ Keep the number of force evaluations separate from the number of iterations.
 - For atomistic models or tensors exchanged through Metatomic and Metatensor,
   see F. Bigi and coauthors, [[https://doi.org/10.1063/5.0304911][Metatensor and Metatomic: Foundational Libraries for Interoperable Atomistic Machine Learning]] (/The Journal of Chemical Physics/, 2026).
 
+** Papers behind the figures
+
+Use the software citation for the command you ran. Search the OokCite
+collection for the method used to make each plot. In particular, search for
+=RMSD= to find the two-dimensional projection and for =climbing= to find
+the band algorithm. Select the papers you used to export their BibTeX.
+
+#+begin_export rst
+.. ookcite-cite::
+   :cff: ../../CITATION.cff
+   :collection: eon
+
+.. ookcite-collection:: eon
+   :title: eOn and reaction paths
+   :group: year
+   :facets: true
+
+.. ookcite-bib:: eon
+   :collapsed: true
+#+end_export
+
 ** See Also
 
 - [[file:../tutorials/module-atlas.org][Python module guide]]
