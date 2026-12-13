@@ -84,6 +84,36 @@ ENTRIES: tuple[CitationEntry, ...] = (
         always=False,
         trigger="Inverse squared distance interpolation on a projection",
     ),
+    CitationEntry(
+        key="rgmin",
+        label="rgmin",
+        doi="10.5281/zenodo.24437655",
+        citation="Goswami, rgmin (2026)",
+        bibtex="@software{goswami_rgmin,\n  author = {Goswami, Rohit},\n  title = {{rgmin}},\n  year = {2026},\n  doi = {10.5281/zenodo.24437655},\n  url = {https://github.com/OmniPotentRPC/rgmin}\n}",
+        own=False,
+        always=False,
+        trigger="Endpoint relaxation with rgmin",
+    ),
+    CitationEntry(
+        key="rgsaddle",
+        label="rgsaddle",
+        doi="10.5281/zenodo.23652319",
+        citation="Goswami, rgsaddle: band and minimum-mode saddle mechanics (2026)",
+        bibtex="@software{goswami_rgsaddle,\n  author = {Goswami, Rohit},\n  title = {{rgsaddle: band and minimum-mode saddle mechanics}},\n  year = {2026},\n  doi = {10.5281/zenodo.23652319},\n  url = {https://github.com/OmniPotentRPC/rgsaddle}\n}",
+        own=False,
+        always=False,
+        trigger="Elastic band stepped with rgsaddle.Band",
+    ),
+    CitationEntry(
+        key="rgpot",
+        label="rgpot",
+        doi="",
+        citation="Goswami, rgpot (2026) https://github.com/OmniPotentRPC/rgpot",
+        bibtex="@software{goswami_rgpot,\n  author = {Goswami, Rohit},\n  title = {{rgpot}},\n  year = {2026},\n  url = {https://github.com/OmniPotentRPC/rgpot}\n}",
+        own=False,
+        always=False,
+        trigger="Forces and energies evaluated with the cluster potential in rgpot",
+    ),
 )
 
 _BY_KEY: dict[str, CitationEntry] = {e.key: e for e in ENTRIES}

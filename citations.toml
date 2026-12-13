@@ -95,3 +95,50 @@ bibtex = '''@inproceedings{shepard1968interpolation,
   year = {1968},
   doi = {10.1145/800186.810616}
 }'''
+
+[[entries]]
+key = "rgmin"
+label = "rgmin"
+own = false
+always = false
+doi = "10.5281/zenodo.24437655"
+citation = "Goswami, rgmin (2026)"
+trigger = "Endpoint relaxation with rgmin"
+bibtex = '''@software{goswami_rgmin,
+  author = {Goswami, Rohit},
+  title = {{rgmin}},
+  year = {2026},
+  doi = {10.5281/zenodo.24437655},
+  url = {https://github.com/OmniPotentRPC/rgmin}
+}'''
+
+[[entries]]
+key = "rgsaddle"
+label = "rgsaddle"
+own = false
+always = false
+doi = "10.5281/zenodo.23652319"
+citation = "Goswami, rgsaddle: band and minimum-mode saddle mechanics (2026)"
+trigger = "Elastic band stepped with rgsaddle.Band"
+bibtex = '''@software{goswami_rgsaddle,
+  author = {Goswami, Rohit},
+  title = {{rgsaddle: band and minimum-mode saddle mechanics}},
+  year = {2026},
+  doi = {10.5281/zenodo.23652319},
+  url = {https://github.com/OmniPotentRPC/rgsaddle}
+}'''
+
+[[entries]]
+key = "rgpot"
+label = "rgpot"
+own = false
+always = false
+doi = ""
+citation = "Goswami, rgpot (2026) https://github.com/OmniPotentRPC/rgpot"
+trigger = "Forces and energies evaluated with the cluster potential in rgpot"
+bibtex = '''@software{goswami_rgpot,
+  author = {Goswami, Rohit},
+  title = {{rgpot}},
+  year = {2026},
+  url = {https://github.com/OmniPotentRPC/rgpot}
+}'''
