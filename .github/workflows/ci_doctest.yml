@@ -2,7 +2,7 @@ name: Doctest Tutorials
 
 on:
   push:
-    branches: [main, docs/tutorial-improvements]
+    branches: [main, develop]
   pull_request:
     branches: [main]
 
@@ -16,6 +16,13 @@ jobs:
           python-version: "3.12"
 
       - name: Run tutorial doctests
+        working-directory: docs/orgmode/tutorials
+        env:
+          JAX_ENABLE_X64: "true"
+          MPLBACKEND: Agg
+          RGPKGS_AUTO_DEPS: "0"
         run: |
-          uv run --extra test python3 scripts/run_org_doctests.py \
-            docs/orgmode/tutorials/*.org
+          uv run --project ../../.. --extra test --with 'jax[cpu]' --with adjustText \
+            --with 'chemparseplot[neb,plot]>=1.16.0,<2' \
+            python ../../../scripts/run_org_doctests.py *.org
+          test -s profile.png

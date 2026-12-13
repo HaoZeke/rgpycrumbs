@@ -15,11 +15,16 @@ It uses the Diels-Alder band of the @@rst::doc:`NEB visualization tutorial <neb-
 #+begin_src bash
 git clone https://github.com/HaoZeke/rgpycrumbs
 cd rgpycrumbs
-pixi shell -e fragments
 cd docs/orgmode/tutorials
+uv run --project ../../.. --with 'jax[cpu]' --with adjustText \
+  --with 'chemparseplot[neb,plot]>=1.16.0,<2' python
 #+end_src
 
-The =fragments= environment has ~numpy~, ~scipy~, ~jax~ and ~chemparseplot~, which the code on this page imports.
+The data paths are relative to the tutorials directory. The command
+installs the local rgpycrumbs checkout, the fitting tools and the NEB
+plotting dependencies in an environment managed by uv. With Pixi,
+run =pixi shell -e fragments= at the project root and start Python in
+the same tutorials directory.
 Run the code blocks in one Python session, in the order of the page.
 
 * Read the band
