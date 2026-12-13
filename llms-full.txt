@@ -371,8 +371,8 @@ stay the same.
 
 #### Run the band
 
-From the [rgpycrumbs checkout](https://github.com/HaoZeke/rgpycrumbs/tree/a9c67f6056a09437fbea2b5aebbbbaade8f63e10), use [uv](https://docs.astral.sh/uv/) to run the
-[five-site example](https://github.com/HaoZeke/rgpycrumbs/blob/a9c67f6056a09437fbea2b5aebbbbaade8f63e10/examples/neb/cluster_rotation.py) in a new output directory. The script constructs
+From the [rgpycrumbs checkout](https://github.com/HaoZeke/rgpycrumbs/tree/5b418417a50dd2f2901dddef2163651866174e9a), use [uv](https://docs.astral.sh/uv/) to run the
+[five-site example](https://github.com/HaoZeke/rgpycrumbs/blob/5b418417a50dd2f2901dddef2163651866174e9a/examples/neb/cluster_rotation.py) in a new output directory. The script constructs
 the endpoints and declares its dependencies. It requires no input files.
 
 ```bash
@@ -441,12 +441,12 @@ fit. They are neither error bars in eV nor confidence probabilities.
 
 #### Export the whole figure in one run
 
-Choose a new directory. With the installed
-command the following invocation fits the plane once and writes both
-views. The same options work with the uv script above.
+Choose a new directory. This command fits the surface once and writes
+both views. From an installation of rgpycrumbs with atlas support,
+`rgpycrumbs eon plt-neb` accepts the same arguments.
 
 ```bash
-rgpycrumbs eon plt-neb --corpus cluster/readcon.db \
+uv run --script rgpycrumbs/eon/plt_neb.py --corpus cluster/readcon.db \
   --surface-type grad_imq --field-noise 0.00001 --fixed-scale --rbf-smoothing .075 \
   --color-by-id --title 'Five sites exchange places' --contact-cutoff 1.32 \
   --atlas-dir pentamer-atlas
