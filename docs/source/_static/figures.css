@@ -127,3 +127,35 @@ html.light :is(.sy-lside, .sy-rside) a.current {
 article :is(pre, .highlight, .math, .table-wrapper)[tabindex="0"]:focus-visible {
     outline-offset: -3px;
 }
+
+/* Paper titles and action buttons share the manual's text size and contrast. */
+article :is(.ookcite-widget, .ookcite-bib-block, .ookcite-card) {
+    font-family: var(--sy-f-text);
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+article .ook-count {
+    color: var(--sy-c-text);
+    background-color: var(--sy-c-bg);
+    border: 1px solid currentColor;
+}
+article :is(.ook-actions, .ook-heading-wrap, .ook-bib-head, .ook-filters, .ook-card-head) {
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+article :is(.ookcite-widget, .ookcite-bib-block, .ookcite-card) :is(button, input, select, .ook-btn) {
+    font: inherit;
+    max-width: 100%;
+    min-height: 2.5rem;
+    white-space: normal;
+}
+article :is(.ookcite-widget, .ookcite-bib-block, .ookcite-card) :focus-visible {
+    outline: 3px solid var(--sy-c-text);
+    outline-offset: 3px;
+}
+article .ook-bib-pre {
+    max-height: 22rem;
+    overflow: auto;
+}
