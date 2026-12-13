@@ -45,7 +45,11 @@ def test_band_selection_joins_energies_and_geometry_by_stamp():
 
 @pytest.mark.pure
 def test_explicit_corpus_rejects_a_second_geometry_source():
-    for other in ({"con_file": "neb.con"}, {"input_traj": "path.traj"}, {"source": "hdf5"}):
+    for other in (
+        {"con_file": "neb.con"},
+        {"input_traj": "path.traj"},
+        {"source": "hdf5"},
+    ):
         with pytest.raises(ValueError, match="--corpus on its own"):
             native_steps({"source": "eon", "corpus": "run/readcon.db", **other})
 
