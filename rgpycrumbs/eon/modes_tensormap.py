@@ -27,7 +27,10 @@ as a pair of independently loadable maps, ``modes.mts`` and
 #   "chemparseplot>=1.13.0,<2",
 #   "readcon>=0.17.1",
 #   "metatensor-core>=0.1",
+#   "rgpycrumbs",
 # ]
+# [tool.uv.sources]
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "3b62b8b23d9b6d631545589c28007567d830b1e4" }
 # ///
 
 from __future__ import annotations
@@ -42,6 +45,8 @@ if TYPE_CHECKING:
 
 import click
 import numpy as np
+
+from rgpycrumbs import please_cite
 
 log = logging.getLogger(__name__)
 
@@ -117,6 +122,7 @@ class ModeMaps:
         if result.block(0).properties != result.block(1).samples:
             msg = f"Mode labels differ between {path} and {companion}"
             raise ValueError(msg)
+        please_cite("metatensor")
         return result
 
 
@@ -151,10 +157,12 @@ def modes_tensormap(modes: np.ndarray, spectrum: np.ndarray) -> ModeMaps:
             ["quantity"], np.arange(len(QUANTITIES), dtype=np.int32)[:, None]
         ),
     )
-    return ModeMaps(
+    maps = ModeMaps(
         TensorMap(Labels(["block"], np.array([[0]], dtype=np.int32)), [displacement]),
         TensorMap(Labels(["block"], np.array([[1]], dtype=np.int32)), [values]),
     )
+    please_cite("metatensor")
+    return maps
 
 
 @click.command()

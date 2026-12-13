@@ -8,8 +8,10 @@
 #   "readcon>=0.17.1",
 #   "gpridge==1.0.0",
 #   "chemparseplot[neb,plot]",
+#   "rgpycrumbs",
 # ]
 # [tool.uv.sources]
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "3b62b8b23d9b6d631545589c28007567d830b1e4" }
 # chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "625702a770d7cc8fc8edaea6e8df65a886ea609f" }
 # ///
 """Compare standard NEB and GP-NEB on an isolated Lennard-Jones cluster.
@@ -26,6 +28,8 @@ from pathlib import Path
 
 import click
 import numpy as np
+
+from rgpycrumbs import please_cite
 
 
 def run_band(start, end, *, gp: bool, interior: int, tolerance: float):
@@ -99,6 +103,9 @@ def run_band(start, end, *, gp: bool, interior: int, tolerance: float):
         np.stack([row[2] for row in rows]),
         numbers,
     )
+    please_cite("gpridge")
+    if gp:
+        please_cite("gp_neb")
     return band, obs, reported
 
 
