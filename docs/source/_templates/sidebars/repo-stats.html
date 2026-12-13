@@ -1,0 +1,8 @@
+{%- if source_type == "github" and source_user and source_repo -%}
+<a class="repo-stats flex items-center" href="https://github.com/{{ source_user }}/{{ source_repo }}">
+  <span class="flex-grow px-2">
+    <strong>{{ source_repo }}</strong>
+    <span class="flex text-sm" data-repository="{{ source_user }}/{{ source_repo }}">Source on GitHub</span>
+  </span>
+</a>
+{%- endif -%}

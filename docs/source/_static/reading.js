@@ -56,3 +56,32 @@ document.addEventListener("click", (event) => {
         window.antics.event("Inspect figure");
     }
 }, {capture: true});
+
+/* Keep the source link usable offline and when GitHub limits requests. */
+async function showRepositoryStats() {
+    const label = document.querySelector("[data-repository]");
+    if (!label || !navigator.onLine) return;
+    const project = label.dataset.repository;
+    const key = "stats/" + project;
+    try {
+        let data = JSON.parse(sessionStorage.getItem(key));
+        if (!data) {
+            const response = await fetch("https://api.github.com/repos/" + project);
+            if (!response.ok) return;
+            const { stargazers_count: stars, forks_count: forks } = await response.json();
+            data = { stars, forks };
+        }
+        if (![data.stars, data.forks].every(Number.isInteger)) return;
+        const count = (n, kind) => n + " " + kind + (n === 1 ? "" : "s");
+        label.textContent = count(data.stars, "star") + " · " + count(data.forks, "fork");
+        sessionStorage.setItem(key, JSON.stringify(data));
+    } catch {
+        // The static label also covers browsers with storage disabled.
+    }
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", showRepositoryStats, { once: true });
+} else {
+    showRepositoryStats();
+}
