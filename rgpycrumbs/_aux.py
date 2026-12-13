@@ -209,22 +209,32 @@ def _resolve_pip_spec(module_name: str) -> str:
     return apply_pin_to_spec(spec, pins_from_env())
 
 
-# TODO: drop once readcon-ops is on PyPI.
-# The map keeps the version floor. The installer follows git so auto-deps does
-# not fail on a name PyPI does not carry.
+# Only the version declared at this revision can satisfy an exact lock pin.
 _UNPUBLISHED_GIT = {
     "readcon-ops": (
-        "readcon-ops @ git+https://github.com/lode-org/readcon-ops.git"
-        "@d05ab65b4f15b5fe0019cb684e060a3c3e60b948"
+        "0.1.1",
+        "git+https://github.com/lode-org/readcon-ops.git"
+        "@d05ab65b4f15b5fe0019cb684e060a3c3e60b948",
     ),
 }
 
 
 def _install_spec(package_spec: str) -> str:
     """Return the pip spec actually passed to uv, including unpublished git pins."""
-    name = package_spec.split("[", 1)[0].split(">", 1)[0]
-    name = name.split("=", 1)[0].split("<", 1)[0].split("@", 1)[0].strip()
-    return _UNPUBLISHED_GIT.get(name, package_spec)
+    from packaging.requirements import Requirement
+    from packaging.specifiers import SpecifierSet
+    from packaging.utils import canonicalize_name
+
+    requirement = Requirement(package_spec)
+    source = _UNPUBLISHED_GIT.get(canonicalize_name(requirement.name))
+    if requirement.url or source is None:
+        return package_spec
+    version, url = source
+    if version not in requirement.specifier:
+        return package_spec
+    requirement.specifier = SpecifierSet()
+    requirement.url = url
+    return str(requirement)
 
 
 def _uv_install(package_spec: str, target: Path) -> None:
@@ -324,7 +334,7 @@ def ensure_import(module_name: str):
 
     # Step 5: actionable error (no feature extras — pip the dep or AUTO_DEPS)
     if module_name in _DEPENDENCY_MAP:
-        spec = _resolve_pip_spec(module_name)
+        spec = _install_spec(_resolve_pip_spec(module_name))
 
         if module_name in ("jax", "jaxlib"):
             msg = f"""

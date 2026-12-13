@@ -38,7 +38,12 @@ When adding a module, enter its distribution requirement in
 =_DEPENDENCY_MAP= in =rgpycrumbs/_aux.py=. A submodule and its
 parent use the same distribution. CPU overrides apply on hosts
 without CUDA. The launcher honours matching PyPI pins from the
-suite lock. Native libraries such as =ira_mod= need a separate
+suite lock. Pinning =chemparseplot= retains the =neb= and =plot= extras.
+A conflicting version raises an error. For =readcon-ops= the installer
+uses the published Git revision only when its version satisfies the
+requirement. An explicit URL keeps its own source.
+
+Native libraries such as =ira_mod= need a separate
 installation. Check the map and exercise the isolated launchers
 from a checkout.
 
