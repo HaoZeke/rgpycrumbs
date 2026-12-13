@@ -7,15 +7,34 @@ from pathlib import Path
 from unittest.mock import patch
 
 from click.testing import CliRunner
+from packaging.requirements import Requirement
+
+from rgpycrumbs._aux import _DEPENDENCY_MAP
+from rgpycrumbs.cli import _PEP_723_BLOCK
+
+try:
+    import tomllib
+except ImportError:
+    import tomli as tomllib
+
+
+def _metadata(script):
+    text = script.read_text(encoding="utf-8")
+    block, = (m for m in _PEP_723_BLOCK.finditer(text) if m["type"] == "script")
+    meta = tomllib.loads("".join(line[2:] for line in block["content"].splitlines(True)))
+    deps = [Requirement(spec) for spec in meta["dependencies"]]
+    return meta["requires-python"], {dep.name: dep for dep in deps}
 
 
 def test_plt_rings_track_declares_the_wheel():
-    root = Path(__file__).resolve().parent.parent
-    script = root / "rgpycrumbs" / "geom" / "plt_rings_track.py"
-    text = script.read_text()
-    assert '# requires-python = ">=3.12"' in text
-    assert "pydseamslib>=2.11.0" in text
-    assert "chemparseplot>=1.13.0,<2" in text
+    geom = Path(__file__).resolve().parents[1] / "rgpycrumbs" / "geom"
+    python, track = _metadata(geom / "plt_rings_track.py")
+    draw_python, draw = _metadata(geom / "plt_rings.py")
+    assert python == draw_python
+    assert track["pydseamslib"] == draw["pydseamslib"]
+    assert track["chemparseplot"].specifier == Requirement(_DEPENDENCY_MAP["chemparseplot"]).specifier
+    assert track["chemparseplot"].url is None
+    assert track["chemparseplot"].marker is None
 
 
 @patch("rgpycrumbs.cli.subprocess.run")

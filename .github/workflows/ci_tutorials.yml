@@ -29,6 +29,9 @@ jobs:
           uv run python3 -m py_compile rgpycrumbs/eon/to_mlflow.py
           echo "All eon modules compile"
 
+      - name: Draw two rings and track a centre across their junction
+        run: uv run --script scripts/check_ring_commands.py
+
       - name: Test CLI registration
         run: |
           uv run --extra test python3 -c "
