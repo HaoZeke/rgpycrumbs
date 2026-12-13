@@ -70,7 +70,6 @@ import matplotlib as mpl
 import matplotlib.patheffects as path_effects
 import matplotlib.pyplot as plt
 import numpy as np
-import polars as pl
 
 try:
     from rgpycrumbs._aux import ensure_import, warn_on_direct_script_import
@@ -112,6 +111,7 @@ try:
 except ImportError:
     pass
 
+import polars as pl
 from chemparseplot.parse.eon.dimer_trajectory import load_dimer_trajectory
 from chemparseplot.parse.eon.neb import (
     aggregate_neb_landscape_data,
