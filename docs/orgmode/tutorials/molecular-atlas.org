@@ -9,7 +9,23 @@ Molecular landscapes
 
 Start with a carbon cage. By the last example we will have gone from the
 positions of the atoms to an entire energy landscape. Each figure links
-to a PDF. The [[https://huggingface.co/datasets/HaoZeke/plot-docs/tree/12581e285b981d8212b880e43f45f2221ad99cd1/atlas][download directory]] also has the SVG and PNG files.
+to a PDF. The [[https://huggingface.co/datasets/HaoZeke/plot-docs/tree/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas][download directory]] also has the SVG and PNG files.
+
+#+begin_export rst
+.. raw:: html
+
+   <video controls playsinline preload="none" width="1280" height="720"
+          poster="../_images/cage-web.png" aria-label="Molecular landscapes, ten worked examples with music">
+     <source src="https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/molecular-landscapes.mp4" type="video/mp4">
+     <track kind="captions" label="English" srclang="en" src="../_static/molecular-landscapes.en.vtt">
+     <track kind="chapters" label="Chapters" srclang="en" src="../_static/molecular-landscapes.chapters.vtt" default>
+     <a href="https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/molecular-landscapes.mp4">Download the film</a>
+   </video>
+#+end_export
+
+[[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/molecular-landscapes.mp4?download=true][Download the film]] (80 seconds, stereo). The music marks three bars per
+example. The drawings follow the measurements, with no physical time
+scale implied. The notes below give a text description of each scene.
 
 From the root of [[https://github.com/HaoZeke/rgpycrumbs][rgpycrumbs]], draw the first and last examples.
 Their inputs come from ASE and an analytic potential.
@@ -29,10 +45,10 @@ The 60 atoms share 90 edges. The twelve pentagons and twenty hexagons close the 
 #+begin_export rst
 .. figure:: /_figures/atlas/cage-web.png
    :alt: The 12 gold pentagons and 20 teal hexagons of a rotating carbon cage.
-   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/cage.pdf
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/cage.pdf
 #+end_export
 
-Use ~chemparseplot.plot.rings.ring_report~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/cage.svg][Download the SVG]].
+Use ~chemparseplot.plot.rings.ring_report~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/cage.svg][Download the SVG]].
 
 * One cluster, two packings
 
@@ -41,10 +57,10 @@ At the same length scale, the truncated octahedron has the lower Lennard-Jones e
 #+begin_export rst
 .. figure:: /_figures/atlas/packing-web.png
    :alt: Two packings of a 38-site Lennard-Jones cluster with energies of about −173.93 and −173.25 in reduced units.
-   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/packing.pdf
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/packing.pdf
 #+end_export
 
-Input directory in Landfold · =examples/cosmo-lj38= [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/packing.svg][Download the SVG]].
+Input directory in Landfold · =examples/cosmo-lj38= [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/packing.svg][Download the SVG]].
 
 * Which basin comes first?
 
@@ -53,10 +69,10 @@ Project ten coordination descriptors onto two coordinates. Each dot is coloured 
 #+begin_export rst
 .. figure:: /_figures/atlas/committor-web.png
    :alt: A blue island and a dense orange region separate in the projected coordinates of LJ38.
-   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/committor.pdf
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/committor.pdf
 #+end_export
 
-Use ~landfold project~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/committor.svg][Download the SVG]].
+Use ~landfold project~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/committor.svg][Download the SVG]].
 
 * How close can two hydrogens get?
 
@@ -65,10 +81,10 @@ A geometry scan gives 33 energies. Reading the bond lengths in angstroms puts th
 #+begin_export rst
 .. figure:: /_figures/atlas/hydrogen-web.png
    :alt: A hydrogen bond scan with a steep repulsive wall and a shallow energy minimum.
-   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/hydrogen.pdf
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/hydrogen.pdf
 #+end_export
 
-Use ~chemparseplot.api.extract_orca_geomscan_energy~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/hydrogen.svg][Download the SVG]].
+Use ~chemparseplot.api.extract_orca_geomscan_energy~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/hydrogen.svg][Download the SVG]].
 
 * Two bonds form
 
@@ -77,10 +93,10 @@ Compare the two forming carbon–carbon distances with the energy as butadiene a
 #+begin_export rst
 .. figure:: /_figures/atlas/reaction-web.png
    :alt: Four Diels–Alder energy profiles accompany the structure of the cycloaddition and its two forming bonds.
-   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/reaction.pdf
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/reaction.pdf
 #+end_export
 
-Use ~rgpycrumbs eon plt-neb~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/reaction.svg][Download the SVG]].
+Use ~rgpycrumbs eon plt-neb~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/reaction.svg][Download the SVG]].
 
 * How high is the saddle?
 
@@ -89,10 +105,10 @@ The highest energy on the dimer search is 1.306 eV above the start. The saddle i
 #+begin_export rst
 .. figure:: /_figures/atlas/saddle-web.png
    :alt: Energy and curvature over 38 steps of the ethane saddle search with a structure of ethane.
-   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/saddle.pdf
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/saddle.pdf
 #+end_export
 
-Use ~rgpycrumbs eon plt-saddle~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/saddle.svg][Download the SVG]].
+Use ~rgpycrumbs eon plt-saddle~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/saddle.svg][Download the SVG]].
 
 * The cost of a path
 
@@ -101,10 +117,10 @@ For this pentamer the standard and Gaussian process calculations take 93 and 13 
 #+begin_export rst
 .. figure:: /_figures/atlas/solvers-web.png
    :alt: Force counts beside two nearly coincident energy profiles for a five-site cluster.
-   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/solvers.pdf
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/solvers.pdf
 #+end_export
 
-Use ~rgpycrumbs chemgp lj-band~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/solvers.svg][Download the SVG]].
+Use ~rgpycrumbs chemgp lj-band~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/solvers.svg][Download the SVG]].
 
 * A population of walkers
 
@@ -113,10 +129,10 @@ Track the local energy and the number of walkers over the same 32 steps. A trace
 #+begin_export rst
 .. figure:: /_figures/atlas/diffusion-web.png
    :alt: Aligned QMCPACK traces of local energy and the walker population over 32 recorded steps.
-   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/diffusion.pdf
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/diffusion.pdf
 #+end_export
 
-Use ~chemparseplot.parse.qmcpack.scalars.parse_dmc_dat~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/diffusion.svg][Download the SVG]].
+Use ~chemparseplot.parse.qmcpack.scalars.parse_dmc_dat~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/diffusion.svg][Download the SVG]].
 
 * The edges meet
 
@@ -125,10 +141,10 @@ Crossing π on either axis takes us back to −π. The flat map and the torus sh
 #+begin_export rst
 .. figure:: /_figures/atlas/hills-web.png
    :alt: A two-angle map of Gaussian hills wrapped onto a torus, showing continuity across the boundaries.
-   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/hills.pdf
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/hills.pdf
 #+end_export
 
-Use ~chemparseplot.parse.plumed.calculate_fes_from_hills~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/hills.svg][Download the SVG]].
+Use ~chemparseplot.parse.plumed.calculate_fes_from_hills~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/hills.svg][Download the SVG]].
 
 * Two saddles, three valleys
 
@@ -137,10 +153,10 @@ The analytic gradient of the Müller–Brown potential locates its stationary po
 #+begin_export rst
 .. figure:: /_figures/atlas/potential-web.png
    :alt: Two orange saddle points connected to three minima by four gradient descent curves.
-   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/potential.pdf
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/potential.pdf
 #+end_export
 
-Use ~rgpycrumbs.func.muller_brown~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/potential.svg][Download the SVG]].
+Use ~rgpycrumbs.func.muller_brown~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/potential.svg][Download the SVG]].
 
 * Sources
 

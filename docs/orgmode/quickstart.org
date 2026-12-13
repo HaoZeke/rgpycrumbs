@@ -18,7 +18,7 @@ uv run --script examples/plot_atlas/render.py --scene potential
 #+begin_export rst
 .. figure:: /_figures/atlas/potential-web.png
    :alt: Two orange saddle points connected to three minima by four gradient descent curves.
-   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/potential.pdf
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/potential.pdf
 
    Open output/potential.pdf to inspect the contours and the four descent paths.
 #+end_export
