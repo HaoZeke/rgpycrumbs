@@ -14,11 +14,35 @@ The pages follow in the order of the site's navigation.
 
 Source: https://rgpycrumbs.rgoswami.me/
 
-:cover: https://github.com/HaoZeke/rgpycrumbs/blob/main/branding/logo/pycrumbs_logo.webp
+:description: Use rgpycrumbs to fit potential energy surfaces, analyse chemical structures and run scientific Python tools for reaction paths and atomistic simulations.
+:cover: https://rgpycrumbs.rgoswami.me/_images/bicyclobutane-web.png
 
 :Author: [Rohit Goswami](https://rgoswami.me)
 
-![pycrumbs_logo.webp](https://raw.githubusercontent.com/HaoZeke/rgpycrumbs/main/branding/logo/pycrumbs_logo.webp)
+Where does the bicyclobutane ring open? Select an image on the
+path, turn the molecule and compare its energy with the surface
+fitted to 3,660 samples.
+
+![Image 8 and the mlFSM reference lie at the bend in the bicyclobutane path. The strip shows both structures alongside the reactant and product.](/_figures/methods/bicyclobutane-web.png)
+
+*The diamond marks the highest image on the band. The star locates the independent mlFSM structure. Select the figure to explore the path.*
+
+[Explore the path](https://rgpycrumbs.rgoswami.me/bicyclobutane.html) ·
+[Print the plate](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/c455351b1a0e42cc9cf0674a5226416b7066dbf7/methods/bicyclobutane.pdf) ·
+[Run a band from scratch](https://rgpycrumbs.rgoswami.me/tutorials/neb-corpus) ·
+[Reproduce three MethodsX maps](https://rgpycrumbs.rgoswami.me/tutorials/neb-examples)
+
+### Follow two forming bonds
+
+Match each structure to its energy along a Diels–Alder path,
+or take the same data into a Python notebook.
+
+![Four Diels–Alder energy profiles accompany the structure of the cycloaddition and its two forming bonds.](/_figures/atlas/reaction-web.png)
+
+[Reproduce the barrier](https://rgpycrumbs.rgoswami.me/tutorials/first-project) ·
+[Plot the band](https://rgpycrumbs.rgoswami.me/tutorials/neb-visualization) ·
+[Explore ten molecular landscapes](https://rgpycrumbs.rgoswami.me/tutorials/molecular-atlas) ·
+[Watch the film (80 s)](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/molecular-landscapes.mp4) · [Watch on Odysee](https://odysee.com/@rgvids/molecular-landscapes)
 
 ### Overview
 
@@ -73,8 +97,8 @@ digraph G {
 ### Key Features
 
 - **NEB Visualization**: 1D energy profiles, 2D reaction valley landscapes
-  with GP surface fitting, four rendering backends (xyzrender, ASE, solvis,
-  ovito), OCI-NEB refinement-sample overlays, and band evolution ([tutorial](https://rgpycrumbs.rgoswami.me/tutorials/neb-visualization))
+  with full GP surfaces, relative variance contours and a geometry strip,
+  interactive viewers, OCI-NEB refinement-sample overlays, and band evolution ([tutorial](https://rgpycrumbs.rgoswami.me/tutorials/neb-visualization))
 - **Single-Ended Methods**: Dimer/saddle search and minimization trajectory
   visualization with the same 2D projection framework
 - **Surface Fitting**: JAX-based gradient-enhanced kernels (Matern, IMQ, RBF)
@@ -87,8 +111,21 @@ digraph G {
 
 Source: https://rgpycrumbs.rgoswami.me/quickstart
 
-This page walks through the main features of `rgpycrumbs` with minimal
-examples.
+The analytic Müller–Brown potential makes a useful first plot. It needs no
+simulation files. From the repository root, render the four branches that
+leave its two saddles.
+
+```bash
+uv run --script examples/plot_atlas/render.py --scene potential
+```
+
+![Two orange saddle points connected to three minima by four gradient descent curves.](/_figures/atlas/potential-web.png)
+
+*Open output/potential.pdf to inspect the contours and the four descent paths.*
+
+For a path from an actual calculation, follow the
+[Diels–Alder example](https://rgpycrumbs.rgoswami.me/tutorials/first-project).
+The sections below cover installation, fitting surfaces and plotting jobs.
 
 ```mermaid
 flowchart TB
@@ -300,989 +337,1235 @@ rgpycrumbs eon con-splitter neb_final_path.con -o initial_images
 This creates `initial_images/ipath_000.con`, `ipath_001.con`, etc., suitable
 for initializing a new NEB calculation (e.g. with IDPP via ASE).
 
-## First Project - End-to-End Energy Landscape Analysis
+## Follow five atoms through a rearrangement
+
+Source: https://rgpycrumbs.rgoswami.me/tutorials/neb-corpus
+
+### Which atoms exchange places?
+
+The two endpoints are trigonal bipyramids. Superimpose them allowing
+arbitrary permutations and the difference almost disappears. Keep the
+five atom IDs and a path appears. The two axial sites become neighbours.
+Which contact has to open first?
+
+![A full energy map and its relief with the chain of 15 images overlaid. Three views show the sites at the two ends and at the top.](/_figures/interactive/pentamer-web.png)
+
+*The diamond marks image 7. The height of the line follows the energy evaluated at each image. The coloured mesh is a fit to all 390 evaluations. Select the plate to open the viewer. [Print the PDF](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/19418e42504129e1632ce02b9fe8f56ff0338151/interactive/pentamer.pdf).*
+
+[Open the interactive path](https://rgpycrumbs.rgoswami.me/pentamer.html). Select image 3, rotate the cluster and
+follow sites 3 and 4. Switch to **Height** and follow the line to
+image 12. The graph uses a distance cutoff of 1.32 Å. The slider
+accepts the arrow keys. The table gives the energy and coordinates
+of every image.
+
+| Image (from 0) | Change in contacts | Primitive rings |
+|---|---|---|
+| 0 | Nine contacts | Seven triangles |
+| 3 | Sites 3 and 4 separate | Four triangles and a quadrilateral |
+| 7 | Highest interior energy | Four triangles and a quadrilateral |
+| 12 | Sites 0 and 1 approach | Seven triangles |
+
+A contact depends on the chosen radius. Increase the cutoff to
+1.42 Å and the changes occur at images 5 and 10. The energies
+stay the same.
+
+#### Run the band
+
+From the [rgpycrumbs checkout](https://github.com/HaoZeke/rgpycrumbs/tree/26b8ad40c65648bbd1a6a97c542381429dab35ce), use [uv](https://docs.astral.sh/uv/) to run the
+[five-site example](https://github.com/HaoZeke/rgpycrumbs/blob/26b8ad40c65648bbd1a6a97c542381429dab35ce/examples/neb/cluster_rotation.py) in a new output directory. The script constructs
+the endpoints and declares its dependencies. It requires no input files.
+
+```bash
+uv run --script examples/neb/cluster_rotation.py cluster
+```
+
+```text
+26 bands, 15 beads, barrier 0.623232 eV
+Image 3: +() -((3, 4),), rings {3: 4, 4: 1}
+Image 12: +((0, 1),) -(), rings {3: 7}
+```
+
+The model is a Lennard-Jones cluster with σ = 1 Å and ε = 1 eV.
+The labels distinguish sites of the same species.
+[rgmin](https://github.com/OmniPotentRPC/rgmin) relaxes both endpoints. [rgsaddle](https://github.com/OmniPotentRPC/rgsaddle) evolves a climbing-image
+nudged elastic band (NEB) with energies and forces from [rgpot](https://github.com/OmniPotentRPC/rgpot).
+The script checks every stored energy and parallel force by reading
+the band back. Try `--method fire` with another output directory.
+For these endpoints FIRE takes 93 bands and gives the same barrier
+to six decimal places.
+
+- `cluster/readcon.db` holds the complete history in [readcon-db](https://github.com/lode-org/readcon-db).
+  Each frame carries its band and bead numbers, atom IDs and profile.
+- `cluster/observations.csv` holds two distances, their projected
+  energy gradients and the energy relative to the final reactant.
+- `cluster/path.json` contains the barrier and [d-SEAMS](https://github.com/d-SEAMS/PydSEAMSlib) contact graphs.
+  The two BibTeX files give references for the calculation and plot.
+
+#### Draw the path in two dimensions
+
+```bash
+uv run --script rgpycrumbs/eon/plt_neb.py --corpus cluster/readcon.db \
+  --title 'Five sites exchange places' --landscape-mode atlas --color-by-id \
+  --surface-type idw --no-project-path -o exchange.png --dpi 145
+```
+
+![The band leaves one endpoint axis and ends on the other. The molecular strip uses one colour per atom ID.](/_figures/interactive/exchange-web.png)
+
+*Each axis is the root mean square distance to one endpoint in ångströms. Inverse distance weighting extends the measured values over the whole rectangle.*
+
+By default [readcon-ops](https://github.com/lode-org/readcon-ops) keeps the ID correspondence. For isolated
+structures it removes translation and applies a proper rotation.
+For periodic structures it uses a minimum-image translation in
+the cell. Use `--alignment ira` only when the physical question
+allows permutations of equivalent sites.
+
+#### Add the height and uncertainty
+
+```bash
+uv run --script rgpycrumbs/eon/plt_neb.py --corpus cluster/readcon.db \
+  --surface-type grad_imq --field-noise 0.00001 --fixed-scale --rbf-smoothing .075 \
+  --color-by-id --title 'Five sites exchange places' --landscape-mode relief \
+  --contact-cutoff 1.32 --interactive-html pentamer.html -o pentamer.pdf --dpi 210
+```
+
+Open `pentamer.html` locally. Switch between **Plan** and **Height**.
+The horizontal coordinate follows the line between the two
+endpoints. The vertical coordinate in the plan measures deviation
+from that line. This change of axes preserves distances in the plane.
+
+The gradient-enhanced inverse multiquadric Gaussian process uses
+the energy and the slope along each path. It extrapolates across
+the entire grid. The three line styles mark relative variance levels
+0.05, 0.50 and 0.95. Those levels compare uncertainty within this
+fit. They are neither error bars in eV nor confidence probabilities.
+
+#### Use a calculation of your own
+
+For an eOn job with a corpus, point `--corpus` at its `readcon.db`
+directory. The reader follows the band and bead stamps. A movie of
+the highest image is a different trajectory and is left out. Select
+the trajectories belonging to a single run with repeated
+`--trajectory-id` options if the job contains several runs.
+
+For a GPRidge calculation made with `rgpycrumbs chemgp lj-band`,
+inspect the GP solution together with its recorded force calls.
+Run this from the directory containing the `gp` output.
+
+```bash
+rgpycrumbs eon plt-neb --corpus gp/band.con.corpus \
+  --augment-observations gp/obs-archive --surface-type grad_imq \
+  --fixed-scale --field-noise 0.000001 --color-by-id \
+  --title 'The path and its training data' -o gp.html
+```
+
+Training configurations can lie off the final band. The two sets
+share an energy zero. A Cartesian gradient is projected in the
+coordinate frame of its observation. A missing force stays unknown.
+Choose an energy-only fit with `--surface-type rbf` when gradients
+are incomplete.
+
+The dispatcher reports references on standard error. Use
+`rgpycrumbs --cite-dir . eon plt-neb` with the same options for
+BibTeX in the working directory, or `--no-cite` to suppress the note.
+
+- [All plot options and paired legacy files](https://rgpycrumbs.rgoswami.me/tools/eon/plt_neb)
+- [Fit and inspect the same map from Python](https://chemparseplot.rgoswami.me/tutorials/neb-corpus)
+- [R. Goswami, two-dimensional RMSD projections, MethodsX (2026)](https://doi.org/10.1016/j.mex.2026.103851)
+
+## Three paths from MethodsX
+
+Source: https://rgpycrumbs.rgoswami.me/tutorials/neb-examples
+
+### How close is the highest image to the reference structure?
+
+Start with the [five-site calculation](https://rgpycrumbs.rgoswami.me/tutorials/neb-corpus) for a new job. These three
+examples reproduce numbered bands preserved with the [MethodsX paper](https://doi.org/10.1016/j.mex.2026.103851).
+Each example has twenty images per band. The reactant is image 0.
+Select a figure to open the PDF.
+
+#### Ethylene cycloaddition
+
+![The star for the ORCA reference almost coincides with the highest cycloaddition image. The inset separates the two positions.](/_figures/methods/cycloaddition-web.png)
+
+*The inset separates the highest image from the ORCA reference. The two points are 0.0094 Å apart in the plane.*
+
+[Inspect image 12](https://rgpycrumbs.rgoswami.me/cycloaddition.html) · [Energy relief](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/c455351b1a0e42cc9cf0674a5226416b7066dbf7/methods/cycloaddition-height.pdf)
+
+The axes measure the root mean square distances to two common
+endpoints. A small separation in the plane can hide differences
+in coordinates that the projection discards. Compare the geometry
+of image 12 with the reference in the strip.
+
+#### Bicyclobutane ring opening
+
+![The diamond sits on the measured band at 2.451 eV, below two higher lobes of the fitted surface.](/_figures/methods/bicyclobutane-height-web.png)
+
+*The highest saved image is 2.451 eV above the reactant. The fitted field reaches 3.726 eV away from the band.*
+
+[Turn the molecule at image 8](https://rgpycrumbs.rgoswami.me/bicyclobutane.html) · [Endpoint map](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/c455351b1a0e42cc9cf0674a5226416b7066dbf7/methods/bicyclobutane.pdf)
+
+The height view rotates the plane so that the endpoints lie
+on the horizontal axis. Both the star and the diamond lie about
+0.29 Å above that line. Their positions along it differ by 0.091 Å.
+
+#### Grignard addition
+
+![The measured Grignard path rises to 1.223 eV. Steep peaks in the fitted surface lie away from the band. The Birkholz structure sits above the path in the plan.](/_figures/methods/grignard-height-web.png)
+
+*The star and the diamond have nearly the same progress. Their deviations from the line between endpoints differ by 0.408 Å.*
+
+[Inspect image 6](https://rgpycrumbs.rgoswami.me/grignard.html) · [Endpoint map](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/c455351b1a0e42cc9cf0674a5226416b7066dbf7/methods/grignard.pdf)
+
+An energy profile alone loses this distinction. The dashed curves
+on the map show relative variance. Compare the small black dots for
+sampled positions with the broad red lobes in the extrapolated field.
+Read the barrier from the measured band. The height of the field
+away from it is a model prediction.
+
+#### Reproduce all six plates
+
+Download `nebviz_results.tar.xz` from [R. Goswami, Materials Cloud Archive](https://archive.materialscloud.org/records/4tqnh-hav68)
+([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). This example redraws the paths with a common alignment,
+a gradient-enhanced fit and uncertainty contours. From the
+[repository root](https://github.com/HaoZeke/rgpycrumbs/tree/26b8ad40c65648bbd1a6a97c542381429dab35ce), run the [reproduction script](https://github.com/HaoZeke/rgpycrumbs/blob/26b8ad40c65648bbd1a6a97c542381429dab35ce/examples/neb/methodsx.py) with a new output directory.
+
+```bash
+uv run --script examples/neb/methodsx.py nebviz_results.tar.xz maps
+```
+
+| Archive name | Bands | Frames | Last numbered band | Peak (eV) |
+|---|---|---|---|---|
+| system_100 | 29 | 580 | 28 | 1.025562 |
+| bicyclobutane_05 | 183 | 3660 | 182 | 2.451073 |
+| 11_grignard | 206 | 4120 | 205 | 1.223404 |
+
+The script verifies the archive checksum and reads just the paired
+coordinates, profiles and energy references. It checks every energy,
+atom ID, coordinate and profile against the new corpus. Each system
+directory contains `readcon.db` and `observations.csv`. The PDF, PNG
+and offline HTML outputs are in `maps`. The reported energies refer
+to the final numbered band. The separate end-of-run summary can
+represent a different step.
+
+The molecules have open boundaries. Each [reference XYZ](https://github.com/HaoZeke/nebviz_repro/tree/5d3316132dcc20a88647ff76f626f3a515147980/eonRuns/resources) retains
+the original order within each element. The script groups these
+atoms in band order and verifies the file checksum. For offline use,
+supply `--references` with the root of that checkout. A star has
+coordinates only. Its position assigns no energy to the reference.
+
+The Gaussian process extends over the whole rectangle, including
+the margins beyond the physically accessible distances. All observed
+distances are nonnegative. Read the dashed 0.05, 0.50 and 0.95
+contours as relative variance within one map.
+
+## First project: the barrier of a nudged elastic band
 
 Source: https://rgpycrumbs.rgoswami.me/tutorials/first-project
 
-**First Project**
+**First project**
 
-This tutorial walks you through a complete workflow: from raw NEB calculation
-output to a publication-quality energy landscape figure. We'll use a surface
-diffusion problem as our example.
+This tutorial reads one nudged elastic band (NEB) in Python, prints its barrier, fits a smooth profile to it and draws the profile figure.
+It uses the Diels-Alder band of the [NEB visualization tutorial](https://rgpycrumbs.rgoswami.me/tutorials/neb-visualization), which draws the same data from the command line.
 
-### Prerequisites
-
-#### Installation
+### Set up
 
 ```bash
-# Core package with all pip-available extras
-pip install rgpycrumbs  # + export RGPYCRUMBS_AUTO_DEPS=1
-
-# Or for development
 git clone https://github.com/HaoZeke/rgpycrumbs
 cd rgpycrumbs
-uv sync --all-extras
+pixi shell -e fragments
+cd docs/orgmode/tutorials
 ```
 
-#### Sample Data
+The `fragments` environment has `numpy`, `scipy`, `jax` and `chemparseplot`, which the code on this page imports.
+Run the code blocks in one Python session, in the order of the page.
 
-For this tutorial, we assume you have:
-1. NEB calculation output files (`neb_*.dat`) from eOn
-2. A trajectory file (`path.con`) with image geometries
+### Read the band
 
-Download sample data:
-
-```bash
-wget https://example.com/sample-neb-data.tar.gz
-tar xzf sample-neb-data.tar.gz
-cd sample-neb-data
-```
-
-### Step 1: Visualize the NEB Path
-
-First, let's see how the NEB optimization converged:
-
-```bash
-python -m rgpycrumbs.cli eon plt-neb --start 0 --end 50 -o neb_convergence.pdf
-```
-
-This produces a plot showing energy vs. iteration for each image. Look for:
-- Smooth convergence (lines should flatten)
-- Consistent spacing between images
-- No images crossing over each other
-
-**Troubleshooting:** If the plot is empty, check that your `neb_*.dat` files exist
-and contain energy data in column 2.
-
-### Step 2: Extract the Final Path
-
-Now extract the energy profile from the final iteration:
+The data folder has four `neb_NNN.dat` files from eOn, one for each of four snapshots of the band, and the last snapshot is `neb_014.dat`.
+Its columns are the image index, the path length in Å, the energy in eV relative to image 0, and the force along the path in eV/Å.
 
 ```python
-# SKIP-DOCTEST -- requires sample NEB data files
-from rgpycrumbs.basetypes import nebpath
-from rgpycrumbs.eon.plt_neb import extract_neb_data
-import matplotlib.pyplot as plt
-
-# Load the final iteration data
-data = extract_neb_data("neb_49.dat")  # Last iteration
-
-# Access the path
-path = data.nebpath
-print(f"Number of images: {len(path.energy)}")
-print(f"Barrier: {max(path.energy) - min(path.energy):.4f} eV")
-```
-
-### Step 3: Fit a Smooth Surface
-
-For publication figures, we want a smooth curve through the data points:
-
-```python
-# SKIP-DOCTEST -- requires sample NEB data files
-from rgpycrumbs.surfaces import get_surface_model
 import numpy as np
 
-# Prepare 1D data for surface fitting
-x_obs = path.arc_dist.reshape(-1, 1)  # Arc distance as 2D array
-y_obs = path.energy.to("hartree").magnitude  # Convert to hartree
-
-# Fit a gradient-enhanced Matérn surface
-# (Use standard Matern if you don't have force data)
-model = get_surface_model("matern")(
-    x_obs, y_obs,
-    ls=0.5,  # Initial length scale guess
-    smoothing=1e-4  # Noise regularization
-)
-
-# Evaluate on a fine grid for smooth plotting
-x_fine = np.linspace(x_obs.min(), x_obs.max(), 300).reshape(-1, 1)
-y_fine = model(x_fine)
-
-# Get uncertainty estimates
-y_var = model.predict_var(x_fine)
+_, s, energy, f_para = np.loadtxt("data/diels_alder/neb_014.dat", skiprows=1, unpack=True)
+top = int(np.argmax(energy))
+print(f"{energy.size} images, highest at image {top}")
+print(f"barrier {energy[top]:.3f} eV at {s[top]:.3f} Å")
+print(f"reaction energy {energy[-1]:.3f} eV")
 ```
 
-**Troubleshooting:** If optimization fails, try:
-1. Different kernel: `get_surface_model("tps")` is more stable
-2. Better length scale: increase `ls` if data is smooth, decrease if rough
-3. More smoothing: increase `smoothing` to `1e-3`
-
-### Step 4: Create the Publication Figure
-
-Now combine everything into a publication-ready plot:
-
-```python
-# SKIP-DOCTEST -- requires sample NEB data files
-import matplotlib.pyplot as plt
-from matplotlib.ticker import MaxNLocator
-
-fig, ax = plt.subplots(figsize=(4, 3), dpi=300)
-
-# Plot raw data points
-ax.plot(
-    path.arc_dist.to("angstrom").magnitude,
-    path.energy.to("eV").magnitude,
-    'o',
-    color='#004D40',  # Teal
-    markersize=6,
-    label='NEB images',
-    zorder=10
-)
-
-# Plot fitted curve
-ax.plot(
-    x_fine.flatten(),
-    y_fine * 27.2114,  # Hartree to eV
-    '-',
-    color='#FF655D',  # Coral
-    linewidth=2,
-    label='Matérn fit',
-    zorder=5
-)
-
-# Add uncertainty band
-ax.fill_between(
-    x_fine.flatten(),
-    (y_fine - 2*np.sqrt(y_var)) * 27.2114,
-    (y_fine + 2*np.sqrt(y_var)) * 27.2114,
-    alpha=0.2,
-    color='#FF655D',
-    label='95% CI'
-)
-
-# Formatting
-ax.set_xlabel('Reaction Coordinate (Å)')
-ax.set_ylabel('Energy (eV)')
-ax.legend(frameon=False, loc='upper right')
-ax.xaxis.set_major_locator(MaxNLocator(5))
-ax.yaxis.set_major_locator(MaxNLocator(5))
-
-# Tight layout for publication
-fig.tight_layout()
-fig.savefig('energy_profile.pdf', bbox_inches='tight')
-print("Saved energy_profile.pdf")
+```text
+22 images, highest at image 14
+barrier 0.788 eV at 3.720 Å
+reaction energy -1.948 eV
 ```
 
-### Step 5: Analyze the Transition State
+### Fit a profile
 
-Find and characterize the saddle point:
-
-```python
-# SKIP-DOCTEST -- requires sample NEB data files
-# Find maximum (transition state)
-ts_idx = np.argmax(y_fine)
-ts_x = x_fine[ts_idx][0]
-ts_energy = y_fine[ts_idx] * 27.2114  # eV
-
-# Find reactant and product minima
-reactant_energy = y_fine[0] * 27.2114
-product_energy = y_fine[-1] * 27.2114
-
-# Calculate barriers
-forward_barrier = ts_energy - reactant_energy
-reverse_barrier = ts_energy - product_energy
-
-print(f"Transition state at: {ts_x:.2f} Å")
-print(f"Forward barrier: {forward_barrier:.3f} eV")
-print(f"Reverse barrier: {reverse_barrier:.3f} eV")
-print(f"Reaction energy: {product_energy - reactant_energy:.3f} eV")
-```
-
-### Next Steps
-
-Now that you have the basics, explore:
-
-1. ***2D Landscapes***: Use `plot_landscape_surface` for RMSD-based projections
-2. ***Gradient-Enhanced Fitting***: Include force data for better accuracy
-3. ***Batch Processing***: Process multiple NEB calculations automatically
-
-See also:
-- [`plt-neb`](https://rgpycrumbs.rgoswami.me/tools/eon/plt_neb) for nudged elastic band plotting options
-- Surface fitting details in [Surface Models](https://rgpycrumbs.rgoswami.me/tools/surfaces)
-- Trajectory processing with [`con-splitter`](https://rgpycrumbs.rgoswami.me/tools/eon/con_splitter)
-
-### Complete Script
-
-Here's the complete workflow as a single script:
+`get_surface_model` returns a surface class by name, and `"matern"` fits a Gaussian process with a Matérn 5/2 kernel to the energies of the images.
+`minimize_scalar` then looks for the maximum of the fit.
 
 ```python
-# SKIP-DOCTEST -- requires sample NEB data files
-#!/usr/bin/env python
-"""
-First Project: NEB Energy Landscape Analysis
+from scipy.optimize import minimize_scalar
 
-This script processes eOn NEB output and creates a publication-quality figure.
-"""
-
-import numpy as np
-import matplotlib.pyplot as plt
-from matplotlib.ticker import MaxNLocator
-
-from rgpycrumbs.basetypes import nebpath
-from rgpycrumbs.eon.plt_neb import extract_neb_data
 from rgpycrumbs.surfaces import get_surface_model
 
-# 1. Load data
-data = extract_neb_data("neb_49.dat")
-path = data.nebpath
-
-# 2. Fit surface
-x_obs = path.arc_dist.reshape(-1, 1)
-y_obs = path.energy.to("hartree").magnitude
-
-model = get_surface_model("matern")(x_obs, y_obs, ls=0.5, smoothing=1e-4)
-
-# 3. Evaluate
-x_fine = np.linspace(x_obs.min(), x_obs.max(), 300).reshape(-1, 1)
-y_fine = model(x_fine)
-y_var = model.predict_var(x_fine)
-
-# 4. Plot
-fig, ax = plt.subplots(figsize=(4, 3), dpi=300)
-
-ax.plot(
-    path.arc_dist.to("angstrom").magnitude,
-    path.energy.to("eV").magnitude,
-    'o', color='#004D40', markersize=6, label='NEB images', zorder=10
+model = get_surface_model("matern")(s[:, None], energy)
+peak = minimize_scalar(
+    lambda x: -float(model(np.array([[x]]))[0]),
+    bounds=(s[top - 1], s[top + 1]),
+    method="bounded",
 )
-
-ax.plot(
-    x_fine.flatten(), y_fine * 27.2114,
-    '-', color='#FF655D', linewidth=2, label='Matérn fit', zorder=5
-)
-
-ax.fill_between(
-    x_fine.flatten(),
-    (y_fine - 2*np.sqrt(y_var)) * 27.2114,
-    (y_fine + 2*np.sqrt(y_var)) * 27.2114,
-    alpha=0.2, color='#FF655D', label='95% CI'
-)
-
-ax.set_xlabel('Reaction Coordinate (Å)')
-ax.set_ylabel('Energy (eV)')
-ax.legend(frameon=False, loc='upper right')
-fig.tight_layout()
-fig.savefig('energy_profile.pdf', bbox_inches='tight')
-
-# 5. Analyze
-ts_idx = np.argmax(y_fine)
-print(f"Barrier: {(y_fine[ts_idx] - y_fine[0]) * 27.2114:.3f} eV")
+print(f"fitted maximum {-peak.fun:.3f} eV at {peak.x:.3f} Å")
 ```
 
-Run with:
+```text
+fitted maximum 0.790 eV at 3.788 Å
+```
+
+The search for the maximum stays between the two neighbors of the highest image.
+Here the difference is about 0.002 eV and 0.07 Å. That is a property of the fit between images. The calculation still supplies only 22 samples.
+For a fit that uses the force along the path, the corresponding energy derivative is the negative of that force.
+Small differences in the last decimal can arise from the numerical precision of the kernel.
+
+### Draw the profile
+
+```python
+from rgpycrumbs.eon import plot_neb
+
+plot_neb(
+    plot_type="profile",
+    input_dat_pattern="data/diels_alder/neb_*.dat",
+    input_path_pattern="data/diels_alder/neb_path_*.con",
+    con_file="data/diels_alder/neb.con",
+    sp_file="data/diels_alder/sp.con",
+    output_file="profile.png",
+)
+```
+
+![Four profiles of the 22-image Diels–Alder band with the final peak just below 0.8 electron volts.](/_figures/rgpycrumbs/tutorial/profile.png)
+
+*The final band is black. Compare its maximum with image 14 in the table.*
+
+`plot_neb` takes the options of `rgpycrumbs eon plt-neb` as keywords, with `_` in place of `-`.
+It logs the files that it reads, and writes the same figure as the first command of the NEB visualization tutorial.
+
+### Next steps
+
+- [Nudged elastic band visualization](https://rgpycrumbs.rgoswami.me/tutorials/neb-visualization) draws maps of the reaction valley and the structures along the band.
+- [Saddle search visualization](https://rgpycrumbs.rgoswami.me/tutorials/saddle-search-visualization) and [minimization visualization](https://rgpycrumbs.rgoswami.me/tutorials/minimization-visualization) draw the same maps for single-ended runs.
+- [The plt-neb command reference](https://rgpycrumbs.rgoswami.me/tools/eon/plt_neb) lists every option.
+
+## Command index
+
+Source: https://rgpycrumbs.rgoswami.me/tutorials/cli-command-atlas
+
+The first word selects the program or subject. The second selects a
+calculation or a plot. For instance, to inspect an eOn band, ask for
+the options that `plt-neb` accepts.
 
 ```bash
-python first_project.py
+uvx rgpycrumbs eon --help
+uvx rgpycrumbs eon plt-neb --help
 ```
 
-## NEB Reaction Path Visualization
+The group lists its commands without starting a calculation. The second
+invocation runs the script's help in its own environment, so uv may
+download dependencies. In a checkout the same script also runs directly.
+
+```bash
+uv run --script rgpycrumbs/eon/plt_neb.py --help
+```
+
+### chemgp
+
+Run the Lennard-Jones pentamer comparison or read optimiser logs and HDF5 bands.
+
+`lj-band`, `match-atoms`, `plot-comparison`, `plot-gp`, `plot-reactions`.
+
+[Worked examples for chemgp](https://rgpycrumbs.rgoswami.me/tools/chemgp/)
+
+### eon
+
+Start with `plt-neb` for a path, `plt-saddle` for a saddle search or `ptmdisp` to find defects in a crystal.
+
+`archived-ring-residual`, `con-splitter`, `gen-dimer`, `generate-nwchem-input`, `harmonic-diffusivity`, `harmonic-rates`, `image-curvature-holdout`, `image-force-clock`, `instanton-costs`, `instanton-rate-comparison`, `ipi-molecular-rate`, `ipi-orbit-observations`, `ipi-phase-mode`, `lattice-instanton-diffusivity`, `lineb-alignment`, `lineb-replay`, `model-orbit-residual`, `modes-tensormap`, `molecular-instanton-rate`, `orbit-residual`, `pimd-centroid`, `plt-con`, `plt-kmc`, `plt-min`, `plt-neb`, `plt-neb-stitch`, `plt-saddle`, `ptmdisp`, `rate-curve-discrepancy`, `tls-pairs`, `to-mlflow`.
+
+[Worked examples for eon](https://rgpycrumbs.rgoswami.me/tools/eon/)
+
+### geom
+
+Draw rings, track a centre as it crosses a bond or compare structures by fragment.
+
+`detect-fragments`, `plt-rings`, `plt-rings-track`, `saddle-mode`.
+
+[Worked examples for geom](https://rgpycrumbs.rgoswami.me/tools/geom/)
+
+### instanton
+
+Check how sampling a periodic orbit affects its residuals.
+
+`audit-orbit`.
+
+### landfold
+
+Inspect the measured cells with `plot-grid`. Use `plot-fes` for populations or `plot-energy` for a table of energies.
+
+`plot-energy`, `plot-fes`, `plot-grid`.
+
+[Worked examples for landfold](https://rgpycrumbs.rgoswami.me/tools/landfold/)
+
+### orca
+
+Prepare an input file, extract a band or follow the endpoints of a periodic orbit.
+
+`band-observations`, `generate-orca-input`, `observed-ring-rate`, `orbit-launches`, `turning-endpoints`.
+
+[Worked examples for orca](https://rgpycrumbs.rgoswami.me/tools/orca/)
+
+### plumed
+
+Reconstruct the landscape on the collective variables of a HILLS file.
+
+`direct-reconstruction`.
+
+### prefix
+
+Preview a package selection on a channel you manage with `--dry-run`.
+
+`delete-packages`.
+
+[Worked examples for prefix](https://rgpycrumbs.rgoswami.me/tools/prefix/)
+
+### qmcpack
+
+Read the energy trace, population and timing data from a Monte Carlo calculation.
+
+`plt-energy`, `plt-scaling`, `plt-timers`, `plt-timestep`, `plt-walkers`.
+
+[Worked examples for qmcpack](https://rgpycrumbs.rgoswami.me/tools/qmcpack/)
+
+### surrogate
+
+Compare the samples and computational cost of surrogate-assisted searches.
+
+`plt-band`, `plt-breakdown`, `plt-campaign`, `plt-cases`, `plt-components`, `plt-dimer`, `plt-history`, `plt-pop`, `plt-scaling`.
+
+[Worked examples for surrogate](https://rgpycrumbs.rgoswami.me/tools/surrogate/)
+
+### uma
+
+Prepare a model for inference or inspect the compiled model cache.
+
+`aoti-cache`, `prepare-aoti`.
+
+[Worked examples for uma](https://rgpycrumbs.rgoswami.me/tools/uma/)
+
+### Choose the environment
+
+The `config show` command prints the merged settings. Put the global
+options ahead of the group name. The lock supplies constraints on
+packages the script actually needs.
+
+```bash
+rgpycrumbs config show
+rgpycrumbs --lock uv.lock eon plt-neb --help
+rgpycrumbs --sbom dependencies.cdx.json geom plt-rings --help
+```
+
+Use `--dev` with an environment that contains the script's dependencies.
+The [Python module guide](https://rgpycrumbs.rgoswami.me/tutorials/module-atlas) covers direct use in notebooks.
+
+## Python module guide
+
+Source: https://rgpycrumbs.rgoswami.me/tutorials/module-atlas
+
+For a single figure start with the [command index](https://rgpycrumbs.rgoswami.me/tutorials/cli-command-atlas).
+For a notebook, import the functions that read or transform your data.
+The plot commands execute in their own environments.
+
+### Which package owns the calculation?
+
+- **[rgpycrumbs.api](https://rgpycrumbs.rgoswami.me/explanation/public_api)**: Read the suite configuration with `load_config()` or extract package constraints with `load_pypi_pins(path)`.
+- **[rgpycrumbs.geom](https://rgpycrumbs.rgoswami.me/tools/geom/)**: Compare structures, classify fragments and measure distances.
+- **[rgpycrumbs.surfaces](https://rgpycrumbs.rgoswami.me/tools/surfaces)**: Fit energy observations on a plane, with gradients when available.
+- **[chemparseplot](https://chemparseplot.rgoswami.me/)**: Read an ORCA scan, an eOn band or a trajectory and draw it on a Matplotlib axis.
+- **[Landfold](https://landfold.rgoswami.me/)**: Embed the structures and project additional samples onto the same map.
+
+### Two samples and a midpoint
+
+Suppose two measurements have energies of 1 and 3. Inverse squared
+distance weighting gives each observation equal weight halfway between
+them. At a sample it returns the observed energy.
+
+```python
+from rgpycrumbs.surfaces import get_surface_model
+
+points = [[0, 0], [1, 0]]
+fit = get_surface_model("idw")(points, [1, 3])
+print(fit([[0, 0], [0.5, 0], [1, 0]]))
+```
+
+```text
+[1. 2. 3.]
+```
+
+Coincident observations contribute their mean. A value far from both
+samples has little support. The [energy map](https://rgpycrumbs.rgoswami.me/tools/landfold/plot_energy) marks the samples
+over the full field. The Gaussian process example adds contours
+of relative variance.
+
+The [API index](https://rgpycrumbs.rgoswami.me/autoapi/) gives the signatures and links to the source.
+
+## Molecular landscapes
+
+Source: https://rgpycrumbs.rgoswami.me/tutorials/molecular-atlas
+
+Start with a carbon cage. By the last example we will have gone from the
+positions of the atoms to an entire energy landscape. Each figure links
+to a PDF. The [download directory](https://huggingface.co/datasets/HaoZeke/plot-docs/tree/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas) also has the SVG and PNG files.
+
+[Download the film](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/molecular-landscapes.mp4?download=true) (80 seconds, stereo) or [watch on Odysee](https://odysee.com/@rgvids/molecular-landscapes).
+The music marks three bars per example. The drawings follow the measurements, with no physical time
+scale implied. The notes below give a text description of each scene.
+
+From the root of [rgpycrumbs](https://github.com/HaoZeke/rgpycrumbs), draw the first and last examples.
+Their inputs come from ASE and an analytic potential.
+
+```bash
+uv run --script examples/plot_atlas/render.py --scene cage --scene potential
+```
+
+Look in `output/` for `cage.pdf` and `potential.pdf`. For the other
+eight, the [rendering instructions](https://github.com/HaoZeke/rgpycrumbs/tree/main/examples/plot_atlas) show where to find the calculation
+outputs and how to reproduce the projection and pentamer comparison.
+
+### How carbon closes a cage
+
+The 60 atoms share 90 edges. The twelve pentagons and twenty hexagons close the surface, giving 60 − 90 + 32 = 2 as Euler’s formula requires.
+
+![The 12 gold pentagons and 20 teal hexagons of a rotating carbon cage.](/_figures/atlas/cage-web.png)
+
+Use `chemparseplot.plot.rings.ring_report`. [Download the SVG](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/cage.svg).
+
+### One cluster, two packings
+
+At the same length scale, the truncated octahedron has the lower Lennard-Jones energy. Both values use all 703 pairs and reduced units.
+
+![Two packings of a 38-site Lennard-Jones cluster with energies of about −173.93 and −173.25 in reduced units.](/_figures/atlas/packing-web.png)
+
+Input directory in Landfold · `examples/cosmo-lj38` [Download the SVG](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/packing.svg).
+
+### Which basin comes first?
+
+Project ten coordination descriptors onto two coordinates. Each dot is coloured by the measured probability of reaching basin B first. Only 68 of the 3,451 probabilities lie between 0.4 and 0.6 inclusive.
+
+![A blue island and a dense orange region separate in the projected coordinates of LJ38.](/_figures/atlas/committor-web.png)
+
+Use `landfold project`. [Download the SVG](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/committor.svg).
+
+### How close can two hydrogens get?
+
+A geometry scan gives 33 energies. Reading the bond lengths in angstroms puts the lowest sample at 0.671 Å. The spacing between samples limits what we can say about the position of the minimum.
+
+![A hydrogen bond scan with a steep repulsive wall and a shallow energy minimum.](/_figures/atlas/hydrogen-web.png)
+
+Use `chemparseplot.api.extract_orca_geomscan_energy`. [Download the SVG](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/hydrogen.svg).
+
+### Two bonds form
+
+Compare the two forming carbon–carbon distances with the energy as butadiene and ethene react. Each of the 22 structures has a corresponding point on the final band.
+
+![Four Diels–Alder energy profiles accompany the structure of the cycloaddition and its two forming bonds.](/_figures/atlas/reaction-web.png)
+
+Use `rgpycrumbs eon plt-neb`. [Download the SVG](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/reaction.svg).
+
+### How high is the saddle?
+
+The highest energy on the dimer search is 1.306 eV above the start. The saddle itself is only 0.112 eV above it. The last step has negative curvature. The large peak records a step taken by the optimizer.
+
+![Energy and curvature over 38 steps of the ethane saddle search with a structure of ethane.](/_figures/atlas/saddle-web.png)
+
+Use `rgpycrumbs eon plt-saddle`. [Download the SVG](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/saddle.svg).
+
+### The cost of a path
+
+For this pentamer the standard and Gaussian process calculations take 93 and 13 force evaluations. Checking every final image adds nine calls to each calculation. The re-evaluated barriers differ by less than 0.0005 eV.
+
+![Force counts beside two nearly coincident energy profiles for a five-site cluster.](/_figures/atlas/solvers-web.png)
+
+Use `rgpycrumbs chemgp lj-band`. [Download the SVG](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/solvers.svg).
+
+### A population of walkers
+
+Track the local energy and the number of walkers over the same 32 steps. A trace this short is useful for inspecting the output format. A production estimate needs an equilibration check and a treatment of correlations.
+
+![Aligned QMCPACK traces of local energy and the walker population over 32 recorded steps.](/_figures/atlas/diffusion-web.png)
+
+Use `chemparseplot.parse.qmcpack.scalars.parse_dmc_dat`. [Download the SVG](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/diffusion.svg).
+
+### The edges meet
+
+Crossing π on either axis takes us back to −π. The flat map and the torus show the same periodic bias from 96 synthetic hills. The colour is in units of one hill height. No equilibrium estimate is implied.
+
+![A two-angle map of Gaussian hills wrapped onto a torus, showing continuity across the boundaries.](/_figures/atlas/hills-web.png)
+
+Use `chemparseplot.parse.plumed.calculate_fes_from_hills`. [Download the SVG](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/hills.svg).
+
+### Two saddles, three valleys
+
+The analytic gradient of the Müller–Brown potential locates its stationary points. Starting on either side of the unstable direction of each saddle and following the negative gradient gives four downhill branches.
+
+![Two orange saddle points connected to three minima by four gradient descent curves.](/_figures/atlas/potential-web.png)
+
+Use `rgpycrumbs.func.muller_brown`. [Download the SVG](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/potential.svg).
+
+### Sources
+
+The LJ38 inputs come from M. Ceriotti, [exercise 5, Statistical methods in atomistic computer simulations](https://github.com/lab-cosmo/sampling-tutorial/tree/bf9b1018215102021847ffb374706defbbe0c16e/ex5) (2019).
+The maps, rendered structures and film are adaptations under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The pentamer calculation uses the [GPRidge endpoints](https://github.com/TheochemUI/gpridge/tree/379d3c219df951642d1b10da368e99f16028e10f/examples/lj-pentamer).
+The rate of the drawings in the film has no physical time scale.
+
+## Figure gallery
+
+Source: https://rgpycrumbs.rgoswami.me/tutorials/figure-gallery
+
+These three figures show options of `rgpycrumbs eon plt-neb` that the [nudged elastic band tutorial](https://rgpycrumbs.rgoswami.me/tutorials/neb-visualization) leaves out.
+They draw the same Diels-Alder band, from the eOn output in `docs/orgmode/tutorials/data/diels_alder/`, and the commands run from `docs/orgmode/tutorials/`.
+`docs/generate_figure_gallery.py` runs the same commands to make the images on this page.
+
+### Energies in kJ/mol
+
+`--energy-unit kJ/mol` gives the energies in kJ/mol, and `--xyzrender-config tube` draws the structures with the `tube` preset of `xyzrender`, as bonds without atoms.
+
+```bash
+rgpycrumbs eon plt-neb --plot-type profile --energy-unit kJ/mol \
+  --plot-structures crit_points --xyzrender-config tube \
+  --input-dat-pattern "data/diels_alder/neb_*.dat" \
+  --input-path-pattern "data/diels_alder/neb_path_*.con" \
+  --con-file data/diels_alder/neb.con --sp-file data/diels_alder/sp.con \
+  -o profile_kj_tube.png
+```
+
+![Energy profiles of four snapshots of the band in kJ/mol, with tube drawings of the reactant, the saddle point and the product below.](/_figures/rgpycrumbs/gallery/profile_kj_tube.png)
+
+The barrier of the final band reads 76 kJ/mol, which is the 0.788 eV of the tutorial.
+
+### Structures under the path map
+
+With `--plot-structures crit_points`, the path map gets the same strip as the profile: the reactant, the saddle point and the product, drawn with the default preset of `xyzrender`.
+
+```bash
+rgpycrumbs eon plt-neb --plot-type landscape --landscape-mode path --project-path \
+  --plot-structures crit_points \
+  --input-dat-pattern "data/diels_alder/neb_*.dat" \
+  --input-path-pattern "data/diels_alder/neb_path_*.con" \
+  --con-file data/diels_alder/neb.con --sp-file data/diels_alder/sp.con \
+  -o landscape_path_strip.png
+```
+
+![The final band on the progress and deviation axes, colored by energy, with ball-and-stick drawings of the reactant, the saddle point and the product below.](/_figures/rgpycrumbs/gallery/landscape_path_strip.png)
+
+### Inverse multiquadric surface
+
+`--surface-type grad_imq` fits a Gaussian process (GP) with a gradient-enhanced inverse multiquadric (IMQ) kernel, where the tutorial fits one with a Matérn kernel.
+
+```bash
+rgpycrumbs eon plt-neb --plot-type landscape --landscape-mode surface \
+  --surface-type grad_imq --project-path \
+  --input-dat-pattern "data/diels_alder/neb_*.dat" \
+  --input-path-pattern "data/diels_alder/neb_path_*.con" \
+  --con-file data/diels_alder/neb.con --sp-file data/diels_alder/sp.con \
+  -o surface_grad_imq.png
+```
+
+![A fitted energy surface on the progress and deviation axes, with dashed variance contours and the final band on top.](/_figures/rgpycrumbs/gallery/surface_grad_imq.png)
+
+The final band and the IMQ fit share a colour scale.
+The fitted background alone understates the rise towards the saddle, marked with a star.
+Compare its colour with the points on the band.
+
+## NEB reaction path visualization
 
 Source: https://rgpycrumbs.rgoswami.me/tutorials/neb-visualization
 
-In this tutorial you will produce publication-quality figures from a Diels-Alder
-NEB calculation: a 1D energy profile, a 2D reaction valley landscape with GP
-surface  (defaults to the gradient-enhanced Inverse Multiquadric), structure
-galleries with four rendering backends, OCI-NEB refinement-sample overlays, and band
-evolution plots.
+This tutorial plots one nudged elastic band (NEB) calculation with `rgpycrumbs eon plt-neb`.
+The reaction is a Diels-Alder cycloaddition, in which 1,3-butadiene and ethylene form cyclohexene.
+Each figure comes from the command printed above it.
 
-> **Reference:** The 2D RMSD projection method used here is described in:
->
-> R. Goswami, "Two-dimensional RMSD projections for reaction path
-> visualization and validation," *MethodsX*, p. 103851, Mar. 2026,
-> [doi:10.1016/j.mex.2026.103851](https://doi.org/10.1016/j.mex.2026.103851).
->
-> If you use these visualizations in your work, please cite the paper.
+The two-dimensional maps in this tutorial follow R. Goswami, "Two-dimensional RMSD projections for reaction path visualization and validation", *MethodsX* (2026), [doi:10.1016/j.mex.2026.103851](https://doi.org/10.1016/j.mex.2026.103851).
+Please cite that paper if you use these maps in published figures.
 
-![Final result: 2D GP surface using the gradient-enhanced Inverse Multiquadric kernel with xyzrender structure strip](/_static/tutorial/surface_gallery.png)
+### Data and environment
 
-### Prerequisites
+The eOn output files for this tutorial are in `docs/orgmode/tutorials/data/diels_alder/`.
+The system is C6H10 with 16 atoms, and each band has 22 images.
+eOn computed the band with its metatomic potential interface.
+
+| File | Content |
+|---|---|
+| `neb_000.dat`, `neb_005.dat`, `neb_010.dat`, `neb_014.dat` | Four snapshots of the band during the optimization, with `neb_014.dat` as the last |
+| `neb_path_000.con` to `neb_path_014.con` | Structures for the same four snapshots |
+| `neb.con` | Structures of the final band |
+| `sp.con` | Saddle point structure |
+
+Each `.dat` file lists the image index, the path length, the energy relative to image 0 and the force along the path.
+The `.con` files store the atom positions of the same images.
+
+The maps compare the structures of the images through Iterative Rotations and Assignments (IRA), which aligns two structures and matches their atoms.
+The repository's pixi `fragments` environment provides IRA, and the figures on this page come from that environment.
+Run the commands from the tutorial folder.
 
 ```bash
-pip install rgpycrumbs
-# Library/CLI plot paths enable AUTO_DEPS by default (jax, chemparseplot,
-# xyzrender, adjustText via ensure_import + uv on PATH).
-# Optional explicit backends only if you need them:
-#   pip install solvis-tools    # strip_renderer=solvis
-#   # ovito: conda-forge / separate heavy install
+git clone https://github.com/HaoZeke/rgpycrumbs
+cd rgpycrumbs
+pixi shell -e fragments
+cd docs/orgmode/tutorials
 ```
 
-The tutorial data ships with the rgpycrumbs source tree at
-`docs/orgmode/tutorials/data/diels_alder/`. It contains output from an
-OCI-NEB calculation of the Diels-Alder [4+2] cycloaddition of
-1,3-butadiene and ethylene (C6H10, 16 atoms, 22 images).
+Outside pixi, install IRA from conda-forge, where the package is named `ira`.
+Without IRA, the maps can differ from the ones shown here, because `plt-neb` then aligns structures in the atom order of the files.
 
-### Step 1: Energy Profile
+### Energy profile
 
-```shell
-rgpycrumbs eon plt-neb \
-  --plot-type profile \
+```bash
+rgpycrumbs eon plt-neb --plot-type profile \
   --input-dat-pattern "data/diels_alder/neb_*.dat" \
   --input-path-pattern "data/diels_alder/neb_path_*.con" \
-  --con-file data/diels_alder/neb.con \
-  --sp-file data/diels_alder/sp.con \
-  -o profile.pdf
-```
-
-![Energy profile with Hermite spline interpolation](/_static/tutorial/profile.png)
-
-Multiple NEB optimization steps are overlaid with Hermite spline
-interpolation. The final converged barrier is ~0.8 eV.
-
-### Step 2: 2D Reaction Valley Landscape
-
-#### Path overlay (no surface fit)
-
-```shell
-rgpycrumbs eon plt-neb \
-  --plot-type landscape \
-  --landscape-mode path \
-  --no-project-path \
-  --con-file data/diels_alder/neb.con \
-  --sp-file data/diels_alder/sp.con \
-  -o landscape_raw.pdf
-```
-
-![Raw RMSD landscape](/_static/tutorial/landscape_raw.png)
-
-Shows the NEB path on raw RMSD(R,P) axes, colored by energy.
-
-#### Projected (s, d) coordinates
-
-```shell
-rgpycrumbs eon plt-neb \
-  --plot-type landscape \
-  --landscape-mode path \
-  --project-path \
-  --con-file data/diels_alder/neb.con \
-  --sp-file data/diels_alder/sp.con \
-  -o landscape_projected.pdf
-```
-
-![Projected (s,d) reaction valley](/_static/tutorial/landscape_projected.png)
-
-The `--project-path` flag rotates into reaction progress (s) and
-orthogonal deviation (d). A path with d near 0 indicates a
-concerted mechanism.
-
-#### GP surface fit
-
-```shell
-rgpycrumbs eon plt-neb \
-  --plot-type landscape \
-  --landscape-mode surface \
-  --surface-type grad_matern \
-  --project-path \
-  --con-file data/diels_alder/neb.con \
-  --sp-file data/diels_alder/sp.con \
-  -o landscape_surface.pdf
-```
-
-|surface_proj| |surface_raw|
-
-Left: projected (s,d). Right: raw RMSD(R,P). Gradient-enhanced Matern
-kernel GP surface with variance contours (dashed lines). Requires jax.
-
-### Step 3: Structure Galleries
-
-#### Rendering backends
-
-Four backends are available via `--strip-renderer`. Each wraps an
-external visualization library:
-
-- [xyzrender](https://github.com/aligfellow/xyzrender) (default) -- ball-and-stick with the `paton` preset, auto-orientation via PCA
-- [ASE](https://wiki.fysik.dtu.dk/ase/) -- space-filling spheres, built-in (no extra deps)
-- [solvis](https://github.com/amritagos/solvis) -- PyVista ball-and-stick with transparent RGBA backgrounds
-- [OVITO Python](https://www.ovito.org/python/) -- off-screen rendering with orthographic projection
-
-See the [Rendering Backends Guide](https://rgpycrumbs.rgoswami.me/tutorials/rendering-backends) for detailed feature comparison.
-
-```shell
-# xyzrender (default): ball-and-stick with paton preset
-rgpycrumbs eon plt-neb \
-  --plot-type landscape --landscape-mode path --no-project-path \
   --con-file data/diels_alder/neb.con --sp-file data/diels_alder/sp.con \
-  --plot-structures crit_points \
-  --strip-renderer xyzrender \
-  --strip-spacing 2.0 --strip-dividers \
-  -o gallery_xyzrender.pdf
+  -o profile.png
 ```
 
-|gal_xyz| |gal_ase|
+![Energy against path length for four snapshots of the band. The black final band peaks near 0.8 eV at the saddle point star and ends near minus 1.9 eV.](/_figures/rgpycrumbs/tutorial/profile.png)
 
-*Left:* xyzrender (ball-and-stick). *Right:* ASE (space-filling).
+Each curve shows one snapshot of the band, and the black curve shows the final band.
+The default `--spline-method hermite` joins the images with cubic Hermite splines, which take the slope at each image from the force along the path.
+In the final band, image 14 sits 0.788 eV above image 0, and the product lies 1.948 eV below image 0.
+The star marks the saddle point from `sp.con`.
 
-![solvis rendering (PyVista, transparent background)](/_static/tutorial/gallery_solvis.png)
+### Reaction valley maps
 
-solvis: PyVista ball-and-stick with transparent background.
+#### Distances from the reactant and the product
 
-#### Viewing angle
-
-The `--rotation` flag controls the viewing angle for all backends:
-
-```shell
-rgpycrumbs eon plt-neb ... --rotation "45x,30y,0z"
-```
-
-#### Perspective tilt
-
-When atoms overlap in orthographic projection, use `--perspective-tilt`
-to apply a small Rodrigues off-axis rotation that reveals hidden atoms:
-
-```shell
-rgpycrumbs eon plt-neb \
-  --plot-type landscape --landscape-mode path --no-project-path \
+```bash
+rgpycrumbs eon plt-neb --plot-type landscape --landscape-mode path --no-project-path \
+  --input-dat-pattern "data/diels_alder/neb_*.dat" \
+  --input-path-pattern "data/diels_alder/neb_path_*.con" \
   --con-file data/diels_alder/neb.con --sp-file data/diels_alder/sp.con \
-  --plot-structures crit_points \
-  --strip-dividers \
-  --perspective-tilt 8 \
-  -o gallery_tilted.pdf
+  -o landscape_raw.png
 ```
 
-|no_tilt| |tilt_8|
+![The final band drawn on axes of root mean square deviation from the reactant and from the product, colored by energy, over a shaded background.](/_figures/rgpycrumbs/tutorial/landscape_raw.png)
 
-*Left:* no tilt (H atoms hidden). *Right:* 8 degree tilt (H atoms revealed).
+Each image becomes a point at its root mean square deviation (RMSD) from the reactant and from the product.
+The paths trace the images of all four saved bands. The points show where energies were evaluated.
 
-### Step 4: OCI-NEB Refinement Samples
+Images 2 and 3 sit further from the product than image 1 does.
+For these two images, IRA matches the atoms to the product in a different order from the one in the files.
+That order gives RMSD values of 1.232 Å and 1.142 Å, against 0.928 Å and 0.881 Å in file order.
 
-```shell
-rgpycrumbs eon plt-neb \
-  --plot-type landscape --landscape-mode path --no-project-path \
+#### Progress and deviation coordinates
+
+```bash
+rgpycrumbs eon plt-neb --plot-type landscape --landscape-mode path --project-path \
+  --input-dat-pattern "data/diels_alder/neb_*.dat" \
+  --input-path-pattern "data/diels_alder/neb_path_*.con" \
   --con-file data/diels_alder/neb.con --sp-file data/diels_alder/sp.con \
-  --mmf-peaks --peak-dir data/diels_alder/ \
-  -o mmf_peaks.pdf
+  -o landscape_projected.png
 ```
 
-![OCI-NEB refinement samples](/_static/tutorial/mmf_peaks.png)
+![The same band after rotation into reaction progress s along the horizontal axis and orthogonal deviation d along the vertical axis.](/_figures/rgpycrumbs/tutorial/landscape_projected.png)
 
-Small inner markers show the extra OCI/MMF refinement samples without
-adding another independent trajectory layer. The dark outer points still
-represent every sampled structure across the combined search.
+The `--project-path` flag rotates the RMSD plane.
+The horizontal coordinate *s* then measures progress along the line from the reactant to the product, and the vertical coordinate *d* is the distance from that line.
+A band that stays near *d* = 0 follows the direct line between the end points.
 
-### Step 5: Band Evolution
+#### Fitted surface
 
-```shell
-rgpycrumbs eon plt-neb \
-  --plot-type landscape --landscape-mode path --no-project-path \
-  --con-file data/diels_alder/neb.con \
-  --show-evolution \
-  -o evolution.pdf
-```
-
-![Band evolution](/_static/tutorial/evolution.png)
-
-Older bands are drawn with lower opacity.
-
-### Step 6: Combined Figure
-
-The full figure with 2D GP surface, xyzrender structure strip, and
-OCI/MMF refinement samples:
-
-![Combined: surface + OCI/MMF samples + xyzrender strip](/_static/tutorial/surface_mmf.png)
-
-```shell
-rgpycrumbs eon plt-neb \
-  --plot-type landscape --landscape-mode surface \
+```bash
+rgpycrumbs eon plt-neb --plot-type landscape --landscape-mode surface \
   --surface-type grad_matern --project-path \
+  --input-dat-pattern "data/diels_alder/neb_*.dat" \
+  --input-path-pattern "data/diels_alder/neb_path_*.con" \
   --con-file data/diels_alder/neb.con --sp-file data/diels_alder/sp.con \
-  --mmf-peaks --peak-dir data/diels_alder/ \
-  --plot-structures crit_points \
-  --strip-renderer xyzrender \
-  --strip-spacing 2.0 --strip-dividers \
-  -o combined.pdf
+  -o surface_projected.png
 ```
 
-### Summary
+![A fitted energy surface on the progress and deviation axes, with dashed variance contours and the final band on top.](/_figures/rgpycrumbs/tutorial/surface_projected.png)
 
-| Feature | Flag | Notes |
-|---|---|---|
-| Energy profile | `--plot-type profile` | Hermite spline |
-| Raw RMSD landscape | `--no-project-path` | RMSD(R) vs RMSD(P) |
-| Reaction valley | `--project-path` | (s, d) coordinates |
-| GP surface | `--landscape-mode surface` | Needs jax |
-| Structure strip | `--plot-structures crit_points` | R, SP, P |
-| xyzrender | `--strip-renderer xyzrender` | Default, ball-and-stick |
-| ASE | `--strip-renderer ase` | Space-filling |
-| solvis | `--strip-renderer solvis` | PyVista, transparent bg |
-| ovito | `--strip-renderer ovito` | OVITO off-screen |
-| Custom rotation | `--rotation "45x,30y,0z"` | All backends |
-| Perspective tilt | `--perspective-tilt 8` | Reveals hidden atoms |
-| Spacing/dividers | `--strip-spacing 2.0 --strip-dividers` |  |
-| OCI/MMF samples | `--mmf-peaks --peak-dir .` | OCI-NEB |
-| Band evolution | `--show-evolution` | Fading iterations |
+The `--landscape-mode surface` option fits a surface to the images of all four snapshots and draws the final band on top.
+With `--surface-type grad_matern`, the surface is a Gaussian process (GP) with a gradient-enhanced Matérn kernel.
+The default `rbf` fits a thin-plate spline to the energies alone.
+The gradients come from the force along the path, projected onto the direction of the band in the map.
+The dashed contours show relative GP variance, scaled from zero at the smallest variance on the displayed grid to one at the largest.
+Follow the contours away from the band. Colour continues across the entire plane, including the extrapolation where the GP has few observations.
 
-### See Also
+The fitted background and the band share a colour bar.
+Compare the points near the star with the background.
+The fit misses part of the rise in energy towards the saddle.
+Use the sampled energies to read off the barrier.
 
-- R. Goswami, "Two-dimensional RMSD projections for reaction path visualization and validation," *MethodsX*, p. 103851, Mar. 2026, [doi:10.1016/j.mex.2026.103851](https://doi.org/10.1016/j.mex.2026.103851)
-- [Rendering Backends Guide](https://rgpycrumbs.rgoswami.me/tutorials/rendering-backends)
-- [plt-neb CLI Reference](https://rgpycrumbs.rgoswami.me/tools/eon/plt_neb)
-- [plt-saddle CLI Reference](https://rgpycrumbs.rgoswami.me/tools/eon/plt_saddle)
-- [plt-min CLI Reference](https://rgpycrumbs.rgoswami.me/tools/eon/plt_min)
+### Structure strips
 
-## Saddle Search Visualization
+The `--plot-structures crit_points` option draws three structures under the plot: the reactant, the highest image and the product, labeled R, SP and P.
+The `--strip-renderer` option picks the program that draws them.
+
+- `xyzrender` is the default.
+  It draws ball-and-stick models, and its default `--rotation auto` orients each molecule from a principal component analysis of its atom positions.
+- `ase` needs no extra package and draws each structure with space-filling spheres.
+- `solvis` renders ball-and-stick models through PyVista, which needs a display.
+- `ovito` uses the Open Visualization Tool (OVITO), a separate install.
+
+The other three renderers draw each molecule in the fixed side view `0x,90y,0z` unless `--rotation` names another one.
+The `--strip-dividers` flag draws dashed lines between the panels.
+
+```bash
+rgpycrumbs eon plt-neb --plot-type profile --plot-structures crit_points --strip-dividers \
+  --strip-renderer xyzrender \
+  --input-dat-pattern "data/diels_alder/neb_*.dat" \
+  --input-path-pattern "data/diels_alder/neb_path_*.con" \
+  --con-file data/diels_alder/neb.con --sp-file data/diels_alder/sp.con \
+  -o gallery_xyzrender.png
+```
+
+![The energy profile with ball-and-stick structures of the reactant, the highest image and the product drawn by xyzrender below it.](/_figures/rgpycrumbs/tutorial/gallery_xyzrender.png)
+
+Use `spheres` for shaded atoms without inferred bonds. The view looks along a fixed axis, so rotations in the stored coordinates stay visible.
+
+```bash
+rgpycrumbs eon plt-neb --plot-type profile --plot-structures crit_points --strip-dividers \
+  --strip-renderer spheres \
+  --input-dat-pattern "data/diels_alder/neb_*.dat" \
+  --input-path-pattern "data/diels_alder/neb_path_*.con" \
+  --con-file data/diels_alder/neb.con --sp-file data/diels_alder/sp.con \
+  -o gallery_spheres.png
+```
+
+![Shaded spheres show the changing shape of the reactants and the six-membered ring.](/_figures/rgpycrumbs/tutorial/gallery_spheres.png)
+
+```bash
+rgpycrumbs eon plt-neb --plot-type profile --plot-structures crit_points --strip-dividers \
+  --strip-renderer ase \
+  --input-dat-pattern "data/diels_alder/neb_*.dat" \
+  --input-path-pattern "data/diels_alder/neb_path_*.con" \
+  --con-file data/diels_alder/neb.con --sp-file data/diels_alder/sp.con \
+  -o gallery_ase.png
+```
+
+![The energy profile with space-filling structures of the reactant, the highest image and the product drawn by ASE in a fixed side view.](/_figures/rgpycrumbs/tutorial/gallery_ase.png)
+
+In this side view the two molecules approach each other almost along the line of sight, so the three ASE panels look alike.
+The structures still differ, because the two forming C-C bonds shrink from 3.93 Å and 3.45 Å in R to 2.63 Å and 2.03 Å in SP, and both reach 1.53 Å in P.
+
+```bash
+rgpycrumbs eon plt-neb --plot-type profile --plot-structures crit_points --strip-dividers \
+  --strip-renderer solvis \
+  --input-dat-pattern "data/diels_alder/neb_*.dat" \
+  --input-path-pattern "data/diels_alder/neb_path_*.con" \
+  --con-file data/diels_alder/neb.con --sp-file data/diels_alder/sp.con \
+  -o gallery_solvis.png
+```
+
+![The energy profile with ball-and-stick structures of the reactant, the highest image and the product drawn by solvis on a transparent background.](/_figures/rgpycrumbs/tutorial/gallery_solvis.png)
+
+The `--rotation` option takes an ASE rotation string such as `"45x,30y,0z"` for every renderer.
+The `--perspective-tilt` option can uncover atoms hidden behind others, because it turns each structure by the given number of degrees about a direction in the picture plane.
+
+### Band evolution
+
+```bash
+rgpycrumbs eon plt-neb --plot-type landscape --landscape-mode path --no-project-path \
+  --show-evolution \
+  --input-dat-pattern "data/diels_alder/neb_*.dat" \
+  --input-path-pattern "data/diels_alder/neb_path_*.con" \
+  --con-file data/diels_alder/neb.con --sp-file data/diels_alder/sp.con \
+  -o evolution.png
+```
+
+![The RMSD map of the final band with the earlier snapshots drawn as faint lines behind it.](/_figures/rgpycrumbs/tutorial/evolution.png)
+
+The `--show-evolution` flag draws the earlier snapshots as faint lines behind the final band.
+
+### Surface with a structure strip
+
+```bash
+rgpycrumbs eon plt-neb --plot-type landscape --landscape-mode surface \
+  --surface-type grad_matern --project-path \
+  --plot-structures crit_points --strip-renderer xyzrender --strip-dividers \
+  --input-dat-pattern "data/diels_alder/neb_*.dat" \
+  --input-path-pattern "data/diels_alder/neb_path_*.con" \
+  --con-file data/diels_alder/neb.con --sp-file data/diels_alder/sp.con \
+  -o surface_gallery.png
+```
+
+![The fitted surface on the progress and deviation axes with xyzrender structures of the reactant, the saddle point and the product below the map.](/_figures/rgpycrumbs/tutorial/surface_gallery.png)
+
+This command joins the fitted surface and the xyzrender strip in one figure.
+The same fit sits behind this figure, so read the energies from the band here too.
+
+### Refinement overlay
+
+The `--mmf-peaks` flag overlays the frames of a minimum-mode following (MMF) refinement on a landscape plot.
+It reads the `climb` or `climb.con` movie that eOn writes into the folder named by `--peak-dir`, which defaults to the current folder.
+Without either flag, the overlay turns on whenever that folder contains such a movie, and `--no-mmf-peaks` turns it off.
+The Diels-Alder data has no climb movie, so this page shows no overlay.
+
+### Option summary
+
+| Option | Effect |
+|---|---|
+| `--plot-type profile` | Energy against path length |
+| `--plot-type landscape --landscape-mode path` | Bands on the RMSD map |
+| `--landscape-mode surface` | Fitted surface behind the final band |
+| `--project-path` | Progress and deviation coordinates |
+| `--plot-structures crit_points` | Strip with the reactant, the highest image and the product |
+| `--strip-renderer` | Program that draws the strip |
+| `--show-evolution` | Earlier snapshots as faint lines |
+| `--mmf-peaks` | Refinement frames from a climb movie |
+
+### See also
+
+- [Rendering backends guide](https://rgpycrumbs.rgoswami.me/tutorials/rendering-backends)
+- [Saddle search visualization](https://rgpycrumbs.rgoswami.me/tutorials/saddle-search-visualization)
+- [Minimization visualization](https://rgpycrumbs.rgoswami.me/tutorials/minimization-visualization)
+- [plt-neb command reference](https://rgpycrumbs.rgoswami.me/tools/eon/plt_neb)
+
+## Saddle search visualization
 
 Source: https://rgpycrumbs.rgoswami.me/tutorials/saddle-search-visualization
 
-This tutorial shows how to visualize dimer and saddle point search
-trajectories using `plt-saddle`. You will produce energy/eigenvalue
-profiles, 2D optimization landscapes, convergence panels, and mode
-evolution plots.
+This tutorial plots one eOn saddle search with `rgpycrumbs eon plt-saddle`.
+The system is ethane, and the search climbs from the staggered minimum to the eclipsed saddle point of the rotation about the C-C bond.
+Each figure comes from the command printed above it.
 
-> **Reference:** The 2D projection method used here is described in:
->
-> R. Goswami, "Two-dimensional RMSD projections for reaction path
-> visualization and validation," *MethodsX*, p. 103851, Mar. 2026,
-> [doi:10.1016/j.mex.2026.103851](https://doi.org/10.1016/j.mex.2026.103851).
+The two-dimensional map in this tutorial follows R. Goswami, "Two-dimensional RMSD projections for reaction path visualization and validation", *MethodsX* (2026), [doi:10.1016/j.mex.2026.103851](https://doi.org/10.1016/j.mex.2026.103851).
+Please cite that paper if you use these maps in published figures.
 
-### Prerequisites
+### Data and environment
 
-`plt-saddle` reads eOn saddle search output: `climb` (movie file),
-optionally `climb.dat` (iteration log), `reactant.con`, `saddle.con`,
-and optionally `mode.dat`. Metadata-rich full CON frames are treated as the
-canonical source of per-iteration metrics.
+The eOn output files for this tutorial are in `docs/orgmode/tutorials/data/ethane/saddle_search/`.
+The script `docs/generate_singleended_data.py` computes them with eOn 2.16 and its default dimer settings.
+The energies and forces come from the GFN2-xTB tight-binding method through the `ext_pot` interface of eOn.
+
+| File | Content |
+|---|---|
+| `pos.con` | Staggered minimum, the reactant |
+| `displacement.con` | Minimum moved 0.2 Å along the C-C torsion mode, where the search starts |
+| `direction.dat` | Starting direction of the dimer, the same torsion mode |
+| `climb.con` | One frame per iteration, from frame 0 at the start to frame 38 at the saddle point |
+| `saddle.con` | Saddle point |
+| `mode.dat` | Dimer direction at the saddle point |
+| `results.dat` | Summary of the run |
+| `config.ini` | eOn settings |
+
+The header line of each frame in `climb.con` records the energy above the reactant, the lowest curvature, the step size and the convergence value of that iteration.
+`plt-saddle` reads the plotted values from these lines.
+
+The landscape also needs the structure in each frame, which `plt-saddle` compares with the reactant and the saddle point through Iterative Rotations and Assignments (IRA).
+IRA aligns two structures and matches their atoms.
+The repository's pixi `fragments` environment provides IRA, and the figures on this page come from that environment.
+Run the commands from the tutorial folder.
 
 ```bash
-pip install rgpycrumbs  # plot heavies via library AUTO_DEPS / ensure_import
+git clone https://github.com/HaoZeke/rgpycrumbs
+cd rgpycrumbs
+pixi shell -e fragments
+cd docs/orgmode/tutorials
 ```
 
-The expected directory layout:
+Outside pixi, install IRA from conda-forge, where the package is named `ira`.
+Without IRA, `plt-saddle` still draws the profile and the convergence panels, but the landscape command stops with an error.
 
-```text
-saddle_job/
-  climb          # multi-frame .con trajectory
-  climb.dat      # (optional fallback/export) TSV: iteration, step_size, convergence, delta_e, eigenvalue
-  reactant.con   # initial minimum
-  saddle.con     # converged saddle point
-  mode.dat       # (optional) final dimer eigenvector (Nx3)
+### Energy and curvature profile
+
+```bash
+rgpycrumbs eon plt-saddle --job-dir data/ethane/saddle_search --plot-type profile \
+  -o saddle_profile.png
 ```
 
-### Step 1: Energy and Eigenvalue Profile
+![Two panels against iteration. The energy rises to 1.3 eV at iteration 20 and settles near 0.11 eV, and the lowest curvature stays positive until iteration 27 and then turns negative.](/_figures/rgpycrumbs/tutorial/saddle_profile.png)
 
-The profile plot shows energy and lowest eigenvalue vs iteration.
-A successful dimer search shows energy rising while the eigenvalue
-becomes increasingly negative (negative curvature along the dimer axis).
+The left panel shows the energy above the reactant at each iteration.
+The right panel shows the lowest curvature that the dimer finds there, in eV/Å².
+This curvature is positive until iteration 27, which means that the energy curves upward in every direction, as it does near a minimum.
+In such a region the dimer method can only climb along its direction, and every step has the largest size that eOn allows, 0.2 Å.
 
-```shell
-rgpycrumbs eon plt-saddle \
-  --job-dir saddle_job/ \
-  --plot-type profile \
-  -o saddle_profile.pdf
+The torsion closes from 50.8 to 5.6 degrees within the first five steps.
+After that the torsion stays within 20 degrees of the eclipsed form, but the bonds stretch.
+At iteration 20 the C-C bond is 1.623 Å long and the six C-H bonds are 1.194 Å long, against 1.521 Å and 1.088 Å in the minimum, and the energy reaches 1.306 eV.
+From iteration 27 the curvature is negative, the steps shrink below 0.03 Å, and the search converges on the eclipsed saddle point at iteration 38.
+The saddle point lies 0.112 eV above the minimum, and its curvature along the dimer direction is -0.310 eV/Å².
+
+### Landscape
+
+```bash
+rgpycrumbs eon plt-saddle --job-dir data/ethane/saddle_search --plot-type landscape \
+  --surface-type grad_matern --project-path --plot-structures endpoints \
+  -o saddle_landscape.png
 ```
 
-![Energy and eigenvalue profile for dimer search](/_static/tutorial/saddle_profile.png)
+![The search path on progress and deviation coordinates, from R at the left to SP at the right, over a GP surface with contours of relative variance. The reactant and saddle point appear below.](/_figures/rgpycrumbs/tutorial/saddle_landscape.png)
 
-The dual-axis plot shows energy (left, teal) and eigenvalue (right,
-coral). The eigenvalue crossing zero indicates transition from convex
-to concave curvature -- the dimer has found a saddle region.
+The landscape places each frame by its root mean square deviation (RMSD) from the reactant and from the saddle point.
+The `--project-path` flag turns these two distances into progress *s* along the line from the first frame to the saddle point and deviation *d* from that line.
+The `--plot-structures endpoints` option draws the reactant and the saddle point under the map.
 
-### Step 2: 2D Optimization Landscape
+The first five steps stay within 0.013 Å of *d* = 0 as the torsion closes.
+Frames 6 to 25 then wander near the saddle point, up to 0.095 Å off the line, and the last 13 frames differ from the saddle point by an RMSD of at most 0.020 Å.
+The map hides part of this wandering.
+Frames 7 and 17 lie 0.047 Å apart on it, yet frame 17 sits 0.835 eV higher, with C-H bonds of 1.175 Å against 1.104 Å in frame 7.
 
-The landscape projects the trajectory into *(s, d)* coordinates using
-RMSD from the reactant and saddle (or an optional product reference):
+The background is a fitted surface, by default a Gaussian process (GP) with a gradient-enhanced Matérn kernel.
+The GP takes the energy of each frame, and a slope from the energy change between the neighbouring frames along the direction of the path in the map.
+Those slopes are finite differences per Å of path length in this plane.
+The fitted surface and the path share one colour scale.
+Compare the points around iteration 20 with the surface behind them.
+Placing two structures with different energies at nearly the same coordinates makes the fit unreliable.
+Dashed contours show how the variance changes over the full GP surface. Even a small variance cannot recover the coordinate discarded by the projection.
 
-- *s* (progress): how far along the reactant-to-saddle axis
-- *d* (deviation): lateral displacement from that axis
+### Convergence panel
 
-```shell
-rgpycrumbs eon plt-saddle \
-  --job-dir saddle_job/ \
-  --plot-type landscape \
-  --surface-type grad_matern \
-  --project-path \
-  -o saddle_landscape.pdf
+```bash
+rgpycrumbs eon plt-saddle --job-dir data/ethane/saddle_search --plot-type convergence \
+  -o saddle_convergence.png
 ```
 
-![2D optimization landscape for dimer search](/_static/tutorial/saddle_landscape.png)
+![Two panels against iteration. The convergence value on a log scale rises to about 7 by iteration 20 and falls to 0.002 at iteration 38, and the step size stays at 0.2 until iteration 26 and then drops close to zero.](/_figures/rgpycrumbs/tutorial/saddle_convergence.png)
 
-The colored path shows the dimer walking uphill from the reactant
-basin toward the saddle point. The GP surface contours reveal the
-energy landscape topology. Dashed lines show variance contours -- the
-surface prediction is reliable inside the inner contour.
+The left panel shows the convergence value, which eOn compares with its `converged_force` threshold of 0.01 eV/Å.
+The right panel shows the step size.
+The convergence value peaks at 6.84 eV/Å at iteration 20 and drops below the threshold only at iteration 38, at 0.0021 eV/Å.
+The steps of 0.2 Å up to iteration 26 match the iterations with positive curvature in the profile.
 
-Use `--ref-product product.con` to define the projection basis as
-reactant-to-product instead of reactant-to-saddle.
+### Option summary
 
-### Step 3: Convergence Panel
+| Option | Effect |
+|---|---|
+| `--plot-type profile` | Energy and lowest curvature against iteration |
+| `--plot-type landscape` | Path on the RMSD map over a fitted surface |
+| `--plot-type convergence` | Convergence value and step size against iteration |
+| `--surface-type` | Surface fit: `grad_matern` by default, or `grad_imq` or `rbf` |
+| `--ref-product` | Second reference structure in place of the saddle point |
+| `--no-project-path` | The two RMSD values instead of progress and deviation |
+| `--plot-structures endpoints` | Reactant and saddle point under the landscape |
+| `--job-dir` with `--label` | Another search on the same plots |
 
-The convergence panel shows force norm and step size vs iteration --
-useful for diagnosing convergence issues.
+### See also
 
-```shell
-rgpycrumbs eon plt-saddle \
-  --job-dir saddle_job/ \
-  --plot-type convergence \
-  -o saddle_convergence.pdf
-```
+- [Nudged elastic band visualization](https://rgpycrumbs.rgoswami.me/tutorials/neb-visualization)
+- [Minimization visualization](https://rgpycrumbs.rgoswami.me/tutorials/minimization-visualization)
+- [plt-saddle command reference](https://rgpycrumbs.rgoswami.me/tools/eon/plt_saddle)
 
-![Convergence panel for dimer search](/_static/tutorial/saddle_convergence.png)
-
-The upper panel shows the maximum force component (convergence
-criterion); the lower panel shows the step size. Both should decrease
-monotonically for a well-behaved search.
-
-### Step 4: Mode Evolution
-
-When `mode.dat` is present, the mode evolution plot shows how the
-dimer rotation axis aligns with the final converged mode over
-iterations. This requires per-iteration mode vectors, which future
-eOn versions will provide.
-
-```shell
-rgpycrumbs eon plt-saddle \
-  --job-dir saddle_job/ \
-  --plot-type mode-evolution \
-  -o saddle_mode.pdf
-```
-
-![Mode evolution for dimer search](/_static/tutorial/saddle_mode.png)
-
-### Step 5: Comparing Optimizers
-
-Use `--job-dir` multiple times to overlay trajectories from different
-optimizers on the same plot. Each trajectory gets a distinct color and
-legend entry.
-
-```shell
-rgpycrumbs eon plt-saddle \
-  --job-dir fire_job/ --label FIRE \
-  --job-dir lbfgs_job/ --label LBFGS \
-  --job-dir sd_job/ --label SD \
-  --plot-type profile \
-  -o optimizer_comparison.pdf
-```
-
-This works for all plot types -- profile, landscape, and convergence.
-On the landscape, the GP surface is fitted from the primary (first)
-trajectory, and all paths are overlaid with different colors. The
-convergence panel shows how quickly each optimizer reaches the force
-threshold.
-
-```shell
-# Compare convergence of three optimizers
-rgpycrumbs eon plt-saddle \
-  --job-dir fire_job/ --label FIRE \
-  --job-dir lbfgs_job/ --label LBFGS \
-  --plot-type convergence \
-  -o convergence_comparison.pdf
-```
-
-### Summary
-
-| Feature | Flag | Notes |
-|---|---|---|
-| Energy + eigenvalue | `--plot-type profile` | Dual-axis |
-| 2D landscape | `--plot-type landscape` | GP surface fit |
-| Convergence | `--plot-type convergence` | Force + step size |
-| Mode evolution | `--plot-type mode-evolution` | Requires mode.dat |
-| Product reference | `--ref-product product.con` | Changes (s,d) basis |
-| Multi-trajectory | `--job-dir A --job-dir B` | Overlay with legend |
-| Structure strip | `--plot-structures endpoints` | R and SP below plot |
-| Projection toggle | `--project-path / --no-project-path` | Default: on |
-
-### See Also
-
-- R. Goswami, "Two-dimensional RMSD projections for reaction path visualization and validation," *MethodsX*, p. 103851, Mar. 2026, [doi:10.1016/j.mex.2026.103851](https://doi.org/10.1016/j.mex.2026.103851)
-- [NEB Visualization Tutorial](https://rgpycrumbs.rgoswami.me/tutorials/neb-visualization)
-- [Minimization Visualization Tutorial](https://rgpycrumbs.rgoswami.me/tutorials/minimization-visualization)
-- [plt-saddle CLI Reference](https://rgpycrumbs.rgoswami.me/tools/eon/plt_saddle)
-
-## Minimization Visualization
+## Minimization visualization
 
 Source: https://rgpycrumbs.rgoswami.me/tutorials/minimization-visualization
 
-This tutorial shows how to visualize energy minimization trajectories
-using `plt-min`. You will produce energy profiles, 2D optimization
-landscapes, and convergence panels.
+This tutorial plots one eOn minimization with `rgpycrumbs eon plt-min`.
+The system is ethane, and the minimization relaxes a structure next to the eclipsed saddle point of the rotation about the C-C bond into the staggered minimum.
+Each figure comes from the command printed above it.
 
-> **Reference:** The 2D projection method used here is described in:
->
-> R. Goswami, "Two-dimensional RMSD projections for reaction path
-> visualization and validation," *MethodsX*, p. 103851, Mar. 2026,
-> [doi:10.1016/j.mex.2026.103851](https://doi.org/10.1016/j.mex.2026.103851).
+The two-dimensional map in this tutorial follows R. Goswami, "Two-dimensional RMSD projections for reaction path visualization and validation", *MethodsX* (2026), [doi:10.1016/j.mex.2026.103851](https://doi.org/10.1016/j.mex.2026.103851).
+Please cite that paper if you use these maps in published figures.
 
-### Prerequisites
+### Data and environment
 
-`plt-min` reads eOn minimization output: a movie file (multi-frame
-`.con`), optionally a `.dat` compatibility/export log, and optionally the
-final structure. Metadata-rich full CON frames are treated as the canonical
-source of per-iteration metrics.
+The eOn output files for this tutorial are in `docs/orgmode/tutorials/data/ethane/minimization/`.
+The script `docs/generate_singleended_data.py` computes them with eOn 2.16 and its default conjugate gradient optimizer.
+The energies and forces come from the GFN2-xTB tight-binding method through the `ext_pot` interface of eOn.
+The start structure is the saddle point of the [saddle search tutorial](https://rgpycrumbs.rgoswami.me/tutorials/saddle-search-visualization), moved 0.2 Å along the dimer direction.
+
+| File | Content |
+|---|---|
+| `pos.con` | Start structure |
+| `minimization.con` | One frame per iteration, from frame 0 at the start to frame 29 at the minimum |
+| `min.con` | Final structure |
+| `results.dat` | Summary of the run |
+| `config.ini` | eOn settings |
+
+The header line of each frame in `minimization.con` records the energy, the step size and the convergence value of that iteration.
+
+eOn 2.16 writes the frames to `minimization.con`.
+With the default `--prefix minimization`, `plt-min` reads the frames from that file, but it also takes the first frame as the final structure, because it looks for `<prefix>.con` before `min.con`.
+The commands below pass `--prefix minimization.con`, which names the same file, so the final structure comes from `min.con`.
+The `--label ethane` option sets the name in the landscape title.
+
+The landscape also needs the structure in each frame, which `plt-min` compares with the start and the final structure through Iterative Rotations and Assignments (IRA).
+IRA aligns two structures and matches their atoms.
+The repository's pixi `fragments` environment provides IRA, and the figures on this page come from that environment.
+Run the commands from the tutorial folder.
 
 ```bash
-pip install rgpycrumbs  # plot heavies via library AUTO_DEPS / ensure_import
+git clone https://github.com/HaoZeke/rgpycrumbs
+cd rgpycrumbs
+pixi shell -e fragments
+cd docs/orgmode/tutorials
 ```
 
-The expected directory layout:
+Outside pixi, install IRA from conda-forge, where the package is named `ira`.
+Without IRA, `plt-min` still draws the profile and the convergence panels, but the landscape command stops with an error.
 
-```text
-min_job/
-  minimization   # multi-frame .con trajectory (movie file)
-  minimization.dat  # (optional fallback/export) TSV: iteration, step_size, convergence, energy
-  minimization.con  # (optional) explicit final structure
-  min.con        # (optional legacy fallback) final minimized structure
+### Energy profile
+
+```bash
+rgpycrumbs eon plt-min --job-dir data/ethane/minimization --prefix minimization.con \
+  --label ethane --plot-type profile -o min_profile.png
 ```
 
-The file prefix defaults to `minimization` but can be changed with `--prefix`
-(e.g., `--prefix qm_min` for `qm_min`, `qm_min.dat`, `qm_min.con`). The
-sidecar `.dat` file remains useful for inspection and backwards
-compatibility, but the embedded CON metadata is the primary source. When an
-explicit final structure is present, `plt-min` prefers `<prefix>.con` and then
-falls back to legacy `min.con`.
+![The energy in eV against iteration. It falls at every iteration from minus 199.526 eV to minus 199.633 eV, with the steepest drop at iteration 7.](/_figures/rgpycrumbs/tutorial/min_profile.png)
 
-### Step 1: Energy Profile
+The plot shows the energy of each frame in eV.
+The energy falls at every iteration, by 0.107 eV in total, and about half of the drop comes at iterations 6 and 7.
+Iteration 6 takes the largest step that eOn allows, 0.2 Å, and turns the torsion from 19.6 to 39.3 degrees.
+That step strains the C-H bonds, which spread from 1.085-1.087 Å to 1.073-1.119 Å, and iteration 7 brings them back to 1.082-1.091 Å.
+The run ends in the staggered minimum, with a torsion of 60.0 degrees and an energy within 0.00001 eV of the reactant energy in the saddle search.
 
-The profile plot shows total energy vs iteration. A successful
-minimization shows monotonically decreasing energy converging to a
-plateau.
+### Landscape
 
-```shell
-rgpycrumbs eon plt-min \
-  --job-dir min_job/ \
-  --plot-type profile \
-  -o min_profile.pdf
+```bash
+rgpycrumbs eon plt-min --job-dir data/ethane/minimization --prefix minimization.con \
+  --label ethane --plot-type landscape --surface-type idw --project-path \
+  --plot-structures endpoints -o min_landscape.png
 ```
 
-![Energy profile for minimization](/_static/tutorial/min_profile.png)
+![The minimization path on progress and deviation coordinates, from the initial structure at the left to the minimized one at the right, over the full fitted energy surface. Both structures appear below.](/_figures/rgpycrumbs/tutorial/min_landscape.png)
 
-The exponential decay shape is typical for gradient descent
-minimization. The curve should flatten as forces approach zero.
+The landscape places each frame by its root mean square deviation (RMSD) from the start and from the final structure.
+The `--project-path` flag turns these two distances into progress *s* along the line from the start to the final structure and deviation *d* from that line.
+The `--plot-structures endpoints` option draws the start and the final structure under the map.
 
-### Step 2: 2D Optimization Landscape
+In this projection the path stays within 0.005 Å of *d* = 0.
+A nearly straight line here need not mean that the atoms moved in straight lines.
+The frames bunch up along *s*, with gaps at the large steps of iterations 3, 6 and 14.
 
-The landscape projects the trajectory into *(s, d)* coordinates:
+The entire run spans about 0.107 eV. What would a valley deeper than that, off the path, tell us? Very little. We have no measurements there.
+With `--surface-type idw` each observed energy contributes to the colour in proportion to the inverse square of its distance from that pixel. At a sampled position the value is the mean of the observations there. This keeps the background within the observed energy range.
+The default `grad_matern` uses slope information too. With nearly coincident projections, small displacements can give steep slopes and the fit can overshoot. Inverse distance weighting gives no estimate of the variance.
+The coloured points show measured energies on the same scale as the fitted background.
+The fit covers the entire plane. Compare the spacing of the points around iterations 3, 6 and 14 with the spacing close to the minimum.
 
-- *s* (progress): RMSD distance from initial to final structure
-- *d* (deviation): lateral displacement from the direct path
+### Convergence panel
 
-```shell
-rgpycrumbs eon plt-min \
-  --job-dir min_job/ \
-  --plot-type landscape \
-  --surface-type grad_matern \
-  --project-path \
-  -o min_landscape.pdf
+```bash
+rgpycrumbs eon plt-min --job-dir data/ethane/minimization --prefix minimization.con \
+  --label ethane --plot-type convergence -o min_convergence.png
 ```
 
-![2D optimization landscape for minimization](/_static/tutorial/min_landscape.png)
+![Two panels against iteration. The force norm on a log scale jumps to 1.8 at iteration 6 and falls to 0.004 at iteration 29, and the step size peaks at 0.2 at iteration 6.](/_figures/rgpycrumbs/tutorial/min_convergence.png)
 
-For a well-behaved minimization, the trajectory should follow the
-energy valley from the initial displaced geometry toward the minimum.
-Large lateral deviations indicate the optimizer is exploring
-off-pathway configurations.
+The left panel shows the norm of the force, which eOn compares with its `converged_force` threshold of 0.01 eV/Å.
+The right panel shows the step size.
+The force norm jumps to 1.80 eV/Å after the 0.2 Å step of iteration 6, and it drops below the threshold only at iteration 29, at 0.0043 eV/Å.
 
-#### Dense movies and TOML surface fit
+### Dense trajectories
 
-eOn `write_movies` can record every force evaluation, so LBFGS paths may
-exceed ~100 frames. GradientIMQ surfaces can then raise a non-finite
-contourf error. Prefer a plot TOML over more CLI flags:
+The surface fit can also run on a subset of the frames of a long trajectory.
+The `auto_thin` and `max_surface_points` settings for this live only in a plot file in Tom's Obvious, Minimal Language (TOML), which `--config` reads.
+See [eOn plot TOML config](https://rgpycrumbs.rgoswami.me/tools/eon/plot_config) for these settings.
 
-```toml
-# plot.toml
-[shared]
-auto_thin = true
-max_surface_points = 64
+### Option summary
 
-[min]
-job_dir = ["min_job"]
-plot_type = "landscape"
-surface_type = "grad_imq"
-output = "min_landscape.pdf"
-```
+| Option | Effect |
+|---|---|
+| `--plot-type profile` | Energy against iteration |
+| `--plot-type landscape` | Path on the RMSD map over a fitted surface |
+| `--plot-type convergence` | Force norm and step size against iteration |
+| `--prefix` | Name of the frame file, which also sets the final structure file |
+| `--label` | Name in the landscape title, one per `--job-dir` |
+| `--surface-type` | Choose `idw`, `grad_imq`, `rbf` or the default `grad_matern` |
+| `--no-project-path` | The two RMSD values instead of progress and deviation |
+| `--plot-structures endpoints` | Start and final structure under the landscape |
+| `--config` | Settings from a plot TOML file |
 
-```shell
-rgpycrumbs eon plt-min --config plot.toml
-```
+### See also
 
-`auto_thin` defaults to **false** (opt-in). When enabled, chemparseplot
-subsamples the GP fit set only; the path scatter still shows the full
-trajectory. See [eOn plot TOML config](https://rgpycrumbs.rgoswami.me/tools/eon/plot_config).
-
-### Step 3: Convergence Panel
-
-The convergence panel monitors the force norm and step size to diagnose
-optimization quality.
-
-```shell
-rgpycrumbs eon plt-min \
-  --job-dir min_job/ \
-  --plot-type convergence \
-  -o min_convergence.pdf
-```
-
-![Convergence panel for minimization](/_static/tutorial/min_convergence.png)
-
-Both curves should decrease monotonically. Oscillations in the force
-norm suggest the step size is too large or the optimizer is struggling
-with the PES topology.
-
-### Custom File Prefix
-
-eOn minimization jobs can use different prefixes depending on the job
-type. Use `--prefix` to match:
-
-```shell
-# For jobs with qm_min, qm_min.dat, qm_min.con
-rgpycrumbs eon plt-min --job-dir job/ --prefix qm_min --plot-type profile
-```
-
-### Step 4: Comparing Optimizers
-
-Use `--job-dir` multiple times to overlay trajectories from different
-optimizers (FIRE, LBFGS, SD) on the same plot:
-
-```shell
-rgpycrumbs eon plt-min \
-  --job-dir fire_min/ --label FIRE \
-  --job-dir lbfgs_min/ --label LBFGS \
-  --job-dir sd_min/ --label SD \
-  --plot-type profile \
-  -o optimizer_comparison.pdf
-```
-
-Each trajectory is plotted with a different color and appears in the
-legend. This works for profile, landscape, and convergence plots. On
-the landscape, the GP surface is fitted from the primary (first)
-trajectory, and all paths are overlaid.
-
-```shell
-# Convergence comparison
-rgpycrumbs eon plt-min \
-  --job-dir fire_min/ --label FIRE \
-  --job-dir lbfgs_min/ --label LBFGS \
-  --plot-type convergence \
-  -o convergence_comparison.pdf
-```
-
-### Summary
-
-| Feature | Flag / TOML | Notes |
-|---|---|---|
-| Energy profile | `--plot-type profile` | Energy vs iteration |
-| 2D landscape | `--plot-type landscape` | GP surface fit |
-| Convergence | `--plot-type convergence` | Force + step size |
-| Multi-trajectory | `--job-dir A --job-dir B` | Overlay with legend |
-| Structure strip | `--plot-structures endpoints` | Init and Min below |
-| Custom prefix | `--prefix qm_min` | For non-default file names |
-| Projection toggle | `--project-path / --no-project-path` | Default: on |
-| Dense-fit thin | TOML `auto_thin` | Default off; not a CLI flag |
-| Plot suite config | `--config plot.toml` | Preferred for many options |
-
-### See Also
-
-- R. Goswami, "Two-dimensional RMSD projections for reaction path visualization and validation," *MethodsX*, p. 103851, Mar. 2026, [doi:10.1016/j.mex.2026.103851](https://doi.org/10.1016/j.mex.2026.103851)
-- [NEB Visualization Tutorial](https://rgpycrumbs.rgoswami.me/tutorials/neb-visualization)
-- [Saddle Search Visualization Tutorial](https://rgpycrumbs.rgoswami.me/tutorials/saddle-search-visualization)
-- [plt-min CLI Reference](https://rgpycrumbs.rgoswami.me/tools/eon/plt_min)
+- [Nudged elastic band visualization](https://rgpycrumbs.rgoswami.me/tutorials/neb-visualization)
+- [Saddle search visualization](https://rgpycrumbs.rgoswami.me/tutorials/saddle-search-visualization)
+- [plt-min command reference](https://rgpycrumbs.rgoswami.me/tools/eon/plt_min)
 - [eOn plot TOML config](https://rgpycrumbs.rgoswami.me/tools/eon/plot_config)
 
-## Rendering Backends Guide
+## Rendering backends
 
 Source: https://rgpycrumbs.rgoswami.me/tutorials/rendering-backends
 
-This guide covers the four structure rendering backends and their
-unique features. Each backend has different strengths.
+`plt-neb`, `plt-min` and `plt-saddle` draw strips of structures under their plots, and `--strip-renderer` picks one of five backends for those structures.
+This page describes the backends and the strip options that the three commands share.
 
-### Quick Comparison
+### Comparison
 
-| Backend | Style | Speed | Features | Install |
-|---|---|---|---|---|
-| xyzrender | Ball-and-stick | Fast | Auto-orient, TS bonds, NCI, VdW | `ensure_import` / AUTO_DEPS (or `pip install xyzrender`) |
-| ASE | Space-filling | Fast | Built-in, no extra deps | Built-in |
-| solvis | Ball-and-stick | Medium | Transparent bg, PyVista 3D | `pip install solvis-tools` |
-| ovito | Configurable | Slow | Full MD viz, modifiers | `ovito` from `https://conda.ovito.org` |
+| Backend | Structures | Needs |
+|---|---|---|
+| `xyzrender`, the default | Ball-and-stick, turned by principal component analysis (PCA) | The `xyzrender` Python package |
+| `spheres` | Shaded atoms without bonds at fixed viewing angles | NumPy and Matplotlib |
+| `ase` | Spheres without bonds | Nothing beyond the plot commands |
+| `solvis` | Ball-and-stick through PyVista | `solvis-tools` and the Xvfb display server |
+| `ovito` | Spheres without bonds, inside the simulation cell | The `ovito` Python module and a Vulkan driver |
 
 ### xyzrender
 
-The default backend. Structure strips call the [xyzrender](https://github.com/aligfellow/xyzrender)
-***Python API*** (`xyzrender.render`) with the `paton` preset. The package is
-staged via `ensure_import("xyzrender")` when `RGPYCRUMBS_AUTO_DEPS=1` (library
-plot entry points enable that by default). You do **not** need a `xyzrender`
-binary on `PATH` for `rgpycrumbs eon plt-*` / `plot_neb`.
+The strips call `xyzrender.render`, the Python function of [xyzrender](https://github.com/aligfellow/xyzrender), with hydrogens shown and a transparent background.
+They do not need the `xyzrender` command on `PATH`.
+If the package is missing and `RGPYCRUMBS_AUTO_DEPS` is on, `ensure_import` installs it into the uv cache, and the library plot functions turn that variable on by default.
 
-#### Auto-orientation
+With the default `--rotation auto`, xyzrender turns each structure by PCA, so that the structure spreads most across the image and least along the line of sight.
+Any other value, such as `--rotation "0x,90y,0z"`, turns that off and rotates the atoms by the given angles about x, y and z, in that order.
 
-By default, xyzrender auto-orients each structure using PCA to find
-the best viewing angle. This is usually good for small molecules.
-Override with `--rotation "45x,30y,0z"` for manual control.
+`--xyzrender-config` picks the preset, `paton` by default.
+In `xyzrender` 0.2.3, the presets differ from `default` as follows.
 
-#### Reaction bonds
-
-A coordinate-only structure strip does not establish which bonds form or break.
-Use `rgpycrumbs chemgp plot-reactions` for bonds coloured by GFN2-xTB Wiberg
-bond orders at retained reaction geometries. Its profile fixes the molecular
-charge and multiplicity, and its output retains each electronic-structure
-calculation. See [Method costs and reaction chemistry](https://rgpycrumbs.rgoswami.me/tools/chemgp/method_comparisons).
-
-#### Bond Orders and NCI
-
-xyzrender supports bond order display and non-covalent interaction
-detection:
-
-```shell
-# Advanced one-off renders: optional CLI (same package as the Python API)
-xyzrender structure.xyz -o output.png --config paton --hy --bo --nci
-```
-
-For strips inside `plt-neb` / `plot_neb`, only `--strip-renderer` /
-`--xyzrender-config` (or TOML) matter; deps resolve lazily.
-
-#### VdW Spheres
-
-Show van der Waals radii as translucent spheres:
-
-```shell
-xyzrender structure.xyz -o output.png --vdw --vdw-opacity 0.3
-```
-
-#### Presets
-
-| Preset | Description |
+| Preset | Look |
 |---|---|
-| `default` | Standard CPK radii |
-| `paton` | Publication-style, smaller atoms (used by rgpycrumbs) |
-| `flat` | Flat 2D style |
-| `bubble` | Large translucent spheres |
+| `default` | Shaded atoms with outlines, depth fog and bond orders |
+| `paton` | Thinner atom outlines, lighter fog and no bond orders |
+| `flat` | No shading |
+| `bubble` | Large atoms and no bonds |
+| `tube` | Thick bonds colored by element, without atoms |
+| `wire` | As `tube`, with thin bonds |
+| `skeletal` | Skeletal formula |
+
+Bond orders, non-covalent interactions (NCI) and van der Waals spheres belong to the `xyzrender` command, not to the strips.
+To draw them for one structure, give the command an `.xyz` file, as in these two examples.
+
+```bash
+xyzrender sp.xyz -o nci.png --config paton --hy --bo --nci
+xyzrender sp.xyz -o vdw.png --vdw
+```
+
+#### Bonds that change
+
+The positions in a strip do not show which bonds form or break.
+`rgpycrumbs chemgp plot-reactions` computes GFN2-xTB single points at the stored geometries, with the charge and multiplicity from its profile file, and draws the Wiberg bond orders with xyzrender.
+Its output keeps each of these calculations.
+[Method costs and reaction chemistry](https://rgpycrumbs.rgoswami.me/tools/chemgp/method_comparisons) describes the command.
+
+### Shaded spheres
+
+Use `--strip-renderer spheres` for clusters and for images near a bond
+rearrangement. A depth buffer resolves overlapping sites. The radius is
+the covalent radius of each element. The shading gives depth cues.
+
+![Shaded atoms at three points on the cycloaddition path.](/_figures/rgpycrumbs/tutorial/gallery_spheres.png)
 
 ### ASE
 
-The ASE backend uses `ase.io.write(format="png")` for space-filling
-sphere rendering. No bonds are drawn.
-
-#### When to Use ASE
-
-- No extra dependencies needed
-- Good for periodic systems where bonds are ambiguous
-- Fast rendering for large systems
-
-#### Limitations
-
-- No bond rendering
-- No auto-orientation (uses `--rotation` directly)
-- All atoms same style (no ball-and-stick option)
+The `ase` backend writes each structure to an image with `ase.io.write`, as spheres without bonds and without the cell.
+The plot commands already need ASE, so this backend needs nothing more.
+ASE does not turn the structures by itself: `--rotation auto` gives the side view `0x,90y,0z`, and any other value passes to ASE as it is.
 
 ### solvis
 
-The [solvis](https://github.com/amritagos/solvis) backend uses PyVista for 3D rendering with transparent
-backgrounds.
-
-#### Ball-and-Stick with Bonds
-
-solvis renders atoms as spheres and bonds as cylinders. Bonds are
-detected using ASE's neighbor list with natural cutoffs.
-
-#### Transparent Background
-
-solvis renders with RGBA transparent backgrounds, so structures
-blend seamlessly into plots without white rectangles.
-
-#### When to Use solvis
-
-- When you need transparent backgrounds for overlaying on colored plots
-- When you want 3D depth effects (shadows, lighting)
-- For PyVista-based workflows
+The `solvis` backend draws atoms as spheres and bonds as cylinders with [solvis](https://github.com/amritagos/solvis), which renders through PyVista.
+It draws a bond between two atoms closer than 1.1 times the sum of their covalent radii, and colors the atoms with the Jmol colors of ASE.
+The background is transparent.
+PyVista renders off-screen through Xvfb, so the Xvfb server must be installed.
+`--rotation` works as for ASE.
 
 ### ovito
 
-The [OVITO Python](https://www.ovito.org/python/) backend provides off-screen rendering with
-orthographic projection.
+The `ovito` backend renders each structure with the Open Visualization Tool (OVITO) Python module, in an orthographic view on a white background.
+It draws the atoms as spheres without bonds, together with the simulation cell, and zooms to fit the cell.
+In the Diels-Alder files, the cell is a box of 25 Å, and the molecule spans at most 22% of the height and 15% of the width of each panel.
+`--rotation` works as for ASE.
 
 The Python module of the Open Visualization Tool (OVITO) comes from OVITO's own conda channel.
 The [installation guide](https://docs.ovito.org/python/introduction/installation.html#using-conda) gives this command:
@@ -1295,44 +1578,27 @@ The `ovito` package on conda-forge is a retired OVITO Basic desktop build withou
 Since 3.17.2, the desktop application is the separate `ovito-pro` package, which pulls in `ovito`.
 In a checkout of rgpycrumbs, `pixi install -e ptm` sets up an environment with the module.
 
-#### When to Use ovito
+On a headless Linux machine, install a Vulkan driver and run the render under Xvfb.
 
-- For crystalline systems where OVITO modifiers are useful
-- When you need OVITO's bond computation
-- For consistency with OVITO Desktop visualizations
+### Strip options
 
-#### Limitations
+`plt-neb`, `plt-min` and `plt-saddle` take these options from one shared definition.
 
-- Large dependency (~2-3 GB)
-- No auto-orientation (uses pre-rotation like ASE/solvis)
-- Requires OpenGL (headless via osmesa)
+| Option | Default | Effect |
+|---|---|---|
+| `--strip-renderer` | `xyzrender` | Backend for the structures |
+| `--xyzrender-config` | `paton` | xyzrender preset |
+| `--rotation` | `auto` | `auto`, or angles such as `0x,90y,0z` for every backend |
+| `--perspective-tilt` | `0.0` | Tilt in degrees about a fixed line in the x-y plane, before rendering, so that hidden atoms come into view |
+| `--strip-spacing` | `1.5` | Horizontal spacing between the structure images |
+| `--strip-dividers` | off | Vertical lines between the images |
 
-### Unified Controls
+### See also
 
-All backends share these controls:
-
-| Flag | Effect |
-|---|---|
-| `--rotation "auto"` | xyzrender auto-orients; others use side view |
-| `--rotation "Xx,Yy,Zz"` | Manual rotation for all backends |
-| `--perspective-tilt N` | Rodrigues off-axis tilt (degrees) |
-| `--strip-spacing N` | Horizontal gap between images |
-| `--strip-dividers` | Vertical separator lines |
-| `--xyzrender-config NAME` | xyzrender preset when that backend is active |
-
-All three eOn plotting CLIs (`plt-neb`, `plt-min`, and `plt-saddle`) now use
-the same renderer-option bundle, so these controls behave consistently across
-NEB, minimization, and saddle-search figure generation.
-
-### See Also
-
-- R. Goswami, "Two-dimensional RMSD projections for reaction path visualization and validation," *MethodsX*, p. 103851, Mar. 2026, [doi:10.1016/j.mex.2026.103851](https://doi.org/10.1016/j.mex.2026.103851)
-- [NEB Visualization Tutorial](https://rgpycrumbs.rgoswami.me/tutorials/neb-visualization)
-- [plt-neb CLI Reference](https://rgpycrumbs.rgoswami.me/tools/eon/plt_neb)
-- [xyzrender](https://github.com/aligfellow/xyzrender) -- ball-and-stick molecular renderer
-- [ASE](https://wiki.fysik.dtu.dk/ase/) -- Atomic Simulation Environment
-- [solvis](https://github.com/amritagos/solvis) -- PyVista molecular visualization
-- [OVITO Python](https://www.ovito.org/python/) -- scientific visualization and analysis
+- R. Goswami, "Two-dimensional RMSD projections for reaction path visualization and validation", *MethodsX* (2026), [doi:10.1016/j.mex.2026.103851](https://doi.org/10.1016/j.mex.2026.103851), for the root mean square deviation (RMSD) maps that these strips sit under
+- [Nudged elastic band visualization](https://rgpycrumbs.rgoswami.me/tutorials/neb-visualization)
+- [plt-neb command reference](https://rgpycrumbs.rgoswami.me/tools/eon/plt_neb)
+- [xyzrender](https://github.com/aligfellow/xyzrender), [ASE](https://wiki.fysik.dtu.dk/ase/), [solvis](https://github.com/amritagos/solvis) and [OVITO Python](https://www.ovito.org/python/)
 
 ## Installation Guide
 
@@ -1356,7 +1622,7 @@ python -m rgpycrumbs.cli eon plt-neb --help
 ```
 
 The dispatcher sets `PYTHONPATH`, defaults `RGPYCRUMBS_AUTO_DEPS=1`, and can
-honor an optional ***Python lock*** the uv resolver already uses:
+honor an optional **Python lock** the uv resolver already uses:
 
 ```bash
 # Any of: uv.lock | pylock.toml | CycloneDX JSON
@@ -1372,9 +1638,12 @@ Formats (auto-detected):
 - `pylock.toml` / `pylock.*.toml` — PEP 751 (e.g. `uv export --format pylock.toml`)
 - CycloneDX JSON — e.g. eb-stack `--sbom-out`, `uv export --format cyclonedx1.5`
 
-PyPI packages become `name==version` constraints for `uv run --constraints` and
-`ensure_import`. Non-PyPI CDX rows (`pkg:generic/...`) are skipped. No lock →
-floating PEP 723 / AUTO_DEPS.
+For each isolated run the dispatcher copies the script and writes the pins to
+`[tool.uv].constraint-dependencies` in its PEP 723 header. This constrains
+transitive packages as well as direct requirements. Packages absent from
+the dependency graph stay uninstalled. The same pins reach `ensure_import`
+and nested `uv pip` calls. The source script stays untouched. Non-PyPI
+CycloneDX rows such as `pkg:generic/...` are ignored.
 
 #### Layered TOML config
 
@@ -1399,7 +1668,7 @@ files.
 
 #### Optional Dependencies
 
-There are ***no runtime feature extras***. Scientific backends (jax, scipy, ase,
+There are **no runtime feature extras**. Scientific backends (jax, scipy, ase,
 chemparseplot, …) resolve on demand:
 
 ```bash
@@ -2109,9 +2378,11 @@ Source: https://rgpycrumbs.rgoswami.me/tools/eon/generate_nwchem_input
 
 #### Usage
 
-```rst
-.. command-output:: python -m rgpycrumbs.cli eon generate-nwchem-input --help
-   :cwd: ../../
+Use the geometry and configuration from the same eOn run. The
+following command writes the input deck to `job.nwi`.
+
+```bash
+rgpycrumbs eon generate-nwchem-input --pos-file pos.con --config config.ini --output job.nwi
 ```
 
 #### API Reference
@@ -2156,6 +2427,57 @@ Stdout repeats the inverse temperatures and reference values, then
 For developer details and source code see
 `rgpycrumbs.eon.harmonic_diffusivity`.
 
+### Fixed-lattice instanton rates
+
+A fixed-lattice LI calculation samples a periodic cell with a subset of
+mobile atoms. The native solver level contains the absolute log flux, ring
+temperature, bead count and fluctuation index. The native seed specifies
+the ordered mobile indices, isotope masses and reactant energy. The minimum
+spectrum supplies one positive frequency per mobile Cartesian coordinate
+in that same fixed lattice.
+
+```bash
+rgpycrumbs eon lattice-instanton-diffusivity levels.jsonl reactant.json seed.json \
+  --hop-length 1.17 --path-multiplicity 4 --lattice-dimension 3
+```
+
+The JSON result gives `log10_hop_rate_per_s` and
+`log10_diffusivity_cm2_per_s`. A single retained negative mode and matching
+reactant electronic zeros are required. Each positive mode contributes
+the finite-bead factor $[2\sinh(P\,\mathrm{asinh}(\beta\hbar\omega/(2P)))]^{-1}$
+to the reactant partition. Rigid translations and rotations of the full cell
+are absent because the lattice contains fixed atoms.
+
+## Image Hessian interpolation on a fixed path
+
+Source: https://rgpycrumbs.rgoswami.me/tools/eon/image_curvature_holdout
+
+Use measured Cartesian Hessians to test the accuracy of the curvature
+interpolated between path images. The blocks file contains
+`positions_angstrom`, a sequence of flattened Cartesian positions, and
+`hessians_eV_per_angstrom2`, one square matrix per position. The seed file
+supplies the atomic `masses` in the same order. Supply the zero-based
+indices of the retained images, including the first and last.
+
+```shell
+rgpycrumbs eon image-curvature-holdout blocks.json seed.json fitted.json \
+  --keep 0 --keep 2 --keep 4 --keep 6 --keep 7 > errors.json
+```
+
+The command preserves the knots of the full path, using cumulative chord
+length in mass-weighted Cartesian coordinates. A not-a-knot cubic fits each
+matrix component across the retained images. The output contains the
+original coordinates and a matrix for each image, including the exact
+measured matrices at the retained knots. At each held-out image the report
+gives the largest component error, the Frobenius error and its ratio to the
+measured Frobenius norm. The calculation uses only archived data.
+
+```rst
+.. click:: rgpycrumbs.eon.image_curvature_holdout:main
+   :prog: rgpycrumbs eon image-curvature-holdout
+   :nested: full
+```
+
 ## Compare image force tangents
 
 Source: https://rgpycrumbs.rgoswami.me/tools/eon/image_force_clock
@@ -2199,6 +2521,48 @@ surface evaluations.
 ```rst
 .. click:: rgpycrumbs.eon.image_force_clock:main
    :prog: rgpycrumbs eon image-force-clock
+   :nested: full
+```
+
+## Molecular LI action forces under rigid alignment
+
+Source: https://rgpycrumbs.rgoswami.me/tools/eon/lineb_alignment
+
+A molecular line-integral calculation compares Cartesian image chords in
+mass-weighted coordinates. This command measures how the rigid alignment
+of those images changes the perpendicular action drive. Supply one or
+more complete consecutive optimizer bands as JSONL. Each row contains
+`request`, `positions_angstrom`, `energy_eV` and
+`gradient_eV_per_angstrom`. The coordinate and gradient arrays use the
+same atom order as the atomic masses on the command line.
+
+For example, for five images of a three-atom molecule, specify the
+target electronic energy and the absolute regularization width used by
+the optimizer.
+
+```shell
+rgpycrumbs eon lineb-alignment measured-bands.jsonl --images 5 \
+  --mass 1.008 --mass 15.999 --mass 1.008 --target-energy -76.2 --width 0.001
+```
+
+The report gives the action and perpendicular drive at each internal
+image under alignment to the first image and successive alignment to
+the preceding image. The rotation component is the projection of the
+drive onto the infinitesimal rigid rotations about the image center of
+mass. The remainder lies orthogonal to those rotations. The surface
+term uses the measured electronic gradient and the two adjacent chord
+lengths. The chord term uses their momentum-weighted unit vectors.
+Their projected rotational vectors add to the total. Values use the
+energy, length and mass units of the supplied measurements. Each
+snapshot uses the same electronic observations for both alignments.
+With `--spring` and `--endpoint-kappa` set to the native coefficients,
+the report also gives the spring component tangent to each turning
+surface, the signed energy-restraint component along its normal, and
+their combined norm.
+
+```rst
+.. click:: rgpycrumbs.eon.lineb_alignment:main
+   :prog: rgpycrumbs eon lineb-alignment
    :nested: full
 ```
 
@@ -3041,237 +3405,166 @@ lets xyzrender choose a good view, while ASE-style strings such as
 
 Source: https://rgpycrumbs.rgoswami.me/tools/eon/plt_neb
 
-### Visualizing NEB Paths and Landscapes
+### Nudged elastic band paths and landscapes
 
-This tool generates both 1D NEB profiles and 2D NEB landscapes from eOn calculations. It supports energy or curvature plots, structure strips, OCI/MMF refinement-sample overlays, and evolution overlays from saved optimization history.
+Read a nudged elastic band (NEB) directly from a readcon-db corpus.
+Follow the [five-site example](https://rgpycrumbs.rgoswami.me/tutorials/neb-corpus) to make `cluster/readcon.db` or use the
+corpus from an eOn calculation.
 
-### Method
-
-The default `grad_matern` surface method uses gradient-enhanced interpolation on 2D RMSD projections.
-This approach is described in:
-
-- R. Goswami, "Two-dimensional RMSD projections for reaction path visualization and validation,"
-  _MethodsX_, p. 103851, Mar. 2026, doi: [10.1016/j.mex.2026.103851](https://doi.org/10.1016/j.mex.2026.103851).
-
-The method projects high-dimensional structures onto 2D RMSD coordinates (reactant distance `r` vs product distance `p`),
-then fits a smooth surface using energy values and their gradients for enhanced accuracy.
-
-### Usage
-
-To plot an energy profile:
-
-```shell
-rgpycrumbs eon plt-neb --plot-type profile -o neb_profile.pdf
+```bash
+rgpycrumbs eon plt-neb --corpus cluster/readcon.db --landscape-mode relief \
+    --surface-type grad_imq --fixed-scale --rbf-smoothing .075 \
+    --field-noise 0.00001 --color-by-id --contact-cutoff 1.32 \
+    --interactive-html pentamer.html -o pentamer.pdf
 ```
 
-To plot a 2D landscape:
+![Each site keeps its colour across the band, including the highest image at 0.623 eV.](/_figures/interactive/pentamer-web.png)
 
-```shell
+*Select the figure to turn the cluster and inspect the contacts.*
+
+Use `--landscape-mode atlas` for the plan and structures alone.
+Use `-o path.html` for a standalone interactive plot. The
+[three reference paths](https://rgpycrumbs.rgoswami.me/tutorials/neb-examples) show both projections alongside the structures.
+
+### Landscape coordinates
+
+Each image becomes a point at its root mean square deviation (RMSD) from the reactant and from the product.
+For stamped bands readcon-ops uses atom IDs. Choose `--alignment ira` to search for permutations with Iterative Rotations and Assignments (IRA).
+By default, `plt-neb` rotates this plane into a progress coordinate *s* from reactant to product and a distance *d* from the line between them.
+The method follows R. Goswami, "Two-dimensional RMSD projections for reaction path visualization and validation", *MethodsX* (2026), [doi:10.1016/j.mex.2026.103851](https://doi.org/10.1016/j.mex.2026.103851).
+
+The surface behind the band comes from the images of every iteration.
+The default `--surface-type rbf` fits a thin-plate spline to their energies.
+The `grad_` types, such as `grad_matern` and `grad_imq`, fit a Gaussian process (GP) to the energies and to gradients made from the force along the band.
+
+### Paired files from older eOn runs
+
+In a folder of eOn NEB output, with the `neb_*.dat` and `neb_path_*.con` files of each saved iteration:
+
+```bash
+rgpycrumbs eon plt-neb --plot-type profile -o neb_profile.pdf
 rgpycrumbs eon plt-neb --plot-type landscape -o neb_landscape.pdf
 ```
 
-To show the plot interactively without saving:
+Without `-o`, `plt-neb` opens the plot in a window instead of saving it.
+`--input-dat-pattern` and `--input-path-pattern` take other file patterns.
+`--start` and `--end` pick a slice of the sorted `.dat` files for the profile, with `--end` excluded.
+If that slice is empty, or no file matches the pattern, the profile stops with `No profile data files found in the requested start:end range`.
 
-```shell
-python -m rgpycrumbs.cli eon plt-neb --plot-type profile
+### Read a stored band
+
+The `--source hdf5` option reads a GPRidge band file. When the file
+also contains a gprn optimization trace, select the outer iteration
+with `--trace-step`. Omit it to draw the final band.
+
+```bash
+rgpycrumbs eon plt-neb --source hdf5 --input-h5 band.h5 --plot-type profile \
+  --strip-renderer spheres --plot-structures crit_points -o band.pdf
 ```
 
-### Library API
+The `spheres` backend draws the atoms as shaded spheres with an orthographic
+camera. It needs no display server. There are no sticks between the atoms.
+
+![Diels–Alder energy profiles with a strip of three structures drawn as spheres.](/_figures/rgpycrumbs/tutorial/gallery_spheres.png)
+
+*The same renderer on the eOn Diels–Alder example.*
+
+### Library interface
 
 ```python
-from rgpycrumbs.eon import plot_neb, plot
+from rgpycrumbs.eon import plot, plot_neb
 
-# Job files / patterns (same as CLI)
+# Job files, with the same settings as the command line
 plot_neb(
     plot_type="landscape",
     con_file="neb.con",
     surface_type="grad_imq",
     plot_structures="crit_points",
     output_file="neb_2d.pdf",
-    config="plot.toml",  # optional TOML
+    config="plot.toml",  # optional
 )
 
 # Live pyeonclient NEB after compute()
 plot(neb, plot_type="profile", output_file="1d.pdf")
 
-# Stamped ConFrame list (e.g. neb.path_frames())
+# ConFrame list from neb.path_frames()
 plot(frames, kind="neb", plot_type="profile", output_file="1d.pdf")
 ```
 
-Library calls enable `RGPYCRUMBS_AUTO_DEPS` automatically so `jax` (for
-`grad_imq` surfaces) and `xyzrender` (structure strips) resolve through
-`ensure_import` without declaring them in the host environment.
+The library calls turn on `RGPYCRUMBS_AUTO_DEPS` as the dispatcher does, unless it or `RGPKGS_AUTO_DEPS` is already set, or the rgpycrumbs configuration turns it off.
+With it on, `ensure_import` installs a missing `jax` for the gradient surfaces, or a missing `xyzrender` for structure strips, into the uv cache.
 
-### Prefer TOML for suite options
+### Plot files
 
-Use `--config plot.toml` for shared style, strip rendering, and surface-fit
-settings (`auto_thin`, `max_surface_points`). Those surface-fit knobs are
-**TOML-only** (default `auto_thin = false`). See [eOn plot TOML config](https://rgpycrumbs.rgoswami.me/tools/eon/plot_config).
+`--config plot.toml` reads settings from a plot file in Tom's Obvious, Minimal Language (TOML).
+Its `[shared]` section applies to `plt-neb`, `plt-min` and `plt-saddle`, and its `[neb]` section to `plt-neb` alone.
+Two surface-fit keys exist only in this file: `auto_thin`, off by default, and `max_surface_points`.
+With `auto_thin = true`, the fit takes at most `max_surface_points` points: the first, the last, and others evenly spaced between them.
+The plot still draws every point.
+[eOn plot TOML config](https://rgpycrumbs.rgoswami.me/tools/eon/plot_config) lists all the keys.
 
-```shell
-rgpycrumbs eon plt-neb --config plot.toml
-```
+### Key options
 
-### Key Options
+`rgpycrumbs eon plt-neb --help` lists every option with its default.
 
-| Option | Default | Description |
+| Option | Default | Effect |
 |---|---|---|
-| `--config` | (none) | TOML plot config (`[shared]` / `[neb]`) |
-| `--plot-type` | `profile` | `profile`, `landscape`, or `evolution` |
-| `--surface-type` | `grad_matern` | Surface fitting method for landscapes |
-| `--plot-mode` | `energy` | Plot `energy` or `curvature` |
-| `--energy-unit` | `eV` | Presentation unit: `eV`, `kcal/mol`, `kJ/mol` |
-| `--plot-structures` | `none` | Structure strip: `none`, `all`, `crit_points` |
-| `--strip-renderer` | `xyzrender` | Renderer backend for structure strips |
-| `--xyzrender-config` | `paton` | xyzrender preset for strip rendering |
-| `--rotation` | `auto` | Shared viewing rotation control |
-| `--perspective-tilt` | 0.0 | Small off-axis tilt to reveal occluded atoms |
-| `--ira-kmax` | 1.8 | Factor on the IRA basis cutoff |
-| `--mmf-peaks` | Off | Overlay OCI-NEB/RONEB refinement samples |
-| `--show-evolution` | Off | Fade earlier optimization bands behind final path |
+| `--plot-type` | `profile` | `profile` or `landscape` |
+| `--plot-mode` | `energy` | `energy` or `eigenvalue` |
+| `--surface-type` | `rbf` | Surface fit including `idw` for a bounded energy map |
+| `--support-radius` | unset | Fade the fit outside this distance in Å from the nearest sample |
+| `--project-path` / `--no-project-path` | on | Rotation into *s* and *d* |
+| `--rc-mode` | `path` | Reaction coordinate of the profile: `path`, `rmsd`, `index` or `mw` |
+| `--spline-method` | `hermite` | Profile curve: `hermite`, `spline` or `none` |
+| `--energy-unit` | `eV` | `eV`, `kcal/mol` or `kJ/mol` |
+| `--plot-structures` | `none` | Strip: `none`, `all` or `crit_points` |
+| `--strip-renderer` | `xyzrender` | `xyzrender`, `spheres`, `ase`, `solvis` or `ovito` |
+| `--rotation` | `auto` | Viewing rotation of the strip |
+| `--perspective-tilt` | `0.0` | Off-axis tilt of the strip, in degrees |
+| `--ira-kmax` | `1.8` | Factor on the IRA basis cutoff |
+| `--mmf-peaks` / `--no-mmf-peaks` | on with a `climb` movie | Refinement frames on the landscape |
+| `--show-evolution` | off | Earlier bands on the landscape |
 
-Dense-fit keys (`auto_thin`, `max_surface_points`) are **not** CLI flags; set them
-in the TOML file only.
+### Climbing-image refinement and band evolution
 
-### Troubleshooting
+The `--mmf-peaks` flag overlays the frames of a minimum-mode following (MMF) refinement on a landscape plot.
+It reads the `climb` or `climb.con` movie that eOn writes into the folder named by `--peak-dir`, which defaults to the current folder.
+Without either flag, the overlay turns on whenever that folder contains such a movie, and `--no-mmf-peaks` turns it off.
 
-#### "No .dat files found" error
-
-**Problem:** The script reports no input files matching the pattern.
-
-**Solution:**
-1. Verify the input pattern matches your files:
-
-   ```shell
-   ls neb_*.dat
-   ```
-
-2. Use the `--input-dat-pattern` flag to specify a custom pattern:
-
-   ```shell
-   python -m rgpycrumbs.cli eon plt-neb --input-dat-pattern "path/to/neb_*.dat"
-   ```
-
-#### "Index out of range" error
-
-**Problem:** The `--start` or `--end` indices are outside the available data range.
-
-**Solution:**
-1. Check available iterations:
-
-   ```shell
-   ls -1 neb_*.dat | wc -l
-   ```
-
-2. Adjust indices to be within range (0 to N-1 where N is the number of files)
-
-#### Plot appears empty
-
-**Problem:** The plot window opens but shows no data.
-
-**Solution:**
-1. Verify the .dat files contain valid energy data (column 2)
-2. Check that the energy values are not all identical
-3. Try with a smaller range first: `--start 0 --end 5`
-
-#### Force-corrected interpolation fails
-
-**Problem:** Hermite spline interpolation produces warnings or errors.
-
-**Solution:**
-1. Ensure you have at least 3 data points
-2. Check that force data (column 4 in .dat) is present
-3. The script falls back to raw lines if spline fails - this is expected behavior
-
-#### "Surface prediction produced no finite values for contourf"
-
-**Problem:** Gradient surface fit (often `grad_imq`) returns a non-finite grid on a
-dense observation cloud (many NEB or min force evaluations).
-
-**Solution:** In plot TOML set `auto_thin = true` (and optionally
-`max_surface_points = 64`) under `[shared]` or `[neb]`, then re-run with
-`--config`. Default remains off so behaviour is opt-in. See
-[eOn plot TOML config](https://rgpycrumbs.rgoswami.me/tools/eon/plot_config).
-
-### OCI-NEB/RONEB Options
-
-#### MMF Peak Overlay
-
-When eOn produces `peak{NN}_pos.con` files (from OCI-NEB mode-following), overlay them on the landscape:
-
-```shell
-rgpycrumbs eon plt-neb --plot-type landscape --mmf-peaks
+```bash
+rgpycrumbs eon plt-neb --plot-type landscape --mmf-peaks --peak-dir climb_run/ -o neb_mmf.pdf
 ```
 
-Peaks are auto-detected in the current directory. Use `--peak-dir` to specify an explicit path:
+`--show-evolution` draws the bands of the earlier iterations, from their `neb_path_*.con` files, behind the final band of a landscape plot.
 
-```shell
-rgpycrumbs eon plt-neb --plot-type landscape --mmf-peaks --peak-dir path/to/peaks/
+```bash
+rgpycrumbs eon plt-neb --plot-type landscape --show-evolution -o neb_evolution.pdf
 ```
 
-If the same directory also contains a metadata-rich `climb` / `climb.con`
-movie from the MMF refinement, the sampled dimer phase is overlaid too, with
-distinct inner markers on top of the shared dark point cloud.
+### Structure strips
 
-#### Band Evolution
+`--plot-structures crit_points` renders the reactant, the saddle point and the product in a strip under the plot, and `all` renders every image.
+Both read the structures from `--con-file`.
 
-Show how the NEB band evolves across optimization iterations (requires `write_movies=true` data):
-
-```shell
-rgpycrumbs eon plt-neb --plot-type landscape --show-evolution
+```bash
+rgpycrumbs eon plt-neb --plot-type profile --plot-structures crit_points --con-file neb.con \
+  --energy-unit kJ/mol -o neb_profile_strip.pdf
 ```
 
-Older bands appear with lower opacity; the final band is most visible.
+`--strip-renderer` picks the renderer, and [the rendering backends tutorial](https://rgpycrumbs.rgoswami.me/tutorials/rendering-backends) compares the backends.
+`--rotation auto`, the default, lets `xyzrender` orient each structure.
+A rotation in the style of ASE, such as `--rotation "0x,90y,0z"`, fixes one view for every renderer.
+`--perspective-tilt` tilts the view by a small angle, in degrees, so that atoms hidden behind others come into sight.
 
-### Structure Rendering
+### See also
 
-#### Rendering Backends
+- [Nudged elastic band visualization](https://rgpycrumbs.rgoswami.me/tutorials/neb-visualization), a worked example on eOn output
+- [Plotting saddle search trajectories](https://rgpycrumbs.rgoswami.me/tools/eon/plt_saddle)
+- [Plotting minimization trajectories](https://rgpycrumbs.rgoswami.me/tools/eon/plt_min)
 
-Four backends available via `--strip-renderer`:
+#### API reference
 
-| Backend | Install | Style |
-|---|---|---|
-| `xyzrender` (default) | `pip install xyzrender` | Ball-and-stick, paton preset |
-| `ase` | Built-in | Space-filling spheres |
-| `solvis` | `pip install solvis-tools` | PyVista ball-and-stick, transparent bg |
-| `ovito` | `pip install ovito` | OVITO off-screen |
-
-#### Viewing Angle
-
-`--rotation auto` (default) lets xyzrender auto-orient each structure. Use an
-ASE-style string such as `--rotation "0x,90y,0z"` to force the same manual
-orientation across all backends.
-
-#### Perspective Tilt
-
-`--perspective-tilt 8` applies a small Rodrigues off-axis rotation (8 degrees)
-to reveal atoms hidden by orthographic projection overlap. Useful for ring
-structures where H atoms hide behind carbons.
-
-#### Profile Structure Strips
-
-Profile plots also support structure strips. With `--plot-structures crit_points`
-the reactant, saddle, and product images are rendered below the profile instead
-of being inset on top of the curve:
-
-```shell
-rgpycrumbs eon plt-neb \
-  --plot-type profile \
-  --plot-structures crit_points \
-  --strip-renderer xyzrender \
-  --energy-unit kJ/mol \
-  -o neb_profile_strip.pdf
-```
-
-### See Also
-
-- [Plotting saddle search trajectories](https://rgpycrumbs.rgoswami.me/tools/eon/plt_saddle) for dimer/single-ended visualization
-- [Plotting minimization trajectories](https://rgpycrumbs.rgoswami.me/tools/eon/plt_min) for minimization visualization
-
-#### API Reference
-
-For developer details and source code see
-`rgpycrumbs.eon.plt_neb`.
+The module reference is `rgpycrumbs.eon.plt_neb`.
 
 ## `plt-saddle`
 
@@ -3401,9 +3694,9 @@ Source: https://rgpycrumbs.rgoswami.me/tools/eon/ptmdisp
 ### PTM Displacement
 
 Identifies atoms in a structure file that do not match a specified crystal
-structure (e.g., FCC) using Polyhedral Template Matching (PTM). It outputs the
-0-based indices of these defect atoms (e.g., interstitials), which is useful for
-filtering or setting up atom lists for the displacements used for eOn calculations.
+structure (e.g., FCC) using Polyhedral Template Matching (PTM). It prints the
+zero-based indices of the selected defects and their neighbours, for
+example to specify the atoms displaced in an eOn calculation.
 
 ```rst
 .. click:: rgpycrumbs.eon.ptmdisp:main
@@ -3440,12 +3733,48 @@ When that line names none, all three directions are periodic.
 The eon reader of the Atomic Simulation Environment (ASE) drops the flags of compressed `.con` files.
 The command takes those files as periodic along all three directions.
 
-#### Usage
+#### A vacancy and an interstitial in copper
 
-```rst
-.. command-output:: python -m rgpycrumbs.cli eon ptmdisp --help
-   :cwd: ../../
+Build a periodic cell of 256 atoms. Move atom 84 to the opposite side
+of the cell and split site 252 into two positions along the x axis.
+The extended XYZ file keeps the cell and its periodic directions.
+
+```python
+import numpy as np
+from ase.build import bulk
+from ase.io import write
+
+a = 3.6
+atoms = bulk("Cu", "fcc", a=a, cubic=True) * (4, 4, 4)
+vacancy = np.argmin(np.linalg.norm(atoms.positions - a, axis=1))
+site = np.argmin(np.linalg.norm(atoms.positions - 3*a, axis=1))
+center = atoms.positions[site].copy()
+atoms[site].position = center + [0.3*a, 0, 0]
+atoms[vacancy].position = center - [0.3*a, 0, 0]
+write("frenkel.xyz", atoms)
+print(vacancy, site)
 ```
+
+The two numbers printed by this example are zero-based. The first
+identifies the atom that moved. The second identifies its partner in
+the dumbbell. In a shell, ask for a picture of the selected atoms.
+
+```bash
+rgpycrumbs eon ptmdisp --selection-image copper.png frenkel.xyz
+rgpycrumbs eon ptmdisp --no-fcc-vacancy frenkel.xyz
+```
+
+![Two large orange copper atoms share a site among smaller teal neighbours.](/_figures/rgpycrumbs/gallery/copper.png)
+
+*The orange atoms fail the FCC template and survive the vacancy filter. The surrounding atoms lie within 5 Å of the defect centre. The picture uses the nearest periodic images of the selected atoms.*
+
+The first command prints 44 indices. Without the vacancy filter the
+centre shifts and the selection contains 62 atoms. The list includes
+neighbours so that they can move with the defect during a saddle search.
+
+Rendering the PNG requires a graphics context for OVITO. Omit
+`--selection-image copper.png` to get the same indices on a machine
+without a display.
 
 #### API Reference
 
@@ -3475,7 +3804,7 @@ For developer details, see the [ChemGP Helper Reference](https://rgpycrumbs.rgos
 
 Source: https://rgpycrumbs.rgoswami.me/tools/chemgp/plt_gp
 
-### CLI Reference
+### Command reference
 
 ```rst
 .. click:: rgpycrumbs.chemgp.plot_gp:cli
@@ -3485,75 +3814,73 @@ Source: https://rgpycrumbs.rgoswami.me/tools/chemgp/plt_gp
 
 ### Overview
 
-`plot-gp` reads HDF5 files produced by ChemGP (the Rust crate `chemgp-core`) and
-generates publication-quality PDF figures via `chemparseplot`.
+`rgpycrumbs chemgp plot-gp` draws figures from ChemGP output in HDF5 files, through `chemparseplot`.
+ChemGP is the Rust crate `chemgp-core`, and its examples write these files.
+Choose the subcommand by the quantity you want to inspect.
 
-| Subcommand | Plot type | Backend |
-|---|---|---|
-| convergence | Oracle calls vs force/energy | plotnine |
-| surface | 2D PES contour + NEB path overlay | matplotlib |
-| quality | GP surrogate progression (multi-panel) | matplotlib |
-| rff | RFF vs exact GP error (two-panel) | plotnine |
-| nll | MAP-NLL landscape in hyperparameter space | matplotlib |
-| sensitivity | 3x3 hyperparameter sensitivity grid | matplotlib |
-| trust | Trust region illustration (1D slice) | matplotlib |
-| variance | GP variance hatching on PES | matplotlib |
-| fps | FPS subset PCA scatter | plotnine |
-| profile | NEB energy profile across images | plotnine |
-| batch | TOML-driven batch figure generation | (all) |
+| Subcommand | Figure |
+|---|---|
+| convergence | Force or energy against oracle calls, on a log scale |
+| surface | Filled contours of a two-dimensional potential energy surface, with optional paths and points |
+| quality | Panels of the Gaussian process mean at growing training sizes |
+| rff | Energy and gradient errors of random Fourier features against their dimension |
+| nll | Contours of the negative log-likelihood over two log hyperparameters |
+| sensitivity | Grid of one-dimensional Gaussian process slices with confidence bands |
+| trust | Trust region on a one-dimensional slice |
+| variance | Potential energy surface with its high-variance regions hatched |
+| fps | Principal component scatter of the points that farthest point sampling keeps |
+| profile | Nudged elastic band energy profile against image index |
+| batch | Every figure of one plot list |
 
-### Common Options
+### Common options
 
-All single-plot subcommands accept:
+Every subcommand except `batch` takes:
 
-- **`--input` / `-i`**: Path to the HDF5 file (required)
-- **`--output` / `-o`**: Output PDF/PNG path (required)
-- **`--width`**: Figure width in inches (default varies by type)
-- **`--height`**: Figure height in inches (default varies by type)
-- **`--dpi`**: Resolution (default 300)
+- **`--input` / `-i`**: the HDF5 file, required
+- **`--output` / `-o`**: the output file, required
+- **`--width` / `-W` and `--height` / `-H`**: figure size in inches, 7.0 by 5.0 by default
+- **`--dpi`**: resolution in dots per inch, 300 by default
 
-### Single-Plot Usage
+### Usage
 
 ```bash
-# Convergence curve from a minimize run
 rgpycrumbs chemgp plot-gp convergence -i output/leps_minimize.h5 -o convergence.pdf
-
-# 2D surface with NEB path overlay
 rgpycrumbs chemgp plot-gp surface -i output/leps_neb.h5 -o surface.pdf
-
-# NLL landscape
 rgpycrumbs chemgp plot-gp nll -i output/leps_nll.h5 -o nll.pdf
 ```
 
-### Batch Mode
+### Batch mode
 
-Define a TOML config listing all plots, then generate them in one command:
+`batch` reads a list of figures from a file in Tom's Obvious, Minimal Language (TOML), with one `[[plots]]` table for each figure:
+
+```toml
+[[plots]]
+type = "convergence"
+input = "leps_minimize.h5"
+output = "convergence.pdf"
+```
 
 ```bash
 rgpycrumbs chemgp plot-gp batch --config figures.toml
 ```
 
-See the [batch tutorial](https://rgpycrumbs.rgoswami.me/tools/chemgp/batch_tutorial) for a worked example with
-a full TOML config.
+Each table names its subcommand in `type`.
+Its other keys pass on as options of that subcommand, so `clamp_lo = -5.0` turns into `--clamp-lo -5.0`.
+With click 8.3.1, the version in the pixi environments, every entry fails with `CliRunner.__init__() got an unexpected keyword argument 'mix_stderr'`, and the batch exits with status 1.
+Until that changes, run the subcommands one at a time.
+The [batch tutorial](https://rgpycrumbs.rgoswami.me/tools/chemgp/batch_tutorial) works through a longer plot list.
 
-### Energy Clamping
+### Energy clamping
 
-Surface and quality plots auto-detect clamping ranges from the filename:
+`surface`, `quality` and `variance` clip the energy range by the name of the input file.
+A name that contains `mb` gets the range from -200 to 50, and a name that contains `leps` gets -5 to 5.
+For other names, `quality` and `variance` fall back to -200 to 50, while `surface` leaves the range open.
+`surface` also takes `--clamp-lo` and `--clamp-hi`, and with either of them the file name no longer sets the range.
 
-- Files containing `mb` use `[-200, 50]`
-- Files containing `leps` use `[-5, 5]`
+### API reference
 
-Override with `--clamp-lo` and `--clamp-hi` flags on the subcommand, or
-`clamp_lo` / `clamp_hi` keys in the TOML config.
-
-### API Reference
-
-For developer details and source code see
-`rgpycrumbs.chemgp.plot_gp`.
-
-The plotting functions themselves live in
-[chemparseplot](https://chemparseplot.rgoswami.me) at
-`chemparseplot.plot.chemgp`.
+The command lives in `rgpycrumbs.chemgp.plot_gp`.
+The plotting functions themselves live in `chemparseplot.plot.chemgp` of [chemparseplot](https://chemparseplot.rgoswami.me).
 
 ## `batch`
 
@@ -4047,6 +4374,16 @@ profile's common isovalue in electrons per cubic Bohr.
 Atom annotations use the DejaVu Sans Mono font supplied with Matplotlib.
 Each structure also retains an SVG for vector reuse.
 
+Set `renderer = "vector"` under `[reactions]` to draw the bonding rows with
+`chemparseplot.plot.reaction.plot_bonding_atlas` instead. Every state of a
+row then shares one scale in points per angstrom, atom labels keep their
+point size at any figure width, and `reaction_geometries.pdf` holds no raster
+structure. The density figure still uses `xyzrender`. The vector renderer
+draws atlas rows only. `alignment = "mass"` fits the states of a reaction
+with mass weights, which keeps the heavy-atom frame in place when a hydrogen
+migrates; without it every atom has equal weight. `width` sets the figure
+width in inches (default 7.0).
+
 The output includes `reaction_geometries.pdf`, `reaction_density.pdf` and PNG
 copies, `bonds.csv` with distances and WBOs, and a manifest. Each numbered state
 directory retains the input XYZ, xTB control file, log, WBO table, cube and
@@ -4071,6 +4408,241 @@ uncertainty on its surrogate path, each divided by its own stopping
 threshold. The caption must keep these two quantities distinct.
 Input hashes are included in the comparison manifest.
 
+## Landfold plots
+
+Source: https://rgpycrumbs.rgoswami.me/tools/landfold/
+
+### Read the cells before fitting a surface
+
+The [LJ38 example](https://github.com/lode-org/landfold/tree/main/examples/cosmo-lj38) projects 3,451 structures onto a plane. Its
+`out/fes.csv` gives the coordinates, inverted occupancy and density
+of each cell. Run the following in `examples/cosmo-lj38` after
+`bash run.sh`. The file records the thermal scale of 0.168.
+
+```bash
+rgpycrumbs landfold plot-grid --input out/fes.csv --output grid.png \
+    --title 'LJ38   /   Transition-state sample'
+```
+
+![Two clusters of occupied cells with the probability along each axis in the margins.](/_figures/rgpycrumbs/gallery/grid.png)
+
+*The 80 by 80 grid has 1,208 occupied cells. The gaps show where there were no observations. The margins sum the density along each axis.*
+
+This sample contains transition states. Their frequency on this map
+depends on how the sample was constructed. The colours cannot tell us
+the equilibrium populations of the two minima.
+
+- Use `plot-grid` to inspect the cells directly. Add `--no-marginals`
+  for just the map or `--on free-energy` for the stored field.
+- Use [plot-fes](https://rgpycrumbs.rgoswami.me/tools/landfold/plot_fes) to interpolate between occupied cells.
+- Use [plot-energy](https://rgpycrumbs.rgoswami.me/tools/landfold/plot_energy) when each structure carries its own measured energy.
+
+The LJ38 data are adapted from Michele Ceriotti,
+[exercise 5, Statistical methods in atomistic computer simulations](https://github.com/lab-cosmo/sampling-tutorial/tree/bf9b1018215102021847ffb374706defbbe0c16e/ex5)
+(2019), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+#### Grid options
+
+```rst
+.. click:: rgpycrumbs.landfold.plot_grid:main
+   :prog: rgpycrumbs landfold plot-grid
+   :nested: full
+```
+
+## Energy along a path
+
+Source: https://rgpycrumbs.rgoswami.me/tools/landfold/plot_energy
+
+### Where does the barrier sit?
+
+Place the 22 structures of the Diels–Alder path by their root mean
+square distances (RMSDs) from the reactant and product. Rotate
+the plane so that progress from one endpoint to the other runs
+from left to right. The vertical axis measures departure from that line.
+
+![Measured energies rise to a gold peak at image 14 and descend steeply towards the product.](/_figures/rgpycrumbs/gallery/energy.png)
+
+*The highest measured energy is 0.788 eV above the reactant. The product lies 1.948 eV below it. The circles are observations. The colour between the circles is an estimate. Beyond the path, it shows the extrapolation.*
+
+#### Make the table
+
+Run the following from the root of [rgpycrumbs](https://github.com/HaoZeke/rgpycrumbs). The tutorial includes
+the structures in `neb_path_014.con` and the corresponding profile
+in `neb_014.dat`. Each image has the same atom order. Subtract the
+centroid and fit a proper rotation to each endpoint, keeping the
+handedness of the molecule.
+
+```python
+from pathlib import Path
+import numpy as np
+from chemparseplot.parse.eon.con_io import read_con_as_ase
+
+data = Path("docs/orgmode/tutorials/data/diels_alder")
+band = read_con_as_ase(data / "neb_path_014.con")
+xyz = np.array([a.get_positions() for a in band])
+xyz -= xyz.mean(axis=1, keepdims=True)
+
+
+def rmsd(reference):
+    # Fit a proper rotation with the same atom order in every image.
+    u, _, vt = np.linalg.svd(xyz.transpose(0, 2, 1) @ reference)
+    u[:, :, -1] *= np.linalg.det(u @ vt)[:, None]
+    error = xyz @ u @ vt - reference
+    return np.sqrt(np.mean(np.sum(error**2, axis=2), axis=1))
+
+
+_, length, energy, force = np.loadtxt(data / "neb_014.dat", skiprows=1, unpack=True)
+table = np.column_stack([rmsd(xyz[0]), rmsd(xyz[-1]), energy, force])
+np.savetxt("band.energy", table, header="x y energy f_para")
+np.savetxt("distance.dat", length)
+print(table.shape, table[energy.argmax()])
+```
+
+The file `band.energy` has one row per image. The first three
+columns are the two coordinates and the energy. The optional fourth
+and fifth columns hold the parallel force and optimisation step.
+For a grid of counts, use [plot-fes](https://rgpycrumbs.rgoswami.me/tools/landfold/plot_fes).
+
+#### Draw the observed range
+
+```bash
+rgpycrumbs landfold plot-energy --input band.energy --output energy.png \
+    --frame rmsd --method idw --clabel 'Energy (eV)'
+```
+
+Here `idw` assigns inverse-square distance weights to the measured
+energies. The weights are positive, so the estimate stays between
+the smallest and largest observations. A path constrains the
+energy close to its images.
+To estimate a barrier along that path, use the
+[one-dimensional profile](https://rgpycrumbs.rgoswami.me/tools/eon/plt_neb).
+
+The default `--frame rmsd` rotates the coordinates. Choose
+`--frame progress` for a table already in this orientation or
+`--frame landfold` for a sketch-map. The default `--method grad_imq`
+uses a gradient estimate along the projected tangent when forces
+are present. A projection can distort distances. Compare that fit
+against the energy markers, especially near sharp extrema.
+
+#### What changes when we include the forces?
+
+The file `distance.dat` preserves the cumulative length in the
+original molecular coordinates. Use it to convert the parallel
+force into a slope on the plane. The median separation of adjacent
+images sets the length scale in this example. Hold it fixed across
+fits to make the errors comparable.
+
+```bash
+rgpycrumbs landfold plot-energy --input band.energy --output forces.png \
+    --frame rmsd --method grad_imq --path-length distance.dat \
+    --clabel 'Energy (eV)' --fit-report --no-optimize \
+    --rbf-smooth 0.07196129001560407 --smoothing 0.0001
+```
+
+![Energy across the whole plane with measured images and three dashed contours of increasing relative variance away from the band.](/_figures/rgpycrumbs/gallery/forces.png)
+
+*The fit extends across the plane. The contours at 0.05, 0.50 and 0.95 trace the relative variance of the Gaussian process. The outermost lines delimit regions where the model has little information about the energy.*
+
+The JSON report gives the number of observations and the mean
+and maximum absolute residuals in the input energy units. The
+largest residual is 0.63 meV. Withhold the energy and force at
+image 14 and the same fit underestimates its energy by 730 meV.
+
+![Image 14 lies above both predictions. Over twenty trials, the mean absolute errors are 193.6, 121.5, 31.4 and 18.9 meV for IDW, gradient IMQ, PCHIP and Hermite respectively.](/_figures/chemparseplot/holdouts-web.png)
+
+*Every bar represents one omitted energy. A bar below the line means that the estimate was too low. The gold strip marks image 14.*
+
+The [comparison in chemparseplot](https://chemparseplot.rgoswami.me/howto/create_energy_representation) repeats this experiment at each
+interior image and gives the script and the individual errors.
+
+#### From Python
+
+```python
+from chemparseplot.parse.representation import load_energy_table
+from chemparseplot.plot.representation import plot_energy
+
+path = load_energy_table("band.energy", frame="rmsd")
+fig = plot_energy(path, method="idw", clabel="Energy (eV)")
+fig.savefig("energy.pdf", bbox_inches="tight")
+```
+
+```rst
+.. click:: rgpycrumbs.landfold.plot_energy:main
+   :prog: rgpycrumbs landfold plot-energy
+   :nested: full
+```
+
+## Interpolating occupied cells
+
+Source: https://rgpycrumbs.rgoswami.me/tools/landfold/plot_fes
+
+### Where are the observations?
+
+Start with `out/fes.csv` from the [Landfold grid example](https://rgpycrumbs.rgoswami.me/tools/landfold/).
+For each occupied cell, convert the density relative to the most
+populated cell to an energy scale. At the maximum this quantity
+is zero. A cell with half that density has a cost of `kT ln(2)`.
+
+```bash
+rgpycrumbs landfold plot-fes --input out/fes.csv --output density.png \
+    --method idw --show-pts --fit-report \
+    --clabel 'Occupancy cost (reduced units)'
+```
+
+![Circles outline two groups of measured cells. The lowest occupancy cost lies in the denser group on the right.](/_figures/rgpycrumbs/gallery/density.png)
+
+*Each circle marks an occupied cell. The background uses an inverse-distance fit to 300 representative cells. Between the two groups the colour shows a prediction.*
+
+The JSON report compares the fitted field with all 1,208 occupied
+cells. The mean absolute discrepancy is 0.059 in reduced units.
+
+The input here is a transition-state sample. A gap in the observations
+cannot establish a free-energy barrier. Compare the interpolation
+with the native cells from `plot-grid`. For the energy of an individual
+configuration, see [plot-energy](https://rgpycrumbs.rgoswami.me/tools/landfold/plot_energy).
+
+Data adapted from Michele Ceriotti,
+[exercise 5, Statistical methods in atomistic computer simulations](https://github.com/lab-cosmo/sampling-tutorial/tree/bf9b1018215102021847ffb374706defbbe0c16e/ex5)
+(2019), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+#### Reading the grid
+
+- The default `--on density` evaluates the negative logarithm of
+  relative density multiplied by the thermal scale. `--kt` overrides
+  the value in the CSV header. Older files without that field use 1.
+- Choose `--on free-energy` for the stored `F` values, including the
+  effect of any clipping applied by Landfold.
+- The density floor defaults to 0.006 times the maximum. Use `--fmax`
+  to exclude values at or above a threshold from the fit.
+- The default fit samples up to 300 cells by farthest-point selection.
+  Use `--no-auto-thin` to retain every cell. The markers, colour scale
+  and residuals include the full set of retained observations.
+- The default `grad_imq` uses finite differences along each axis.
+  Where a grid has isolated cells with no usable neighbours, the
+  plot falls back to a fit using values alone.
+
+#### From Python
+
+```python
+from chemparseplot.parse.landfold import load_fes_csv
+from chemparseplot.plot.landfold import plot_fes
+
+grid = load_fes_csv("out/fes.csv")
+fig = plot_fes(grid, method="idw", show_pts=True)
+fig.savefig("density.pdf", bbox_inches="tight")
+```
+
+The same function accepts the `landfold.fes.v1` result from
+`fes_xy_result`. A raw two-column projection needs binning with
+`landfold fes` first. The CSV lists `x y F rho` with x changing
+fastest. Use `--csv-metadata` to record the thermal scale and bin counts.
+
+```rst
+.. click:: rgpycrumbs.landfold.plot_fes:main
+   :prog: rgpycrumbs landfold plot-fes
+   :nested: full
+```
+
 ## ORCA Tools
 
 Source: https://rgpycrumbs.rgoswami.me/tools/orca/
@@ -4088,8 +4660,9 @@ Source: https://rgpycrumbs.rgoswami.me/tools/orca/generate_orca_input
 #### Usage
 
 ```rst
-.. command-output:: python -m rgpycrumbs.cli orca generate-orca-input --help
-   :cwd: ../../
+.. click:: rgpycrumbs.orca.generate_orca_input:main
+   :prog: rgpycrumbs orca generate-orca-input
+   :nested: full
 ```
 
 #### Reference
@@ -4126,6 +4699,83 @@ gives the native rate convention. A centred difference provides a separate
 check on the discrete time-translation factor. The absolute rate uses the
 finite-bead harmonic reactant partition and the orbit-to-reactant inertia
 ratio. The comparison reads the native rate only after the reconstruction.
+
+## Physical ORCA launches along an instanton orbit
+
+Source: https://rgpycrumbs.rgoswami.me/tools/orca/orbit_launches
+
+A native eOn run with persistent caching records every requested ring
+gradient in its readcon orbit and every ORCA subprocess in its launch
+directory. To determine how many of those requests reached ORCA, provide
+the optimized image band, the full orbit, the native job ledger and a tar
+archive of the launches. Each archive directory must preserve its original
+input timestamp and contain `input.inp` and `launch.json`.
+
+```shell
+rgpycrumbs orca orbit-launches lineb.con lineb-orbit.con native.json \
+  engrad-launches.tgz > orbit-launches.json
+```
+
+The audit checks species order, one normally terminated SCF and EnGrad per
+launch, and the complete central Cartesian displacement stencil for the
+image Hessians. The ORCA input coordinates identify each launch within
+their printed decimal precision. The audit walks every saved bead in order because fixed-decimal readcon
+coordinates can round distinct callback inputs to the same value. The
+reported distinct count describes the coordinates read from the file. Each physical launch is assigned to the
+path, Hessian, central ring or output part of the job.
+
+For a rate job seeded from a path-only cache, pass the path-only ORCA
+archive with `--inherited-launches`. Its input decks can account for a
+ring geometry served from the inherited cache. The report records its
+checksum and counts the rate job's physical launches separately.
+
+The separate reflection estimate holds every outward bead and both turns
+fixed and uses the corresponding outward coordinates exactly on the
+return leg. The changed launch count is a prediction about a cold run
+under that assumption. Analysis of the archived data makes no additional
+surface requests.
+
+```rst
+.. click:: rgpycrumbs.orca.orbit_launches:main
+   :prog: rgpycrumbs orca orbit-launches
+   :nested: full
+```
+
+## Measured gradients on an LI image band
+
+Source: https://rgpycrumbs.rgoswami.me/tools/orca/band_observations
+
+An eOn LI image band records its energy and geometry for each image.
+To recover the corresponding gradient, supply the readcon band, the
+native job summary and an archive of the ORCA launches. Each launch
+contains `input.inp`, `output.engrad` and `launch.json`. An inherited
+cache can carry observations from another run. Use `--inherited` to
+supply its archive.
+
+```shell
+rgpycrumbs orca band-observations lineb.con engrad-launches.tgz \
+  --native native.json --hartree-ev 27.211386245988 \
+  --bohr-angstrom 0.529177210903 \
+  --write-observations images.jsonl > matches.json
+```
+
+Use the unit conversions of the native electronic backend. Each JSONL
+record carries one matched energy and gradient in image order. The
+report identifies every candidate by input and EnGrad checksum, verifies
+the element order and output coordinates, and reports the spread among
+matching gradients. When available, the match from the native output
+phase identifies the physical observation for the saved image.
+
+For a two-sided seed with retained path images, also supply
+`--initial-band seed.con --width-fraction 0.001` using the fraction set
+in the native run. The command locates measured crossings on the two
+terminal chords, resamples the intervening seed in mass-weighted arc
+length, and identifies the uninterrupted sequence of physical launches
+for its interior images. It derives the absolute momentum width from
+their measured maximum energy above the tunneling target. The result
+includes the launch identities and distance between reconstructed and
+measured coordinates. A cache that already serves these initial
+interiors can leave too little evidence to identify that sequence.
 
 ## Geometry processing
 
@@ -4611,13 +5261,12 @@ Source: https://rgpycrumbs.rgoswami.me/tools/surrogate/
    - the final path (coloured by the surrogate energy), the climbing image
      (ring) and the saddle the search reports (gold star, "certified" when the
      cell passed).
-   The surface is a fresh GP fit to the oracle energies and the in-plane gradient
-   components in the reduced (s, d) plane; it is not the search's own model,
-   which the record does not store. Where the relative variance is above
-   `--landscape-fade-variance` (default 0.95, the outermost labelled contour)
-   the surface is faded to the background, so no confident surface is drawn
-   where nothing was evaluated; 1 keeps all of it. Use `--title`, `--font` and `--font-dir` as for the
-   other panels.
+   The plot fits a GP to the recorded oracle energies and the in-plane
+   gradients in the reduced (s, d) plane. The search record omits the
+   original model. The plot shows the entire fit. Dashed contours mark
+   relative predictive variance across this grid. The observations show
+   where a measurement underlies that fit. Use `--title`, `--font` and
+   `--font-dir` as for the other panels.
 
 #### Structure strip
 
@@ -5025,9 +5674,12 @@ Source: https://rgpycrumbs.rgoswami.me/tools/prefix/delete_packages
 
 #### Usage
 
-```rst
-.. command-output:: python -m rgpycrumbs.cli prefix delete-packages --help
-   :cwd: ../../
+Inspect the matching files on a channel you manage. Keep `--dry-run`
+on to preview the selection. The preview needs no API key.
+
+```bash
+rgpycrumbs prefix delete-packages --channel my-channel \
+    --package-name example --version-regex '^1\.2\.3$' --dry-run
 ```
 
 #### API Reference
@@ -5161,7 +5813,7 @@ Pint object for unit-aware calculations.
 #### See Also
 
 - [FAQ](https://rgpycrumbs.rgoswami.me/howto/faq)
-- [Tutorials](https://rgpycrumbs.rgoswami.me/tutorials/)
+- [Molecular landscapes](https://rgpycrumbs.rgoswami.me/tutorials/molecular-atlas)
 - [Lazy Import Pattern](https://rgpycrumbs.rgoswami.me/dev/lazy_imports)
 
 ### auto_thin
@@ -5181,6 +5833,20 @@ passed as `surface_fit=` to `plot_landscape_surface`.
 Declarative eOn plot config for `plt-neb`, `plt-min`, and `plt-saddle`
 (`--config`). Shared style under `[shared]`; command inputs under
 `[neb]` / `[min]` / `[saddle]`.
+
+### Energy representation
+
+MethodsX landscape: metric plane (RMSD `(r, p)`, rotated `(s, d)`, or
+landfold `(s1, s2)`) plus potential energy and optional `F_parallel`
+synthetic gradients. Dispatch: `rgpycrumbs landfold plot-energy`.
+
+### landfold.fes.v1
+
+Versioned landfold free-energy result: bin centres `x` / `y`, arrays
+`free_energy` and `density` shaped `(ny, nx)`, plus `kt`. Produced by
+`fes_xy_result` or `landfold fes --csv`. chemparseplot
+`parse.landfold` loads it; `plot.landfold.plot_fes` fits the NEB GP
+landscape. Dispatch: `rgpycrumbs landfold plot-fes`.
 
 ## rgpkgs stable public API
 
@@ -5654,6 +6320,65 @@ The following projects use `rgpycrumbs` as a dependency or tool.
 - **[python_dissemination_workbench](https://github.com/HaoZeke/python_dissemination_workbench)**: Teaching materials referencing `rgpycrumbs`
   as a helper utility example.
 
+## Usage & Adoption Statistics
+
+Source: https://rgpycrumbs.rgoswami.me/stats
+
+Public, aggregate adoption and distribution metrics for `rgpycrumbs` are refreshed automatically each week from public registry and scholarly APIs.
+Machine-readable snapshot (including longitudinal history): [stats.json](https://rgpycrumbs.rgoswami.me/_static/stats.json).
+
+> **Note:** **Privacy guarantee**: `rgpycrumbs` contains **zero** runtime telemetry and never phones home. All figures below come exclusively from public package registries (PyPI, conda-forge), GitHub, Zenodo, and cookieless Antics documentation aggregates.
+
+```rst
+.. list-table:: Adoption Summary
+   :header-rows: 1
+   :widths: auto
+
+   * - Metric
+     - Value
+     - Scope
+   * - **Total Downloads**
+     - **11,289**
+     - PyPI + conda-forge + GitHub + Zenodo
+   * - **GitHub Community**
+     - **4 stars | 0 forks**
+     - 33 releases (v1.15.0)
+   * - **Scholarly Citations**
+     - **0**
+     - 1 tracked DOI(s)
+   * - **Distribution Channels**
+     - **3 channels**
+     - PyPI + conda-forge + GitHub + Zenodo
+```
+
+![Bar chart of rgpycrumbs cumulative downloads by distribution channel](/_static/adoption_summary.svg)
+
+*Cumulative tracked downloads as of 2026-12-13 UTC (updated weekly via GitHub Actions).*
+
+### Package Registries & Releases
+
+| Channel | Package / Artifact | Latest | Total Downloads | Recent / Notes |
+|---|---|---|---|---|
+| [PyPI](https://pypi.org/project/rgpycrumbs/) | `rgpycrumbs` | `1.15.0` | 8,805 | 817 (30d), 63 releases |
+| [conda-forge](https://anaconda.org/conda-forge/rgpycrumbs) | `rgpycrumbs` | `1.15.0` | 2,327 | 7 versions (noarch) |
+| [GitHub Releases](https://github.com/HaoZeke/rgpycrumbs/releases) | `Release assets & installers` | `v1.15.0` | 112 | 33 tagged releases |
+
+### Scholarly Impact & Reproducibility Archives
+
+| Source | Identifier | Citations / Downloads | Views / Notes |
+|---|---|---|---|
+| rgpycrumbs (Zenodo) | [doi:10.5281/zenodo.18529798](https://doi.org/10.5281/zenodo.18529798) | 0 (Crossref) / 0 (OpenAlex) | paper |
+| Zenodo Concept Archive | [doi:10.5281/zenodo.18529798](https://doi.org/10.5281/zenodo.18529798) | 45 unique downloads | 745 unique views all versions |
+
+### Documentation Traffic
+
+Documentation pages on `rgpycrumbs.rgoswami.me` use cookieless, privacy-respecting [Antics](https://antics.turtletech.us/) analytics. View the live read-only public dashboard: [Antics public dashboard](https://antics.turtletech.us).
+
+### Updating These Statistics
+
+This page and `docs/source/_static/stats.json` are regenerated automatically each week by `.github/workflows/update_stats.yml` using `TurtleTech-ehf/meerkat`.
+Last updated: **2026-12-13T17:06:59Z**.
+
 ## Contributing to `rgpycrumbs`
 
 Source: https://rgpycrumbs.rgoswami.me/contributing/
@@ -5740,61 +6465,41 @@ Every new tool documentation should follow this approximate structure:
   (e.g., eOn config snippets).
 - **API Reference**: A link to the developer source documentation.
 
-### Verifying Changes
+### Rebuild the illustrated manual
 
-While the build happens automatically, you should verify the rendered output
-to ensure your Org-mode syntax translates correctly to Sphinx.
-
-#### Pull Request Previews
-
-Every Pull Request triggers an automated build. Once completed, a bot posts a
-comment with a link to a **live preview**.
-
-- **Review checklist**: You must check this preview before requesting a  review.
-  Pay close attention to cross-references and table rendering.
-
-#### Local Build
-
-If you need to verify changes locally before pushing:
-
-```shell
-pixi run docbld
-```
-
-The build fails on any Sphinx warning.
-`sphinxbld` runs `sphinx-build -W --keep-going`, which lists every warning before it fails.
-Outputs to `docs/build/`, served with:
+The reader sees a local copy of each figure. The build downloads just
+the files listed in `docs/figures.pin` from a fixed revision of the
+[figure collection](https://huggingface.co/datasets/HaoZeke/plot-docs). It checks every SHA-256 digest. The source of a
+figure is the plotting script and its inputs. Keep its PNG, SVG and
+PDF outputs in the collection.
 
 ```bash
-python -m http.server -d docs/build
-# visit localhost:8000 in the browser
+pixi run -e docs docbld
+uv run --no-project python docs/fetch_figures.py --output docs/source/_figures --offline
+uv run --no-project python -m http.server -d docs/build
 ```
 
-For a clean rebuild:
+The second command checks the cached figures with the network disabled
+for the fetcher. Open [the manual](http://localhost:8000/) to inspect the plots. The build treats
+Sphinx warnings as errors and checks each HTML page for missing local
+links, broken images, invalid anchors and exposed Org or Sphinx markup.
+
+To replace a plot, reproduce it with the corresponding generator. The
+tutorial generators write to `docs/generated/`. Inspect the output at
+the width of a phone and at print size. Upload the figure to the
+collection and update the revision and the matching digest in the pin
+file. Keep the descriptive alternative text next to the figure in Org.
+
+### README and branches
+
+Edit `readme_src.org` and export it with Emacs. Commit both files on
+the same branch. The README check compares the export to the tracked
+copy. Readers on `main` see the documentation for that branch.
+Development changes go to `develop`.
 
 ```bash
-pixi run docdel
+bash scripts/org_to_md.sh readme_src.org README.md
 ```
-
-### README and Branch Structure
-
-The `README.md` is generated from `readme_src.org` via Emacs batch export.
-`scripts/org_to_md.sh` runs the export and loads `scripts/org_to_md.el`.
-That file writes each list with one space after the bullet, the layout [snapper](https://github.com/TurtleTech-ehf/snapper) accepts.
-It also writes code blocks between backtick fences and tables as pipe tables.
-
-- **Pre-commit hook**: A `prek` hook (`gen-readme`) regenerates `README.md`
-  whenever `readme_src.org` is staged. Requires `emacs`; skips silently if
-  unavailable.
-- **CI workflow**: The `Generate README` workflow pushes the rendered
-  `README.md` and `branding/` assets to the orphan `readme` branch on every
-  push to `main` that touches `readme_src.org`.
-- **Authoritative copy**: The `readme` branch is the GitHub default and always
-  holds the latest rendered README. The copy on `main` is a local convenience;
-  the `readme` branch is the source of truth for what GitHub displays.
-
-All source code and development happens on `main`. The `readme` branch should
-never be edited directly.
 
 ### Release notes and changelog
 
@@ -6097,7 +6802,7 @@ This section contains technical documentation for developers working on rgpycrum
 
 ### Quick Start for Developers
 
-#### Setup Development Environment**
+#### Setup Development Environment
 
 ```bash
 git clone https://github.com/HaoZeke/rgpycrumbs
@@ -6105,7 +6810,7 @@ cd rgpycrumbs
 uv sync --all-extras
 ```
 
-#### Run Tests**
+#### Run Tests
 
 ```bash
 uv run pytest -m pure  # Pure Python tests
@@ -6113,7 +6818,7 @@ uv run pytest -m interpolation  # Tests requiring scipy
 uv run pytest -m surfaces  # Tests requiring jax
 ```
 
-#### Add New CLI Command**
+#### Add New CLI Command
 
 1. Create script in `rgpycrumbs/<module>/cli_<name>.py`
 2. Add PEP 723 header with dependencies
@@ -6125,7 +6830,7 @@ See [CLI Architecture](https://rgpycrumbs.rgoswami.me/dev/cli_architecture) for 
 ### Related
 
 - [Main Documentation](https://rgpycrumbs.rgoswami.me/)
-- [Tools Documentation](https://rgpycrumbs.rgoswami.me/tools/)
+- [Tools Documentation](https://rgpycrumbs.rgoswami.me/tutorials/cli-command-atlas)
 - [GitHub Repository](https://github.com/HaoZeke/rgpycrumbs)
 
 ## Best Practices
@@ -6199,7 +6904,7 @@ with ThreadPoolExecutor(max_workers=4) as executor:
 #### See Also
 
 - [Contributing Guidelines](https://rgpycrumbs.rgoswami.me/dev/contributing)
-- [How-to Guides](https://rgpycrumbs.rgoswami.me/howto/)
+- [Testing guide](https://rgpycrumbs.rgoswami.me/howto/dev_testing)
 
 ## CLI Architecture
 
@@ -6342,7 +7047,7 @@ All new features need:
 #### See Also
 
 - [Best Practices](https://rgpycrumbs.rgoswami.me/dev/best_practices)
-- [How-to Guides](https://rgpycrumbs.rgoswami.me/howto/)
+- [Testing guide](https://rgpycrumbs.rgoswami.me/howto/dev_testing)
 
 ## Lazy Import Pattern
 
@@ -6605,7 +7310,7 @@ from rgpycrumbs.interpolation import spline_interp
 
 - [CLI Architecture](https://rgpycrumbs.rgoswami.me/dev/cli_architecture) - How lazy imports work in PEP 723 scripts
 - [Test Requirements](https://rgpycrumbs.rgoswami.me/contributing/test_requirements) - Testing optional dependencies
-- [Tools Documentation](https://rgpycrumbs.rgoswami.me/tools/) - Tools using lazy imports
+- [Tools Documentation](https://rgpycrumbs.rgoswami.me/tutorials/cli-command-atlas) - Tools using lazy imports
 
 ### Library plot path
 
@@ -6868,72 +7573,81 @@ Apply the same pattern for pyvista, ovito, and any other optional dep.
 
 Source: https://rgpycrumbs.rgoswami.me/explanation/citation
 
-### How to Cite rgpycrumbs
+### Cite the software
 
-If you use rgpycrumbs in your research, please cite the relevant papers based on functionality used.
+Record the release and the command or function that produced the result.
+Rohit Goswami's [rgpycrumbs software record](https://doi.org/10.5281/zenodo.18529798) covers all releases.
+The repository supplies a [machine-readable citation](https://github.com/HaoZeke/rgpycrumbs/blob/main/CITATION.cff).
+If the workflow also uses chemparseplot, include
+[its software record](https://doi.org/10.5281/zenodo.18529752).
 
-#### Software Citation
+For a calculation, keep the input, launcher arguments and resolved environment.
+The following papers describe specific parts of a workflow. Choose the
+ones that apply to the calculation and its analysis.
 
-cite:[goswami2024rgpycrumbs]
+#### Reaction paths
 
-#### Visualization Methods
+- For a path drawn in terms of its distances from both endpoints, cite
+  R. Goswami, [Two-Dimensional RMSD Projections for Reaction Path Visualization and Validation](https://doi.org/10.1016/j.mex.2026.103851) (*MethodsX*, 2026).
+  The rotation separates reaction progress from departure along the
+  perpendicular axis.
+- For a climbing image refined with Hessian information, cite
+  R. Goswami and coauthors, [Enhanced Climbing Image Nudged Elastic Band Method with Hessian Eigenmode Alignment](https://doi.org/10.3389/fchem.2026.1807063) (*Frontiers in Chemistry*, 2026).
+  Parsing the output of an ordinary band alone does not imply this refinement.
 
-When using 2D reaction valley projection (landscape visualization, `grad_imq`, `grad_matern`, Nystrom approximation):
+#### Gaussian processes
 
-cite:[goswami2026valley]
+- For saddle searches accelerated with a Gaussian process, see
+  R. Goswami and coauthors, [Efficient Implementation of Gaussian Process Regression Accelerated Saddle Point Searches with Application to Molecular Reactions](https://doi.org/10.1021/acs.jctc.5c00866) (*Journal of Chemical Theory and Computation*, 2025).
+- For selection of the training set during the search, see
+  R. Goswami and H. Jónsson, [Adaptive Pruning for Increased Robustness and Reduced Computational Overhead in Gaussian Process Accelerated Saddle Point Searches](https://doi.org/10.1002/cphc.202500730).
 
-The method maps NEB trajectories onto a two-dimensional projection defined by
-permutation-corrected RMSD from reactant and product configurations, with a
-rotated coordinate frame decomposing into reaction progress (`s`) and orthogonal
-deviation (`d`).
+#### Comparing algorithms
 
-#### NEB Methods
+For a hierarchical analysis of performance across test problems, cite
+R. Goswami, [Bayesian Hierarchical Models for Quantitative Estimates for Performance Metrics Applied to Saddle Search Algorithms](https://doi.org/10.1063/5.0283639) (*AIP Advances*, 2025).
+Keep the number of force evaluations separate from the number of iterations.
 
-When using NEB orchestration or enhanced CI-NEB:
+#### Simulation and data formats
 
-cite:[goswami2026neb]
+- For ORCA, follow the [citation instructions](https://www.faccts.de/docs/orca/5.0/tutorials/first_steps/howtocite.html) for the version and methods
+  used. For ORCA 5, see [F. Neese's software update](https://doi.org/10.1002/wcms.1606) (2022).
+- For eOn, see S. T. Chill and coauthors,
+  [EON software for long time simulations of atomic scale systems](https://doi.org/10.1088/0965-0393/22/5/055002) (2014),
+  and the [references for the selected method](https://github.com/TheochemUI/eOn).
+- For atomistic models or tensors exchanged through Metatomic and Metatensor,
+  see F. Bigi and coauthors, [Metatensor and Metatomic: Foundational Libraries for Interoperable Atomistic Machine Learning](https://doi.org/10.1063/5.0304911) (*The Journal of Chemical Physics*, 2026).
 
-Enhanced Climbing Image NEB method with Hessian eigenmode alignment.
+#### Papers behind the figures
 
-#### Gaussian Process Methods
+Use the software citation for the command you ran. Search the OokCite
+collection for the method used to make each plot. In particular, search for
+`RMSD` to find the two-dimensional projection and for `climbing` to find
+the band algorithm. Select the papers you used to export their BibTeX.
 
-When using surface fitting, GP models, or saddle search acceleration:
-
-cite:[goswami2025gpr goswami2025pruning]
-
-- GPR-accelerated saddle point searches (JCTC 2025)
-- Adaptive pruning for robustness (ChemPhysChem 2025)
-
-#### Statistical Analysis
-
-When using Bayesian hierarchical models for performance analysis:
-
-cite:[goswami2025bayesian]
-
-#### Combined Citation
-
-cite:[goswami2024rgpycrumbs goswami2026valley goswami2026neb goswami2025gpr goswami2025pruning goswami2025bayesian]
-
-#### Acknowledgments
-
-```text
-Computational workflows used rgpycrumbs (https://github.com/HaoZeke/rgpycrumbs).
-Surface fitting employed the 2D reaction valley projection method [cite:@goswami2026valley].
-NEB calculations used enhanced CI-NEB [cite:@goswami2026neb]. Gaussian process
-acceleration followed [cite:@goswami2025gpr @goswami2025pruning].
+```rst
+.. ookcite-cite::
+   :cff: ../../CITATION.cff
+   :collection: eon
 ```
 
-#### Related Software
+```rst
+.. ookcite-collection:: eon
+   :title: eOn and reaction paths
+   :group: year
+   :facets: true
+```
 
-##### metatensor/metatomic
-
-cite:[bigiMetatensorMetatomicFoundational2026]
+```rst
+.. ookcite-bib:: eon
+   :collapsed: true
+```
 
 #### See Also
 
-- [Reference](https://rgpycrumbs.rgoswami.me/reference/)
-- [Tutorials](https://rgpycrumbs.rgoswami.me/tutorials/)
-- [Lazy Import Pattern](https://rgpycrumbs.rgoswami.me/explanation/dev/lazy_imports)
+- [Python module guide](https://rgpycrumbs.rgoswami.me/tutorials/module-atlas)
+- [Molecular landscapes](https://rgpycrumbs.rgoswami.me/tutorials/molecular-atlas)
+- [Lazy Import Pattern](https://rgpycrumbs.rgoswami.me/dev/lazy_imports)
 
 ## Skill: rgpycrumbs-add-tool
 
