@@ -99,7 +99,9 @@ class GradientRQ(BaseGradientSurface):
 
         if optimize:
             start_noise = starting_noise(smoothing, K_init)
-            x0 = jnp.log(jnp.array([init_ls, init_alpha, start_noise]))
+            # The likelihood uses the configured optimizer precision for all
+            # three parameters, even on a single-precision coordinate grid.
+            x0 = jnp.log(jnp.array([init_ls, init_alpha, start_noise], dtype=float))
 
             def loss_fn(log_p):
                 return negative_mll_rq_grad(log_p, self.x, self.y_flat, self.D_plus_1)
