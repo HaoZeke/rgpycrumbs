@@ -8,6 +8,20 @@
   ~chemparseplot.plot.qmcpack~ and the parsers in ~chemparseplot.parse.qmcpack~.
   The commands read files, call one function per figure, and save PNG, PDF or
   SVG.
+The traces align 32 local energies with the walker population. A production estimate requires equilibration and an estimate of autocorrelation. Read the trace with ~chemparseplot.parse.qmcpack.scalars.parse_dmc_dat~.
+
+#+begin_export rst
+.. figure:: /_figures/atlas/diffusion-web.png
+   :alt: Aligned QMCPACK traces of local energy and the walker population over 32 recorded steps.
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/diffusion.pdf
+#+end_export
+
+[[file:../../tutorials/molecular-atlas.org][Reproduce the plate]] with the example data.
+
+#+begin_src bash
+uv run --script examples/plot_atlas/render.py --scene diffusion --output figures
+#+end_src
+
   #+BEGIN_EXPORT rst
   .. versionadded:: 1.15.0
   #+END_EXPORT

@@ -4,6 +4,20 @@
 * Geometry Helpers
   These tools provide visualization and bonding analysis.
 
+The sixty sites share ninety edges. The twelve pentagons and twenty hexagons close the carbon cage. Use ~chemparseplot.plot.rings.ring_report~ to count the rings.
+
+#+begin_export rst
+.. figure:: /_figures/atlas/cage-web.png
+   :alt: The 12 gold pentagons and 20 teal hexagons of a rotating carbon cage.
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/cage.pdf
+#+end_export
+
+[[file:../../tutorials/molecular-atlas.org][Reproduce the plate]] with the example data.
+
+#+begin_src bash
+uv run --script examples/plot_atlas/render.py --scene cage --output figures
+#+end_src
+
 #+BEGIN_EXPORT rst
 .. toctree::
    :maxdepth: 2

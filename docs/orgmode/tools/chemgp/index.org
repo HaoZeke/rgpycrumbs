@@ -7,6 +7,56 @@
   [[https://github.com/HaoZeke/ChemGP][ChemGP]] HDF5 output files, using
   [[https://chemparseplot.rgoswami.me][chemparseplot]] for visualization.
 
+** Which path cost fewer evaluations?
+
+Two runs start from the same five Lennard-Jones sites. Standard NEB
+uses 93 force calls and GP-NEB uses 13. Evaluate all nine images of
+each final path again with the same potential. This costs nine more
+calls per path. The barriers agree within 0.0005 eV in this example.
+
+#+begin_export rst
+.. figure:: /_figures/atlas/solvers-web.png
+   :alt: Force counts beside two nearly coincident energy profiles for a five-site cluster.
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/solvers.pdf
+#+end_export
+
+From the repository root, fetch the two [[https://github.com/TheochemUI/gpridge/tree/379d3c219df951642d1b10da368e99f16028e10f/examples/lj-pentamer][GPRidge endpoints]] and
+verify the two files. Choose a new output directory for the bands.
+The script runs the solver, evaluates each image and writes
+=pentamer/summary.json=.
+
+#+begin_src bash
+base=https://raw.githubusercontent.com/TheochemUI/gpridge/379d3c219df951642d1b10da368e99f16028e10f/examples/lj-pentamer
+mkdir -p inputs
+curl -fsSL "$base/reactant.con" -o inputs/reactant.con
+curl -fsSL "$base/product.con" -o inputs/product.con
+sha256sum --check <<'END'
+6c9245afa828f9d195ba5a4be4ecc25b8d64702ee0e1e9221c10c7d35c0f1f37  inputs/reactant.con
+bb478ac2a5df06c56aa224774b1985986163fc8f96fa065255f0f25836dea178  inputs/product.con
+END
+uv run --script rgpycrumbs/chemgp/lj_band.py \
+    inputs/reactant.con inputs/product.con --output pentamer
+#+end_src
+
+The =standard= and =gp= directories contain the stamped path in
+=band.con.corpus= and the recorded calls in =obs-archive=. Draw the
+comparison and inspect the fit for the second path.
+
+#+begin_src bash
+uv run --script examples/plot_atlas/render.py --scene solvers \
+  --pentamer pentamer --output comparison
+uv run --script rgpycrumbs/eon/plt_neb.py \
+  --corpus pentamer/gp/band.con.corpus \
+  --augment-observations pentamer/gp/obs-archive \
+  --surface-type grad_imq --fixed-scale --field-noise 0.000001 \
+  --color-by-id --title 'The path and its training data' --atlas-dir gp-atlas
+#+end_src
+
+Open =comparison/solvers.pdf= to see the counts alongside the profiles.
+In =gp-atlas/index.html= switch from the plan to the height view and
+follow the measured energies over the fitted plane. The
+[[file:../../tutorials/neb-corpus.org][five-site walkthrough]] explains the axes and variance contours.
+
 #+BEGIN_EXPORT rst
 .. toctree::
    :maxdepth: 2
@@ -22,9 +72,3 @@
 ** API Reference
 For developer details, see the @@rst::doc:`ChemGP Helper Reference
 <../../autoapi/rgpycrumbs/chemgp/index>`@@.
-
-** Performance notes
-
-   - Parallel batch processing with =--parallel/-j= flag (3-5x speedup)
-   - Caching with =@lru_cache= for repeated operations
-   - Complete type hints and HDF5 validation
