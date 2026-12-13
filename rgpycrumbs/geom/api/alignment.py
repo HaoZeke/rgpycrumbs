@@ -130,7 +130,7 @@ def _apply_ira_alignment(
         msg = "IRA did not return a permutation of the mobile atoms"
         raise ValueError(msg)
     _apply_permutation(mobile_atoms, order)
-    if not np.array_equal(mobile_atoms.numbers[:len(ref_atoms)], ref_atoms.numbers):
+    if not np.array_equal(mobile_atoms.numbers[: len(ref_atoms)], ref_atoms.numbers):
         msg = "IRA correspondence changes element identities"
         raise ValueError(msg)
     if np.linalg.det(res.rotation) < 0:
@@ -157,7 +157,7 @@ def _superpose(ref, mobile):
     if len(ref) == len(mobile) and (ref.pbc.any() or mobile.pbc.any()):
         minimize_rotation_and_translation(ref, mobile)
         return
-    a = mobile.positions[:len(ref)]
+    a = mobile.positions[: len(ref)]
     b = ref.positions
     origin, centre = a.mean(axis=0), b.mean(axis=0)
     left, _, right = np.linalg.svd((a - origin).T @ (b - centre))

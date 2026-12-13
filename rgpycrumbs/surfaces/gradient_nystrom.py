@@ -40,9 +40,7 @@ def _stable_nystrom_grad_imq_solve(
     floor = covariance_roundoff_jitter(K_mm)
     # A stationary kernel has the same prior block at every site.
     prior = jnp.diag(K_mm)[:D_plus_1]
-    jitter = (noise_scalar + floor) * jnp.eye(
-        M * D_plus_1, dtype=K_mm.dtype
-    )
+    jitter = (noise_scalar + floor) * jnp.eye(M * D_plus_1, dtype=K_mm.dtype)
     K_mm = K_mm + jitter
     L = jnp.linalg.cholesky(K_mm)
     K_nm_blocks = k_matrix_imq_grad_map(x, x_inducing, epsilon)

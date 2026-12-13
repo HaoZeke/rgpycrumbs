@@ -30,14 +30,18 @@ def test_mirrored_assignment_keeps_handedness_ids_and_momenta(monkeypatch):
     ira.IRA.return_value.match.return_value = (mirror, np.zeros(3), order, 0.0)
     monkeypatch.setattr(alignment, "ira_mod", ira)
 
-    result = alignment.align_structure_robust(ref, mobile, alignment.IRAConfig(enabled=True))
+    result = alignment.align_structure_robust(
+        ref, mobile, alignment.IRAConfig(enabled=True)
+    )
     assert result.used_ira
     np.testing.assert_array_equal(mobile.numbers, ref.numbers)
     np.testing.assert_array_equal(mobile.arrays["atom_id"], ref.arrays["atom_id"])
     np.testing.assert_array_equal(mobile.get_masses(), ref.get_masses())
     np.testing.assert_array_equal(mobile.constraints[0].get_indices(), [2])
     assert _volume(ref.positions) * _volume(mobile.positions) < 0
-    np.testing.assert_allclose(_volume(mobile.positions), _volume(original.positions), atol=1e-12)
+    np.testing.assert_allclose(
+        _volume(mobile.positions), _volume(original.positions), atol=1e-12
+    )
     start = original.positions - original.positions.mean(axis=0)
     end = mobile.positions - mobile.positions.mean(axis=0)
     rotation = np.linalg.lstsq(start, end, rcond=None)[0]

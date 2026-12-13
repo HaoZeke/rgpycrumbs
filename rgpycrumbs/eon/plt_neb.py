@@ -502,6 +502,7 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
             y_col = 2 if plot_mode == "energy" else 4
             if composite:
                 from chemparseplot.parse.eon.neb import ase_read
+
                 from rgpycrumbs.eon.neb_records import paired_paths
 
                 dat_paths, con_paths = paired_paths(dat_paths, con_paths)
@@ -569,7 +570,9 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
             from rgpycrumbs.eon.neb_records import draw_map
 
             plt.close(fig)
-            references = ([sp_data] if sp_data is not None else []) + additional_atoms_data
+            references = (
+                [sp_data] if sp_data is not None else []
+            ) + additional_atoms_data
             return draw_map(df, atoms_list, references, settings, fit_cfg)
 
         # A collection of single-point calculations has no path endpoints.
@@ -1621,11 +1624,15 @@ plot_neb = library_plot("neb", plot_neb_from_settings)
     help="Read stamped NEB paths from a job readcon.db or a band.con.corpus.",
 )
 @click.option(
-    "--trajectory-id", type=click.IntRange(min=0), multiple=True,
+    "--trajectory-id",
+    type=click.IntRange(min=0),
+    multiple=True,
     help="Select a corpus trajectory by id. Repeat to combine bands from a run.",
 )
 @click.option(
-    "--alignment", type=click.Choice(["ids", "ira"]), default="ids",
+    "--alignment",
+    type=click.Choice(["ids", "ira"]),
+    default="ids",
     help="For stamped bands use readcon-ops by atom id, or match permutations with IRA.",
 )
 @click.option(
@@ -1709,11 +1716,14 @@ plot_neb = library_plot("neb", plot_neb_from_settings)
     help="Atlas draws the 2D map and geometries. Relief adds measured energy heights.",
 )
 @click.option(
-    "--field-noise", type=click.FloatRange(min=0), default=None,
+    "--field-noise",
+    type=click.FloatRange(min=0),
+    default=None,
     help="Smoothing variance for the energy field.",
 )
 @click.option(
-    "--fixed-scale", is_flag=True,
+    "--fixed-scale",
+    is_flag=True,
     help="Use the supplied or estimated length and noise without hyperparameter fitting.",
 )
 @click.option(
