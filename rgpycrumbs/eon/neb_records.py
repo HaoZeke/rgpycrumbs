@@ -65,7 +65,7 @@ def native_steps(settings):
     if ids is not None and not isinstance(ids, int) and not len(ids):
         ids = None
     if selected is None:
-        if ids:
+        if ids is not None:
             msg = "--trajectory-id needs a readcon-db corpus"
             raise ValueError(msg)
         return None
@@ -76,19 +76,28 @@ def native_steps(settings):
     return read_neb_history(selected, trajectory_ids=ids)
 
 
-def _match_reference(atoms, step, kmax):
+def _match_reference(atoms, step, kmax, *, allow_reassignment=False):
     from rgpycrumbs._aux import ensure_import
     from rgpycrumbs.geom.api.alignment import IRAConfig, align_structure_robust
 
     target = step.atoms[int(np.argmax(step.energy))]
     ids = atoms.arrays.get("atom_id")
     if ids is not None:
+        if ids.ndim != 1 or not np.issubdtype(ids.dtype, np.integer):
+            msg = "Reference atom IDs must be integers"
+            raise ValueError(msg)
         rows = {int(v): i for i, v in enumerate(ids)}
+        if len(rows) != len(atoms):
+            msg = "Duplicate atom IDs in reference structure"
+            raise ValueError(msg)
         wanted = target.arrays["atom_id"]
-        if set(rows) == set(wanted) and len(rows) == len(atoms):
+        if set(rows) == set(wanted):
             ordered = atoms[[rows[key] for key in wanted]]
             if np.array_equal(ordered.numbers, target.numbers):
                 return ordered
+        if not allow_reassignment:
+            msg = "Reference atom IDs or species differ from this band. Check the mapping or use --alignment ira."
+            raise ValueError(msg)
     if np.array_equal(target.numbers, atoms.numbers) and ids is None:
         return atoms
     if not np.array_equal(np.sort(target.numbers), np.sort(atoms.numbers)):
@@ -114,7 +123,7 @@ def native_references(step, additional, alignment, kmax):
     first, last = step.atoms[0], step.atoms[-1]
     for path, label in additional:
         ref = ase_read(path)
-        ordered = _match_reference(ref, step, kmax)
+        ordered = _match_reference(ref, step, kmax, allow_reassignment=alignment == "ira")
         if alignment == "ira":
             r, p = calculate_landscape_coords(
                 [ref], ensure_import("ira_mod").IRA(), kmax, ref_a=first, ref_b=last
