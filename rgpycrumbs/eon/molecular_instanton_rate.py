@@ -218,6 +218,11 @@ def export_observed_ring(
             template.positions = xyz[i].reshape(-1, 3)
             frame = readcon.ConFrame.from_ase(template)
             ids = [a.atom_id for a in frame.atoms]
+            # CON rows are grouped by species. Observations use input atom order.
+            if sorted(ids) != list(range(len(template))):
+                raise ValueError("the CON frame must retain the input atom indices")
+            if not np.array_equal(frame.xyz, template.positions[ids]):
+                raise ValueError("the CON frame and measured atom positions disagree")
             frame.metadata = {
                 **frame.metadata,
                 "frame_index": i,
@@ -229,7 +234,7 @@ def export_observed_ring(
                 "lineb_orbit": {
                     "mobile_atom_ids": ids,
                     "energy_eV": float(energies[i]),
-                    "gradients_eV_per_angstrom": gradients[i].tolist(),
+                    "gradients_eV_per_angstrom": gradients[i, ids].tolist(),
                 },
             }
             yield frame
@@ -240,7 +245,9 @@ def export_observed_ring(
     ]
     if path.resolve() in {src.resolve() for src in sources}:
         raise ValueError("the exported ring must have its own output path")
-    readcon.write_con(str(path), frames())
+    # The writer inspects the first frame to select an output format and
+    # iterates the collection again to serialize the entire orbit.
+    readcon.write_con(str(path), list(frames()))
 
 
 def eon_orbit_rate(path, minimum, atoms, confirm_same_energy_zero):
