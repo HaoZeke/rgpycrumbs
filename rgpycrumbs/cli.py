@@ -1,3 +1,4 @@
+import ast
 import contextlib
 import importlib.util
 import logging
@@ -280,6 +281,46 @@ def _load_lock_pins_or_exit(lock_path: str | Path) -> dict[str, str]:
     return pins
 
 
+def _verbose_arguments(script: Path, args: list[str]) -> list[str]:
+    """Log the command shape without importing the script or printing user data."""
+    if not args:
+        return []
+    flags = {"-h", "--help"}
+    verbs = set()
+    # Read literal declarations only. A newer Python grammar or an indirect
+    # declaration can leave names unknown, in which case values stay hidden.
+    with contextlib.suppress(OSError, UnicodeError, SyntaxError):
+        tree = ast.parse(script.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
+                continue
+            if node.func.attr in {"option", "add_argument"}:
+                flags.update(
+                    arg.value
+                    for arg in node.args
+                    if isinstance(arg, ast.Constant)
+                    and isinstance(arg.value, str)
+                    and arg.value.startswith("-")
+                )
+            elif node.func.attr == "command" and node.args:
+                name = node.args[0]
+                if isinstance(name, ast.Constant) and isinstance(name.value, str):
+                    verbs.add(name.value)
+    preview = []
+    positional = False
+    for index, value in enumerate(args):
+        key, sep, _ = value.partition("=")
+        if value == "--":
+            positional = True
+        if not positional and key in flags:
+            preview.append(key + ("=<redacted>" if sep else ""))
+        elif index == 0 and value in verbs:
+            preview.append(value)
+        else:
+            preview.append("<redacted>")
+    return preview
+
+
 def _dispatch(
     group: str,
     script_name: str,
@@ -428,8 +469,9 @@ def _dispatch(
             command.extend(["--no-project", "--script", str(run_path), *script_args])
 
         # Forward arguments verbatim to the script. Values may contain credentials.
-        invocation = command[: len(command) - len(script_args)]
         if is_verbose:
+            invocation = command[: len(command) - len(script_args)]
+            invocation.extend(_verbose_arguments(script_path, script_args))
             click.echo(f"VERBOSE: Resolved script path -> {script_path}", err=True)
             click.echo(f"VERBOSE: Constructed command -> {' '.join(invocation)}", err=True)
         else:
@@ -513,7 +555,7 @@ Or use --help flag which will be passed to the script:
     "--verbose",
     "-v",
     is_flag=True,
-    help="Print script paths and constructed commands before execution.",
+    help="Print script paths and command names with argument values redacted.",
 )
 @click.option(
     "--lock",
