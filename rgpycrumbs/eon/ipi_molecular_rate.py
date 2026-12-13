@@ -4,7 +4,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["rgpycrumbs", "ase", "click", "defusedxml", "numpy", "readcon", "scipy"]
 # [tool.uv.sources]
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "82925bd5768fd001cbe211cecd8316765df4d1e6" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "a93b354e5fcd079f962bb60495d15703d8d16ec2" }
 # ///
 
 import hashlib
