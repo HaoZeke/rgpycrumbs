@@ -26,21 +26,63 @@ class CitationEntry:
     trigger: str
 
 
-SOFTWARE = 'rgpycrumbs'
-ENV_DISABLE = 'RGPYCRUMBS_NO_CITE'
-BIBTEX_FILENAME = 'rgpycrumbs_citations.bib'
-BANNER_HEADER = 'Please cite the following works for the tools used in this rgpycrumbs run:'
+SOFTWARE = "rgpycrumbs"
+ENV_DISABLE = "RGPYCRUMBS_NO_CITE"
+BIBTEX_FILENAME = "rgpycrumbs_citations.bib"
+BANNER_HEADER = (
+    "Please cite the following works for the tools used in this rgpycrumbs run:"
+)
 
 ENTRIES: tuple[CitationEntry, ...] = (
     CitationEntry(
-        key='rgpycrumbs_software',
-        label='rgpycrumbs (Zenodo)',
-        doi='10.5281/zenodo.18529798',
-        citation='Goswami, rgpycrumbs: chemical physics Python toolkit (Zenodo)',
-        bibtex='@software{goswami_rgpycrumbs,\n  author = {Goswami, Rohit},\n  title  = {rgpycrumbs: A dispatcher-based analytical and computational suite for chemical physics},\n  year   = {2026},\n  doi    = {10.5281/zenodo.18529798},\n  url    = {https://rgpycrumbs.rgoswami.me}\n}',
+        key="rgpycrumbs_software",
+        label="rgpycrumbs (Zenodo)",
+        doi="10.5281/zenodo.18529798",
+        citation="Goswami, rgpycrumbs: chemical physics Python toolkit (Zenodo)",
+        bibtex="@software{goswami_rgpycrumbs,\n  author = {Goswami, Rohit},\n  title  = {rgpycrumbs: A dispatcher-based analytical and computational suite for chemical physics},\n  year   = {2026},\n  doi    = {10.5281/zenodo.18529798},\n  url    = {https://rgpycrumbs.rgoswami.me}\n}",
         own=True,
         always=True,
-        trigger='Base rgpycrumbs library and CLI (always included)',
+        trigger="Base rgpycrumbs library and CLI (always included)",
+    ),
+    CitationEntry(
+        key="gpridge",
+        label="GPRidge",
+        doi="10.48550/arXiv.2611.20591",
+        citation="Goswami et al., arXiv:2611.20591 (2026)",
+        bibtex="@misc{goswami2026gpridge,\n  author = {Goswami, Rohit and Masterov, Maxim and Kamath, Satish and Peña-Torres, Alejandro and Vishart, Andreas Lynge and Bligaard, Thomas and Jónsson, Hannes},\n  title = {{GPRidge: Gaussian-process Accelerated Calculations of Minimum Energy Paths and First-order Saddle Points}},\n  archiveprefix = {arXiv},\n  eprint = {2611.20591},\n  primaryclass = {physics.chem-ph},\n  year = {2026},\n  doi = {10.48550/arXiv.2611.20591}\n}",
+        own=False,
+        always=False,
+        trigger="NEB or GP-NEB optimized with GPRidge",
+    ),
+    CitationEntry(
+        key="gp_neb",
+        label="GP-NEB",
+        doi="10.1063/1.4986787",
+        citation="Koistinen et al., J. Chem. Phys. 147, 152720 (2017)",
+        bibtex="@article{koistinen2017gpneb,\n  author = {Koistinen, Olli-Pekka and Dagbjartsdóttir, Freyja B. and Ásgeirsson, Vilhjálmur and Vehtari, Aki and Jónsson, Hannes},\n  title = {{Nudged elastic band calculations accelerated with Gaussian process regression}},\n  journal = {The Journal of Chemical Physics},\n  volume = {147},\n  number = {15},\n  pages = {152720},\n  year = {2017},\n  doi = {10.1063/1.4986787}\n}",
+        own=False,
+        always=False,
+        trigger="Band optimized with a Gaussian process surrogate",
+    ),
+    CitationEntry(
+        key="metatensor",
+        label="Metatensor",
+        doi="10.1063/5.0304911",
+        citation="Bigi et al., J. Chem. Phys. 164, 064113 (2026)",
+        bibtex="@article{bigi2026metatensor,\n  author = {Bigi, Filippo and Abbott, Joseph W. and Loche, Philip and Mazitov, Arslan and Tisi, Davide and Langer, Marcel F. and Goscinski, Alexander and Pegolo, Paolo and Chong, Sanggyu and Goswami, Rohit and Febrer, Pol and Chorna, Sofiia and Kellner, Matthias and Ceriotti, Michele and Fraux, Guillaume},\n  title = {{Metatensor and Metatomic: Foundational Libraries for Interoperable Atomistic Machine Learning}},\n  journal = {The Journal of Chemical Physics},\n  volume = {164},\n  number = {6},\n  pages = {064113},\n  year = {2026},\n  doi = {10.1063/5.0304911}\n}",
+        own=False,
+        always=False,
+        trigger="Vibrational modes exchanged as Metatensor maps",
+    ),
+    CitationEntry(
+        key="inverse_distance",
+        label="Inverse distance weighting",
+        doi="10.1145/800186.810616",
+        citation="Shepard, Proc. ACM National Conference, 517-524 (1968)",
+        bibtex="@inproceedings{shepard1968interpolation,\n  author = {Shepard, Donald},\n  title = {{A two-dimensional interpolation function for irregularly-spaced data}},\n  booktitle = {Proceedings of the 1968 23rd ACM National Conference},\n  pages = {517--524},\n  year = {1968},\n  doi = {10.1145/800186.810616}\n}",
+        own=False,
+        always=False,
+        trigger="Inverse squared distance interpolation on a projection",
     ),
 )
 
@@ -110,12 +152,16 @@ def format_banner(bib_written_path: str = "", include_always: bool = True) -> st
         )
     else:
         lines.append(f"(suppress with --no-cite or {ENV_DISABLE}=1)")
-    lines.append("------------------------------------------------------------------------")
+    lines.append(
+        "------------------------------------------------------------------------"
+    )
     return "\n".join(lines) + "\n"
 
 
 def format_bibtex(include_always: bool = True) -> str:
-    return "\n\n".join(e.bibtex for e in get_citations(include_always=include_always)) + "\n"
+    return (
+        "\n\n".join(e.bibtex for e in get_citations(include_always=include_always)) + "\n"
+    )
 
 
 def write_bibtex(path: str | Path, include_always: bool = True) -> Path:
@@ -154,3 +200,6 @@ def enable_atexit_citations() -> None:
     if not _ATEXIT_REGISTERED:
         atexit.register(emit_citations, None, None, False, True)
         _ATEXIT_REGISTERED = True
+
+
+please_cite = cite

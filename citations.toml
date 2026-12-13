@@ -22,3 +22,76 @@ bibtex = '''@software{goswami_rgpycrumbs,
   doi    = {10.5281/zenodo.18529798},
   url    = {https://rgpycrumbs.rgoswami.me}
 }'''
+
+[[entries]]
+key = "gpridge"
+label = "GPRidge"
+own = false
+always = false
+doi = "10.48550/arXiv.2611.20591"
+citation = "Goswami et al., arXiv:2611.20591 (2026)"
+trigger = "NEB or GP-NEB optimized with GPRidge"
+bibtex = '''@misc{goswami2026gpridge,
+  author = {Goswami, Rohit and Masterov, Maxim and Kamath, Satish and Peña-Torres, Alejandro and Vishart, Andreas Lynge and Bligaard, Thomas and Jónsson, Hannes},
+  title = {{GPRidge: Gaussian-process Accelerated Calculations of Minimum Energy Paths and First-order Saddle Points}},
+  archiveprefix = {arXiv},
+  eprint = {2611.20591},
+  primaryclass = {physics.chem-ph},
+  year = {2026},
+  doi = {10.48550/arXiv.2611.20591}
+}'''
+
+[[entries]]
+key = "gp_neb"
+label = "GP-NEB"
+own = false
+always = false
+doi = "10.1063/1.4986787"
+citation = "Koistinen et al., J. Chem. Phys. 147, 152720 (2017)"
+trigger = "Band optimized with a Gaussian process surrogate"
+bibtex = '''@article{koistinen2017gpneb,
+  author = {Koistinen, Olli-Pekka and Dagbjartsdóttir, Freyja B. and Ásgeirsson, Vilhjálmur and Vehtari, Aki and Jónsson, Hannes},
+  title = {{Nudged elastic band calculations accelerated with Gaussian process regression}},
+  journal = {The Journal of Chemical Physics},
+  volume = {147},
+  number = {15},
+  pages = {152720},
+  year = {2017},
+  doi = {10.1063/1.4986787}
+}'''
+
+[[entries]]
+key = "metatensor"
+label = "Metatensor"
+own = false
+always = false
+doi = "10.1063/5.0304911"
+citation = "Bigi et al., J. Chem. Phys. 164, 064113 (2026)"
+trigger = "Vibrational modes exchanged as Metatensor maps"
+bibtex = '''@article{bigi2026metatensor,
+  author = {Bigi, Filippo and Abbott, Joseph W. and Loche, Philip and Mazitov, Arslan and Tisi, Davide and Langer, Marcel F. and Goscinski, Alexander and Pegolo, Paolo and Chong, Sanggyu and Goswami, Rohit and Febrer, Pol and Chorna, Sofiia and Kellner, Matthias and Ceriotti, Michele and Fraux, Guillaume},
+  title = {{Metatensor and Metatomic: Foundational Libraries for Interoperable Atomistic Machine Learning}},
+  journal = {The Journal of Chemical Physics},
+  volume = {164},
+  number = {6},
+  pages = {064113},
+  year = {2026},
+  doi = {10.1063/5.0304911}
+}'''
+
+[[entries]]
+key = "inverse_distance"
+label = "Inverse distance weighting"
+own = false
+always = false
+doi = "10.1145/800186.810616"
+citation = "Shepard, Proc. ACM National Conference, 517-524 (1968)"
+trigger = "Inverse squared distance interpolation on a projection"
+bibtex = '''@inproceedings{shepard1968interpolation,
+  author = {Shepard, Donald},
+  title = {{A two-dimensional interpolation function for irregularly-spaced data}},
+  booktitle = {Proceedings of the 1968 23rd ACM National Conference},
+  pages = {517--524},
+  year = {1968},
+  doi = {10.1145/800186.810616}
+}'''
