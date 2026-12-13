@@ -137,6 +137,7 @@ digraph G {
      devnotes
      changelog
      used_by
+     stats
 #+END_EXPORT
 
 * Contributing

@@ -8,6 +8,14 @@ except ImportError:
     except PackageNotFoundError:
         __version__ = "unknown"
 
+from rgpycrumbs._citations import (
+    enable_atexit_citations as _enable_atexit_citations,
+    format_bibtex as citation_bibtex,
+    please_cite as _please_cite,
+)
+
+_enable_atexit_citations()
+
 
 def __getattr__(name):
     import importlib
