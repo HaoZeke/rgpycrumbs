@@ -43,13 +43,10 @@ intersphinx_mapping = {
 # Allows Sphinx to pretend these modules exist to read the Click definitions
 # without crashing on missing imports.
 autodoc_mock_imports = [
-    "numpy",
     "matplotlib",
     "scipy",
-    "ase",
     "cmcrameri",
     "polars",
-    "rich",
     "ovito",
     "chemfiles",
     "pyvista",
@@ -58,12 +55,10 @@ autodoc_mock_imports = [
     "skmatter",
     "pypotlib",
     "pyprotochemgp",
-    "click",
     "h5py",
     "pandas",
     "plotnine",
     "chemparseplot",
-    "tomllib",
     "tomli",
 ]
 
