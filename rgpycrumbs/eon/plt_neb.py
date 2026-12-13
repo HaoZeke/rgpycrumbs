@@ -107,7 +107,7 @@ try:
     from rgpycrumbs._aux import ensure_import as _ei
 
     enable_library_auto_deps()
-    _ei("chemparseplot")
+    _ei("chemparseplot.parse.eon.neb")
 except ImportError:
     pass
 
