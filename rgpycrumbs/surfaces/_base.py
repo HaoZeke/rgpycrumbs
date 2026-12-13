@@ -253,6 +253,13 @@ class BaseGradientSurface:
             if noise_per_obs is not None
             else None
         )
+        if self._noise_per_obs is not None and (
+            self._noise_per_obs.shape != (len(self.x),)
+            or not jnp.isfinite(self._noise_per_obs).all()
+            or jnp.any(self._noise_per_obs < 0)
+        ):
+            msg = "noise_per_obs needs one finite non-negative variance per site"
+            raise ValueError(msg)
         y_energies = jnp.asarray(y, dtype=self.x.dtype)[:, None]
         grad_vals = (
             jnp.asarray(gradients, dtype=self.x.dtype)
