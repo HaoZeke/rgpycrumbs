@@ -50,6 +50,8 @@ Changed
 Fixed
 -----
 
+- Keep verbose plot diagnostics within the requested plot. A subsequent QMCPACK
+  command prints the measured energy first, even when a font is unavailable.
 - Run the NEB, saddle and minimum plotters from a checkout with the dependencies
   of the selected plotting module. The Müller–Brown command reports an empty
   iteration log before loading its colour map.
