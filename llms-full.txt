@@ -597,11 +597,17 @@ It uses the Diels-Alder band of the [NEB visualization tutorial](https://rgpycru
 ```bash
 git clone https://github.com/HaoZeke/rgpycrumbs
 cd rgpycrumbs
-pixi shell -e fragments
 cd docs/orgmode/tutorials
+export JAX_ENABLE_X64=true
+uv run --project ../../.. --with 'jax[cpu]' --with adjustText \
+  --with 'chemparseplot[neb,plot]>=1.16.0,<2' python
 ```
 
-The `fragments` environment has `numpy`, `scipy`, `jax` and `chemparseplot`, which the code on this page imports.
+The data paths are relative to the tutorials directory. The command
+installs the local rgpycrumbs checkout, the fitting tools and the NEB
+plotting dependencies in an environment managed by uv. With Pixi,
+run `pixi shell -e fragments` at the project root and start Python in
+the same tutorials directory.
 Run the code blocks in one Python session, in the order of the page.
 
 ### Read the band
@@ -645,11 +651,11 @@ print(f"fitted maximum {-peak.fun:.3f} eV at {peak.x:.3f} Å")
 ```
 
 ```text
-fitted maximum 0.790 eV at 3.788 Å
+fitted maximum 0.789 eV at 3.789 Å
 ```
 
 The search for the maximum stays between the two neighbors of the highest image.
-Here the difference is about 0.002 eV and 0.07 Å. That is a property of the fit between images. The calculation still supplies only 22 samples.
+Here the difference is about 0.001 eV and 0.07 Å. That is a property of the fit between images. The calculation still supplies only 22 samples.
 For a fit that uses the force along the path, the corresponding energy derivative is the negative of that force.
 Small differences in the last decimal can arise from the numerical precision of the kernel.
 
