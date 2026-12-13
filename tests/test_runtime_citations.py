@@ -9,11 +9,15 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-import tomllib
 
 import rgpycrumbs
 from rgpycrumbs import _citations as registry
 from rgpycrumbs.surfaces.inverse_distance import InverseDistanceSurface
+
+try:
+    import tomllib
+except ImportError:
+    import tomli as tomllib
 
 pytestmark = pytest.mark.pure
 PAPER = "10.1145/800186.810616"
