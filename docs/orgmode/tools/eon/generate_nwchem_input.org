@@ -11,10 +11,12 @@
 #+END_EXPORT
 
 ** Usage
-#+BEGIN_EXPORT rst
-.. command-output:: python -m rgpycrumbs.cli eon generate-nwchem-input --help
-   :cwd: ../../
-#+END_EXPORT
+Use the geometry and configuration from the same eOn run. The
+following command writes the input deck to =job.nwi=.
+
+#+begin_src bash
+rgpycrumbs eon generate-nwchem-input --pos-file pos.con --config config.ini --output job.nwi
+#+end_src
 
 ** API Reference
 For developer details and source code see

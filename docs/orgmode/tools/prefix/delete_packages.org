@@ -9,11 +9,17 @@
 #+END_EXPORT
 
 ** Usage
-# TODO(rg): actual usage examples
-#+BEGIN_EXPORT rst
-.. command-output:: python -m rgpycrumbs.cli prefix delete-packages --help
-   :cwd: ../../
-#+END_EXPORT
+Inspect the matching files on a channel you manage. Keep ~--dry-run~
+on to preview the selection. The preview needs no API key.
+
+#+begin_src bash
+rgpycrumbs prefix delete-packages --channel my-channel \
+    --package-name example --version-regex '^1\.2\.3
+
+** API Reference
+For developer details and source code see @@rst::mod:`rgpycrumbs.prefix.delete_packages`@@.
+ --dry-run
+#+end_src
 
 ** API Reference
 For developer details and source code see @@rst::mod:`rgpycrumbs.prefix.delete_packages`@@.

@@ -432,8 +432,9 @@ def _dispatch(
         if is_verbose:
             click.echo(f"VERBOSE: Resolved script path -> {script_path}", err=True)
             click.echo(f"VERBOSE: Constructed command -> {' '.join(invocation)}", err=True)
-
-        click.echo(f"--> Dispatching to: {' '.join(invocation)}", err=True)
+        else:
+            tool = script_name.removesuffix(".py").replace("_", "-")
+            click.echo(f"--> Dispatching to: rgpycrumbs {group} {tool}", err=True)
 
         try:
             subprocess.run(command, check=True, env=env)  # noqa: S603
