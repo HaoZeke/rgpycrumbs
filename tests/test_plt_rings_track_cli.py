@@ -20,7 +20,7 @@ except ImportError:
 
 def _metadata(script):
     text = script.read_text(encoding="utf-8")
-    block, = (m for m in _PEP_723_BLOCK.finditer(text) if m["type"] == "script")
+    (block,) = (m for m in _PEP_723_BLOCK.finditer(text) if m["type"] == "script")
     meta = tomllib.loads("".join(line[2:] for line in block["content"].splitlines(True)))
     deps = [Requirement(spec) for spec in meta["dependencies"]]
     return meta["requires-python"], {dep.name: dep for dep in deps}
@@ -32,7 +32,10 @@ def test_plt_rings_track_declares_the_wheel():
     draw_python, draw = _metadata(geom / "plt_rings.py")
     assert python == draw_python
     assert track["pydseamslib"] == draw["pydseamslib"]
-    assert track["chemparseplot"].specifier == Requirement(_DEPENDENCY_MAP["chemparseplot"]).specifier
+    assert (
+        track["chemparseplot"].specifier
+        == Requirement(_DEPENDENCY_MAP["chemparseplot"]).specifier
+    )
     assert track["chemparseplot"].url is None
     assert track["chemparseplot"].marker is None
 
