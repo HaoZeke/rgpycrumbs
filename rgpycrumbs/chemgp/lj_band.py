@@ -2,11 +2,15 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
-#   "ase", "click", "numpy", "readcon>=0.17.1", "gpridge==1.0.0",
+#   "ase",
+#   "click",
+#   "numpy",
+#   "readcon>=0.17.1",
+#   "gpridge==1.0.0",
 #   "chemparseplot[neb,plot]",
 # ]
 # [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "2e74f882deab4ecb98b1628f1125f0bfd48a586e" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "625702a770d7cc8fc8edaea6e8df65a886ea609f" }
 # ///
 """Compare standard NEB and GP-NEB on an isolated Lennard-Jones cluster.
 

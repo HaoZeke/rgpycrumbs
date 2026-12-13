@@ -2,7 +2,21 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["ase", "readcon", "readcon-db", "click", "numpy", "scipy", "matplotlib", "xyzrender>=0.3.8", "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@44c2e7d3dbde0776070ba93c1315271e48776b21"]
+# dependencies = [
+#   "ase",
+#   "readcon",
+#   "readcon-db",
+#   "click",
+#   "numpy",
+#   "scipy",
+#   "matplotlib",
+#   "xyzrender>=0.3.8",
+#   "chemparseplot[plot,neb]",
+#   "rgpycrumbs",
+# ]
+# [tool.uv.sources]
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "625702a770d7cc8fc8edaea6e8df65a886ea609f" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "20f0862945fde993e44343e26755f671d3e4f582" }
 # ///
 
 import csv

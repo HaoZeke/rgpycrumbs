@@ -2,7 +2,14 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["click", "matplotlib>=3.7", "numpy", "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@703d997529a2cc283ace6f9dcdb50b2e6d709499"]
+# dependencies = [
+#   "click",
+#   "matplotlib>=3.7",
+#   "numpy",
+#   "chemparseplot[plot]",
+# ]
+# [tool.uv.sources]
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "625702a770d7cc8fc8edaea6e8df65a886ea609f" }
 # ///
 
 import csv

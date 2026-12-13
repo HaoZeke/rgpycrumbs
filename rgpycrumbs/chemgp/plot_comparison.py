@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["click==8.5.0", "matplotlib==3.11.2", "numpy==2.5.4", "chemparseplot", "rgpycrumbs"]
+# dependencies = [
+#   "click==8.5.0",
+#   "matplotlib==3.11.2",
+#   "numpy==2.5.4",
+#   "chemparseplot[plot]",
+#   "rgpycrumbs",
+# ]
 # [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "f68ad5012778d82d59d2b85be733a85eb273c647" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "625702a770d7cc8fc8edaea6e8df65a886ea609f" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "20f0862945fde993e44343e26755f671d3e4f582" }
 # ///
 """Compare verified search exports through a reproducible TOML profile."""
 
