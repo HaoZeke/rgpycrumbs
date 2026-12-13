@@ -60,7 +60,7 @@ CLI flags still override the file for one-off runs.
 
 Surface-fit keys (~auto_thin~, ~max_surface_points~) are *TOML-only*.
 Their defaults are ~auto_thin = false~ and ~max_surface_points = 64~.
-They forward to chemparseplot ~SurfaceFitConfig~ / ~plot_landscape_surface~, which need ~chemparseplot>=1.13.0~.
+They pass through ~SurfaceFitConfig~ to ~plot_landscape_surface~ in chemparseplot.
 
 Example package path: ~rgpycrumbs/eon/examples/plot_config.example.toml~.
 
