@@ -69,12 +69,12 @@ The run ends in the staggered minimum, with a torsion of 60.0 degrees and an ene
 #+begin_src bash
 rgpycrumbs eon plt-min --job-dir data/ethane/minimization --prefix minimization.con \
   --label ethane --plot-type landscape --surface-type idw --project-path \
-  --support-radius 0.06 --plot-structures endpoints -o min_landscape.png
+  --plot-structures endpoints -o min_landscape.png
 #+end_src
 
 #+begin_export rst
 .. figure:: /_figures/rgpycrumbs/tutorial/min_landscape.png
-   :alt: The minimization path on progress and deviation coordinates, from the initial structure at the left to the minimized one at the right, with the fitted surface faded away from the observations, with ball-and-stick structures of both below.
+   :alt: The minimization path on progress and deviation coordinates, from the initial structure at the left to the minimized one at the right, over the full fitted energy surface. Both structures appear below.
 #+end_export
 
 The landscape places each frame by its root mean square deviation (RMSD) from the start and from the final structure.
@@ -89,9 +89,7 @@ The entire run spans about 0.107 eV. What would a valley deeper than that, off t
 With =--surface-type idw= each observed energy contributes to the colour in proportion to the inverse square of its distance from that pixel. At a sampled position the value is the mean of the observations there. This keeps the background within the observed energy range.
 The default =grad_matern= uses slope information too. With nearly coincident projections, small displacements can give steep slopes and the fit can overshoot. Inverse distance weighting gives no estimate of the variance.
 The coloured points show measured energies on the same scale as the fitted background.
-The =--support-radius 0.06= option fades the fit where the nearest sample lies more than 0.06 Å away.
-Look at the gaps around iterations 3, 6 and 14.
-They show how little the trajectory tells us about energies perpendicular to the path.
+The fit covers the entire plane. Compare the spacing of the points around iterations 3, 6 and 14 with the spacing close to the minimum.
 
 * Convergence panel
 

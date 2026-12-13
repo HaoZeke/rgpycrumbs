@@ -15,7 +15,7 @@ from figure_commands import DOCS, NEB_INPUTS, render
 
 NEB = "rgpycrumbs eon plt-neb"
 STRIP = "--plot-type profile --plot-structures crit_points --strip-dividers"
-SURFACE = "--plot-type landscape --landscape-mode surface --surface-type grad_matern --support-radius 0.18"
+SURFACE = "--plot-type landscape --landscape-mode surface --surface-type grad_matern"
 
 OUT_DIR = DOCS / "generated" / "tutorial"
 PAGES = {
