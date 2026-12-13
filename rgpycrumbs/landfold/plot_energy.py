@@ -69,10 +69,20 @@ if warn_on_direct_script_import is not None:
 @click.option("--ylabel", default=None)
 @click.option(
     "--method",
-    type=click.Choice([
-        "grad_imq", "grad_imq_ny", "grad_matern", "grad_rq", "grad_se",
-        "imq", "matern", "tps", "rbf", "idw",
-    ]),
+    type=click.Choice(
+        [
+            "grad_imq",
+            "grad_imq_ny",
+            "grad_matern",
+            "grad_rq",
+            "grad_se",
+            "imq",
+            "matern",
+            "tps",
+            "rbf",
+            "idw",
+        ]
+    ),
     default="grad_imq",
     show_default=True,
     help="rgpycrumbs.surfaces model (grad_imq matches eOn NEB TOML).",
@@ -83,7 +93,9 @@ if warn_on_direct_script_import is not None:
     help="Fade the fit beyond this distance from a measured point (plane units).",
 )
 @click.option("--auto-thin/--no-auto-thin", default=True, show_default=True)
-@click.option("--max-surface-points", default=300, show_default=True, type=click.IntRange(2))
+@click.option(
+    "--max-surface-points", default=300, show_default=True, type=click.IntRange(2)
+)
 @click.option("--n-inducing", default=None, type=click.IntRange(1))
 @click.option(
     "--rbf-smooth",

@@ -23,7 +23,9 @@ def read_pin(pin: Path):
     """Read one immutable dataset revision and one SHA-256 per figure."""
     header, *rows = pin.read_text(encoding="utf-8").splitlines()
     repo, revision = header.split()
-    if not re.fullmatch(r"[\w-]+/[\w-]+", repo) or not re.fullmatch(r"[a-f0-9]{40}", revision):
+    if not re.fullmatch(r"[\w-]+/[\w-]+", repo) or not re.fullmatch(
+        r"[a-f0-9]{40}", revision
+    ):
         raise ValueError(f"{pin} needs a dataset name and a full revision")
     entries = {}
     for row in rows:
@@ -50,7 +52,10 @@ def fetch_figures(output: Path, *, pin: Path = PIN, offline: bool = False):
         if not target.resolve().is_relative_to(root):
             raise ValueError(f"Path outside the figure directory: {name}")
         expected = entries[name]
-        if target.is_file() and hashlib.sha256(target.read_bytes()).hexdigest() == expected:
+        if (
+            target.is_file()
+            and hashlib.sha256(target.read_bytes()).hexdigest() == expected
+        ):
             return
         if offline:
             raise ValueError(f"Missing figure or SHA-256 mismatch: {target}")

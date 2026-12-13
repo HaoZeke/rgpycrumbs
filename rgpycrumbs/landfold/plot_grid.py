@@ -17,17 +17,37 @@ import click
 
 @click.command()
 @click.option(
-    "--input", "source", type=click.Path(exists=True, dir_okay=False, path_type=Path),
-    required=True, help="Landfold FES CSV containing x, y, F and optional density.",
+    "--input",
+    "source",
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    required=True,
+    help="Landfold FES CSV containing x, y, F and optional density.",
 )
 @click.option(
-    "--output", type=click.Path(dir_okay=False, path_type=Path), required=True,
+    "--output",
+    type=click.Path(dir_okay=False, path_type=Path),
+    required=True,
     help="Destination figure, for example grid.svg, grid.pdf or grid.png.",
 )
-@click.option("--kt", type=click.FloatRange(min=0, min_open=True), help="Override the grid's thermal scale.")
-@click.option("--on", type=click.Choice(["density", "free-energy"]), default="density", show_default=True)
-@click.option("--floor", type=click.FloatRange(0, 1, max_open=True), default=0.0, show_default=True)
-@click.option("--fmax", type=click.FloatRange(min=0, min_open=True), help="Hide values at or above this cutoff.")
+@click.option(
+    "--kt",
+    type=click.FloatRange(min=0, min_open=True),
+    help="Override the grid's thermal scale.",
+)
+@click.option(
+    "--on",
+    type=click.Choice(["density", "free-energy"]),
+    default="density",
+    show_default=True,
+)
+@click.option(
+    "--floor", type=click.FloatRange(0, 1, max_open=True), default=0.0, show_default=True
+)
+@click.option(
+    "--fmax",
+    type=click.FloatRange(min=0, min_open=True),
+    help="Hide values at or above this cutoff.",
+)
 @click.option("--title")
 @click.option("--xlabel", default=r"$s_1$")
 @click.option("--ylabel", default=r"$s_2$")

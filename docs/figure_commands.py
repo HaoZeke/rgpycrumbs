@@ -61,9 +61,13 @@ def render(pages: dict[str, list[str]], out_dir: Path) -> None:
                 result = runner.invoke(cli, args)
                 plt.close("all")
                 image = Path(args[slot])
-                ok = (result.exit_code == 0 and image.is_file()
-                      and image.stat().st_size > 0 and on_page
-                      and "Skipping step" not in result.output)
+                ok = (
+                    result.exit_code == 0
+                    and image.is_file()
+                    and image.stat().st_size > 0
+                    and on_page
+                    and "Skipping step" not in result.output
+                )
                 if ok:
                     shutil.copyfile(image, target)
             if ok:

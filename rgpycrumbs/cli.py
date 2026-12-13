@@ -223,7 +223,9 @@ def _expose_package(env: dict[str, str], root: Path) -> None:
         target.symlink_to(PACKAGE_ROOT, target_is_directory=True)
     except OSError:
         # Windows accounts can lack permission to create directory symlinks.
-        shutil.copytree(PACKAGE_ROOT, target, ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(
+            PACKAGE_ROOT, target, ignore=shutil.ignore_patterns("__pycache__")
+        )
     extra = env.get("PYTHONPATH", "").split(os.pathsep)
     env["PYTHONPATH"] = os.pathsep.join([str(directory), *filter(None, extra)])
 
@@ -434,7 +436,9 @@ def _dispatch(
                     err=True,
                 )
             extra = env.get("PYTHONPATH", "").split(os.pathsep)
-            env["PYTHONPATH"] = os.pathsep.join([str(PACKAGE_ROOT.parent), *filter(None, extra)])
+            env["PYTHONPATH"] = os.pathsep.join(
+                [str(PACKAGE_ROOT.parent), *filter(None, extra)]
+            )
             command = [sys.executable, str(script_path), *script_args]
             if is_verbose or (not is_dev and _in_env_stack_ready()):
                 click.echo(
@@ -452,7 +456,9 @@ def _dispatch(
             run_path = script_path
             if os.path.isfile(script_path):
                 script_copy_dir = Path(
-                    resources.enter_context(tempfile.TemporaryDirectory(prefix="rgpycrumbs-script-"))
+                    resources.enter_context(
+                        tempfile.TemporaryDirectory(prefix="rgpycrumbs-script-")
+                    )
                 )
                 # Keep the group directory, so the path still names the script.
                 run_path = script_copy_dir / script_path.parent.name / script_path.name
@@ -473,7 +479,9 @@ def _dispatch(
             invocation = command[: len(command) - len(script_args)]
             invocation.extend(_verbose_arguments(script_path, script_args))
             click.echo(f"VERBOSE: Resolved script path -> {script_path}", err=True)
-            click.echo(f"VERBOSE: Constructed command -> {' '.join(invocation)}", err=True)
+            click.echo(
+                f"VERBOSE: Constructed command -> {' '.join(invocation)}", err=True
+            )
         else:
             tool = script_name.removesuffix(".py").replace("_", "-")
             click.echo(f"--> Dispatching to: rgpycrumbs {group} {tool}", err=True)

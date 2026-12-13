@@ -83,7 +83,9 @@ def plot_band(
     try:
         ax = fig.axes[0]
         ax.plot(*points.T, "o-", color="white", markeredgecolor="#14334b", lw=1.6)
-        ax.scatter(*points[[0, -1]].T, color=["#72dbc2", "#fc985b"], ec="#14334b", zorder=3)
+        ax.scatter(
+            *points[[0, -1]].T, color=["#72dbc2", "#fc985b"], ec="#14334b", zorder=3
+        )
         ax.set(
             xlabel="H–H distance (Å)",
             ylabel="Height above Cu (Å)",

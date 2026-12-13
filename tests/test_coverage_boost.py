@@ -1350,7 +1350,7 @@ class TestPtmdisp:
             "ovito.vis": ovito_vis,
         }
 
-        import rgpycrumbs.eon as eon
+        from rgpycrumbs import eon
 
         # Python caches a submodule in sys.modules and on its parent package.
         # Both bindings must point back to the same native implementation.

@@ -168,9 +168,7 @@ def _apply_permutation(atoms: Atoms, perm: np.ndarray) -> None:
         atoms.set_velocities(atoms.get_velocities()[perm])
 
 
-def _polish_l2_permutation(
-    ref_atoms: Atoms, candidate: Atoms, max_iter: int = 8
-) -> bool:
+def _polish_l2_permutation(ref_atoms: Atoms, candidate: Atoms, max_iter: int = 8) -> bool:
     """Alternating species-preserving L2 assignment + Kabsch refinement.
 
     Minimizes the L2 RMSD monotonically starting from *candidate*'s current
@@ -307,9 +305,7 @@ def align_structure_robust(
                 )
 
         _copy_aligned_state(mobile_atoms, ira_candidate)
-        return AlignmentResult(
-            atoms=mobile_atoms, method=AlignmentMethod.IRA_PERMUTATION
-        )
+        return AlignmentResult(atoms=mobile_atoms, method=AlignmentMethod.IRA_PERMUTATION)
 
     if np.any(ref_atoms.pbc) or np.any(mobile_atoms.pbc):
         from rgpycrumbs._aux import ensure_import

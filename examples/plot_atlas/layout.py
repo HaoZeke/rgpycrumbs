@@ -4,14 +4,13 @@ from functools import lru_cache
 
 import matplotlib as mpl
 import numpy as np
+from chemparseplot.plot.spheres import render_spheres
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.colors import LinearSegmentedColormap, to_rgb
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator
 from scipy.spatial.transform import Rotation
-
-from chemparseplot.plot.spheres import render_spheres
 
 SERIF = "STIXGeneral"
 MONO = "DejaVu Sans Mono"
@@ -80,13 +79,33 @@ class Page:
             self.line(0.054, 0.898, 0.054 + 0.892 * progress, 0.898, self.a, 1.6)
 
     def text(
-        self, x, y, value, size, color=None, *, family=None, ha="left",
-        va="center", bold=False, italic=False, **kwargs
+        self,
+        x,
+        y,
+        value,
+        size,
+        color=None,
+        *,
+        family=None,
+        ha="left",
+        va="center",
+        bold=False,
+        italic=False,
+        **kwargs,
     ):
         return self.fig.text(
-            x, y, value, fontsize=size, color=color or self.ink, ha=ha, va=va,
-            family=family or SANS, weight="bold" if bold else "regular",
-            style="italic" if italic else "normal", linespacing=1.05, **kwargs
+            x,
+            y,
+            value,
+            fontsize=size,
+            color=color or self.ink,
+            ha=ha,
+            va=va,
+            family=family or SANS,
+            weight="bold" if bold else "regular",
+            style="italic" if italic else "normal",
+            linespacing=1.05,
+            **kwargs,
         )
 
     def title(self, x, y, title, size=47):
@@ -94,8 +113,14 @@ class Page:
 
     def line(self, x1, y1, x2, y2, color, width=1.0, alpha=1.0):
         self.fig.add_artist(
-            Line2D([x1, x2], [y1, y2], transform=self.fig.transFigure,
-                   lw=width, color=color, alpha=alpha)
+            Line2D(
+                [x1, x2],
+                [y1, y2],
+                transform=self.fig.transFigure,
+                lw=width,
+                color=color,
+                alpha=alpha,
+            )
         )
 
     def key(self, x, y, value, color, size=15):
@@ -124,8 +149,12 @@ class Page:
         """Draw a three-dimensional view with a constant length scale."""
         size = round(min(rect[2] * 16, rect[3] * 9) * self.fig.dpi)
         image = render_spheres(
-            xyz, colors=colors, radii=radii, size=size, width=width,
-            samples=2 if self.fig.dpi >= 120 else 1
+            xyz,
+            colors=colors,
+            radii=radii,
+            size=size,
+            width=width,
+            samples=2 if self.fig.dpi >= 120 else 1,
         )
         self.box(rect).imshow(image, interpolation="none")
 

@@ -2,8 +2,8 @@ from tests.conftest import skip_if_not_env
 
 skip_if_not_env("fragments")
 
-import pytest
 import numpy as np
+import pytest
 from ase.atoms import Atoms
 
 from rgpycrumbs.geom.fragments import (
