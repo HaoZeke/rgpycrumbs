@@ -3,9 +3,9 @@
 
 * PTM Displacement
 Identifies atoms in a structure file that do not match a specified crystal
-structure (e.g., FCC) using Polyhedral Template Matching (PTM). It outputs the
-0-based indices of these defect atoms (e.g., interstitials), which is useful for
-filtering or setting up atom lists for the displacements used for eOn calculations.
+structure (e.g., FCC) using Polyhedral Template Matching (PTM). It prints the
+zero-based indices of the selected defects and their neighbours, for
+example to specify the atoms displaced in an eOn calculation.
 
 #+BEGIN_EXPORT rst
 .. click:: rgpycrumbs.eon.ptmdisp:main
@@ -40,12 +40,53 @@ When that line names none, all three directions are periodic.
 The eon reader of the Atomic Simulation Environment (ASE) drops the flags of compressed ~.con~ files.
 The command takes those files as periodic along all three directions.
 
-** Usage
-# TODO(rg): Actually use real examples here instead
-#+BEGIN_EXPORT rst
-.. command-output:: python -m rgpycrumbs.cli eon ptmdisp --help
-   :cwd: ../../
-#+END_EXPORT
+** A vacancy and an interstitial in copper
+
+Build a periodic cell of 256 atoms. Move atom 84 to the opposite side
+of the cell and split site 252 into two positions along the x axis.
+The extended XYZ file keeps the cell and its periodic directions.
+
+#+begin_src python
+import numpy as np
+from ase.build import bulk
+from ase.io import write
+
+a = 3.6
+atoms = bulk("Cu", "fcc", a=a, cubic=True) * (4, 4, 4)
+vacancy = np.argmin(np.linalg.norm(atoms.positions - a, axis=1))
+site = np.argmin(np.linalg.norm(atoms.positions - 3*a, axis=1))
+center = atoms.positions[site].copy()
+atoms[site].position = center + [0.3*a, 0, 0]
+atoms[vacancy].position = center - [0.3*a, 0, 0]
+write("frenkel.xyz", atoms)
+print(vacancy, site)
+#+end_src
+
+The two numbers printed by this example are zero-based. The first
+identifies the atom that moved. The second identifies its partner in
+the dumbbell. In a shell, ask for a picture of the selected atoms.
+
+#+begin_src bash
+rgpycrumbs eon ptmdisp --selection-image copper.png frenkel.xyz
+rgpycrumbs eon ptmdisp --no-fcc-vacancy frenkel.xyz
+#+end_src
+
+#+begin_export rst
+.. figure:: /_figures/rgpycrumbs/gallery/copper.png
+   :alt: Two large orange copper atoms share a site among smaller teal neighbours.
+
+   The orange atoms fail the FCC template and survive the vacancy
+   filter. The surrounding atoms lie within 5 Å of the defect centre.
+   The picture uses the nearest periodic images of the selected atoms.
+#+end_export
+
+The first command prints 44 indices. Without the vacancy filter the
+centre shifts and the selection contains 62 atoms. The list includes
+neighbours so that they can move with the defect during a saddle search.
+
+Rendering the PNG requires a graphics context for OVITO. Omit
+~--selection-image copper.png~ to get the same indices on a machine
+without a display.
 
 ** API Reference
 For developer details and source code see @@rst::mod:`rgpycrumbs.eon.ptmdisp`@@.
