@@ -1,1 +1,0 @@
-The Lennard-Jones band comparison writes a readcon-db corpus and an archive of the solver evaluations. The NEB figure command reads the stamped images and can show the measured heights alongside a two-dimensional map and molecular structures.

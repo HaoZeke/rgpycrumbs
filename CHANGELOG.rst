@@ -1,3 +1,64 @@
+rgpycrumbs 1.16.0 (2026-12-13)
+==============================
+
+Added
+-----
+
+- Audit the action and force residual of a spectral instanton from its measured oracle batch with ``rgpycrumbs instanton audit-orbit``.
+- Calculations track method references, including GPRidge and the Gaussian process NEB algorithm. Export the references with ``rgpycrumbs.citation_bibtex()``.
+- Plot measured Landfold cells with ``rgpycrumbs landfold plot-grid``. Marginals integrate the supplied density across each row and column.
+- Reproduce the `three published NEB examples <https://rgpycrumbs.rgoswami.me/tutorials/neb-examples>`_
+  and the `ten illustrated workflows <https://rgpycrumbs.rgoswami.me/tutorials/molecular-atlas>`_
+  from their public data and scripts. The manuals link each print figure to its
+  source and the methods to downloadable OokCite records.
+- Select a gprn outer iteration with ``eon plt-neb --source hdf5 --trace-step``. Structure strips use its coordinates. Normalizing the path also rescales the Hermite slopes.
+- The Landfold plotting commands can return JSON residual statistics with
+  ``--fit-report`` and keep kernel parameters fixed with ``--no-optimize``.
+  Use ``plot-energy --path-length`` to project parallel forces using measured
+  distances along the path.
+- The Lennard-Jones band comparison writes a readcon-db corpus and an archive of the solver evaluations. The NEB figure command reads the stamped images and can show the measured heights alongside a two-dimensional map and molecular structures.
+- The NEB plotter can write an offline HTML explorer and a printed figure from one fit. Inspect the height and structure of any measured image and follow atom IDs through changes to the cutoff graph.
+- The ORCA orbit-launches command assigns archived native EnGrad launches to path observations, image Hessians, central ring gradients and output while retaining their physical launch identities.
+- The eOn image-curvature-holdout command reconstructs Cartesian Hessians from selected image knots and measures the error at each held-out image on the original mass-weighted path.
+- The eOn lattice-instanton-diffusivity command converts a fixed-lattice flux into a hop rate and diffusivity using the reactant spectrum and mobile atomic masses.
+- The eOn profile tools accept ``--support-radius`` for fitted landscapes.
+  Regions farther than this distance from all observations fade to the background.
+- Write both NEB views with ``rgpycrumbs eon plt-neb --corpus JOB --atlas-dir OUT``.
+  The directory includes a portable viewer, two print PDFs, full numerical grids,
+  a table of the measured path, a bibliography and a checksum manifest.
+  The `worked example <https://rgpycrumbs.rgoswami.me/tutorials/neb-corpus>`_
+  starts from five sites and follows the contacts through the rearrangement.
+- ``rgpycrumbs landfold plot-energy`` draws potential energy on a metric
+  2D plane (MethodsX ``E(s,d)``). Occupancy invert stays on ``plot-fes``.
+- ``rgpycrumbs landfold plot-fes`` draws a ``landfold fes --csv`` grid through
+  the NEB GP landscape (``chemparseplot.plot.landfold`` /
+  ``rgpycrumbs.surfaces``, default ``grad_imq``). Landfold owns the invert;
+  this command only dispatches the figure.
+
+
+Changed
+-------
+
+- Display the full extrapolated GP mean with uncertainty contours by default.
+  Fading is an explicit choice. A measured energy profile and its molecular
+  structures stay attached to the same image indices in the plan and height views.
+- ``rgpycrumbs landfold plot-fes --on density`` (default) fits unclipped
+  log-density. ``--on free-energy`` uses landfold's ``F`` grid. ``--fmax``
+  drops the ceiling from the fit set.
+
+
+Fixed
+-----
+
+- Apply lock constraints to isolated uv scripts, retain the plotting extras
+  on a pinned requirement and honour native package pins before CPU defaults.
+  The Git fallback for readcon-ops checks that its version satisfies the request.
+- Molecular instanton export retains the first bead and pairs every measured gradient with its atom ID when CON groups the atoms by species.
+- Preserve double-precision coordinates when JAX enables them. Surface fits
+  use the same precision for the kernel length, covariance and query sites,
+  whether the length is a command argument or a NumPy scalar.
+
+
 rgpycrumbs 1.15.0 (2026-12-03)
 ==============================
 
