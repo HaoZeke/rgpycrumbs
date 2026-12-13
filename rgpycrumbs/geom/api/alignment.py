@@ -282,6 +282,35 @@ def _polish_l2_permutation(ref_atoms: Atoms, candidate: Atoms, max_iter: int = 8
     return permuted_any
 
 
+def _periodic_positions(reference: Atoms, mobile: Atoms) -> np.ndarray:
+    """Centre the closest images, preserving the unwrapped residual vectors."""
+    from ase.geometry import find_mic
+
+    cell = reference if reference.pbc.any() else mobile
+    delta, _ = find_mic(mobile.positions - reference.positions, cell.cell, cell.pbc)
+    images = reference.positions + delta
+    # Mixed or skew cells need the metric-aware images selected by ASE.
+    if cell.pbc.all() and cell.cell.orthorhombic:
+        try:
+            from readcon_ops import Frame, internal_motion
+        except ModuleNotFoundError as error:
+            if error.name != "readcon_ops":
+                raise
+        else:
+            fixed = Frame(
+                reference.positions,
+                cell.cell,
+                reference.get_chemical_symbols(),
+                None,
+                cell.pbc,
+            )
+            moving = Frame(
+                images, cell.cell, mobile.get_chemical_symbols(), None, cell.pbc
+            )
+            return internal_motion(fixed, moving).r
+    return images - delta.mean(axis=0)
+
+
 def align_structure_robust(
     ref_atoms: Atoms,
     mobile_atoms: Atoms,
@@ -362,26 +391,7 @@ def align_structure_robust(
         return AlignmentResult(atoms=mobile_atoms, method=AlignmentMethod.IRA_PERMUTATION)
 
     if np.any(ref_atoms.pbc) or np.any(mobile_atoms.pbc):
-        from rgpycrumbs._aux import ensure_import
-
-        operations = ensure_import("readcon_ops")
-
-        reference = operations.Frame(
-            ref_atoms.positions,
-            ref_atoms.cell,
-            ref_atoms.get_chemical_symbols(),
-            None,
-            ref_atoms.pbc,
-        )
-        mobile = operations.Frame(
-            mobile_atoms.positions,
-            mobile_atoms.cell,
-            mobile_atoms.get_chemical_symbols(),
-            None,
-            mobile_atoms.pbc,
-        )
-        aligned = operations.internal_motion(reference, mobile)
-        mobile_atoms.positions[:] = aligned.r
+        mobile_atoms.positions[:] = _periodic_positions(ref_atoms, mobile_atoms)
         return AlignmentResult(
             atoms=mobile_atoms, method=AlignmentMethod.PERIODIC_TRANSLATION
         )
@@ -395,10 +405,12 @@ def _rmsd_single(ref_atom, atom_i, config, coords_ref):
     if atom_i is ref_atom:
         return 0.0
     mobile_copy = atom_i.copy()
-    align_structure_robust(ref_atom, mobile_copy, config)
+    result = align_structure_robust(ref_atom, mobile_copy, config)
     coords_aligned = mobile_copy.get_positions()
     delta = coords_ref - coords_aligned
-    if np.any(ref_atom.pbc) or np.any(atom_i.pbc):
+    if result.method is not AlignmentMethod.PERIODIC_TRANSLATION and (
+        np.any(ref_atom.pbc) or np.any(atom_i.pbc)
+    ):
         from ase.geometry import find_mic
 
         periodic = ref_atom if np.any(ref_atom.pbc) else atom_i
