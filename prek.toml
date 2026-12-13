@@ -50,7 +50,7 @@ rev   = "v0.9.3"
 hooks = [
   { id = "codespell", args = [
     "--skip=*.lock,*.csv,*.bib",
-    "--ignore-words-list=equil",
+    "--ignore-words-list=equil,Shepard,shepard",
   ] },
 ]
 repo = "https://github.com/codespell-project/codespell"

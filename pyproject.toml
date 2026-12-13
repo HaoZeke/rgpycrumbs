@@ -146,6 +146,8 @@ known-first-party = [ "rgpycrumbs" ]
 ban-relative-imports = "all"
 
 [tool.ruff.lint.per-file-ignores]
+# Meerkat supplies the registry signature and the literal BibTeX entries.
+"rgpycrumbs/_citations.py" = [ "PLW0603" ]
 # Tests can use magic values, assertions, and local/unused relative imports
 "__init__.py" = [ "F401", "PLC0415" ] # __init__.py can import without use
 "benchmarks/**/*" = [

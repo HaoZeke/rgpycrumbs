@@ -4,6 +4,9 @@ from rgpycrumbs._citations import (
 from rgpycrumbs._citations import (
     format_bibtex as citation_bibtex,
 )
+from rgpycrumbs._citations import (
+    please_cite as _please_cite,
+)
 
 try:
     from rgpycrumbs._version import __version__
@@ -15,7 +18,17 @@ except ImportError:
     except PackageNotFoundError:
         __version__ = "unknown"
 
-__all__ = ["__version__", "citation_bibtex"]
+__all__ = ["__version__", "citation_bibtex", "please_cite"]
+
+
+def please_cite(key: str = "rgpycrumbs_software") -> None:
+    """Record a method for the citation note and the BibTeX bibliography.
+
+    An empty call records use of the software alone. Repeated calls for the
+    same method share one entry. Unknown keys raise KeyError.
+    """
+    _please_cite(key)
+
 
 _enable_atexit_citations()
 
