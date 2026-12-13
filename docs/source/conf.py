@@ -65,7 +65,7 @@ autodoc_mock_imports = [
 # -- Options for HTML output -------------------------------------------------
 html_theme = "shibuya"
 html_static_path = ["_static"]
-html_extra_path = ["llms.txt", "robots.txt"]
+html_extra_path = ["llms.txt", "../../llms-full.txt", "robots.txt"]
 html_css_files = ["figures.css"]
 html_js_files = ["reading.js"]  # Antics loads from extra-head.html
 
