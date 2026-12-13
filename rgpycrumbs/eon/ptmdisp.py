@@ -147,6 +147,15 @@ def _vacancy_neighbors(
     return candidates[(csp >= csp_min_a2) & (csp <= csp_max_a2)]
 
 
+def _defect_offsets(atoms, defect: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Use one minimum-image convention for both the selection and its picture."""
+    positions = atoms.get_positions()
+    first = positions[defect[0]]
+    offsets, _ = find_mic(positions[defect] - first, atoms.cell, atoms.pbc)
+    center = first + offsets.mean(axis=0)
+    return find_mic(positions - center, atoms.cell, atoms.pbc)
+
+
 def _sphere_indices(atoms, defect: np.ndarray, radius: float) -> np.ndarray:
     """The atoms closer than *radius* to the center of the *defect* atoms.
 
@@ -154,11 +163,7 @@ def _sphere_indices(atoms, defect: np.ndarray, radius: float) -> np.ndarray:
     nearest to the first of them. Each distance goes to the nearest image of
     an atom. Both take images along the periodic axes of the cell alone.
     """
-    positions = atoms.get_positions()
-    first = positions[defect[0]]
-    offsets, _ = find_mic(positions[defect] - first, atoms.cell, atoms.pbc)
-    center = first + offsets.mean(axis=0)
-    _, distances = find_mic(positions - center, atoms.cell, atoms.pbc)
+    _, distances = _defect_offsets(atoms, defect)
     return np.flatnonzero(distances < radius)
 
 
@@ -194,8 +199,9 @@ def find_mismatch_indices(
     and around a relaxed octahedral interstitial sit near 1/2 too, so they are
     dropped as well. Without FCC atoms nothing is dropped.
     Otherwise every atom that does not match `target_structure` is a defect atom.
-    With `view_selection` set, the atoms of the sphere are rendered to the PNG
-    file `selection_image`.
+    With `view_selection` set, the PNG file `selection_image` shows every returned
+    atom in the image nearest the defect center. Orange marks the mismatch
+    sites and teal marks their neighbors. Radii distinguish the two groups.
     The render then removes its pipeline from the OVITO scene, so the scene
     keeps only the pipelines that it had before the call.
     With no defect atom, the result is empty and nothing is rendered.
@@ -301,19 +307,30 @@ def find_mismatch_indices(
     final_active_indices = np.unique(np.hstack([sphere_indices, interstitial]))
 
     if view_selection:
-        # Just to see what's being selected..
-        pviz = pipeline_cls(source=source_cls(data=to_ovito(atoms[sphere_indices])))
+        offsets, _ = _defect_offsets(atoms, interstitial)
+        view = atoms[final_active_indices]
+        view.set_positions(offsets[final_active_indices], apply_constraint=False)
+        view.pbc = False
+        view.center(vacuum=0.8)
+        scene = to_ovito(view)
+        scene.cell.vis.enabled = False
+        defect = np.isin(final_active_indices, interstitial)
+        colors = np.where(defect[:, None], [0.98, 0.39, 0.16], [0.15, 0.56, 0.62])
+        scene.particles_.create_property("Color", data=colors)
+        scene.particles_.create_property("Radius", data=np.where(defect, 0.93, 0.58))
+        pviz = pipeline_cls(source=source_cls(data=scene))
         pviz.add_to_scene()
         try:
             from ovito.vis import Viewport
 
             vp = Viewport()
             vp.type = Viewport.Type.Ortho
+            vp.camera_dir = (0.30, 0.90, -0.46)
             vp.zoom_all()
             vp.render_image(
                 size=(800, 600),
                 filename=str(selection_image),
-                background=(0, 0, 0),
+                background=(0.965, 0.963, 0.94),
                 frame=0,
             )
         finally:
