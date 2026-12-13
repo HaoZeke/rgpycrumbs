@@ -108,6 +108,7 @@ COMMAND_DEFAULTS: dict[str, dict[str, Any]] = {
         "sp_file": None,
         "interactive_html": None,
         "contact_cutoff": None,
+        "color_by_id": False,
         "cache_file": ".neb_landscape.parquet",
     },
     "min": {

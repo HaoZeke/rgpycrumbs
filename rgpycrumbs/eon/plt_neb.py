@@ -48,8 +48,8 @@ https://realpython.com/python-script-structure/
 # ]
 # [tool.uv.sources]
 # readcon-ops = { git = "https://github.com/lode-org/readcon-ops.git", rev = "d05ab65b4f15b5fe0019cb684e060a3c3e60b948" }
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "8b08b3e58a92ede396f603075c679215b183bb30" }
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "6a001fce5a7b4fb6e90021b714a47724117c932a" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "42ef80aa52ea36015b6cf66f7df3516f2af6563d" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "a705b4369175554cc453a1aa433f6da37be2e797" }
 # ///
 #
 # Dispatch model (prefer ``rgpycrumbs eon plt-neb`` / ``python -m rgpycrumbs.cli``;
@@ -250,6 +250,9 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
         msg = "The contact cutoff applies to an HTML explorer"
         raise ValueError(msg)
     composite = landscape_mode in {"atlas", "relief"} or web_output or companion
+    if settings.get("color_by_id") and not composite:
+        msg = "--color-by-id requires an atlas, relief or HTML view"
+        raise ValueError(msg)
     if composite:
         plot_type = "landscape"
         if settings["plot_mode"] != "energy":
@@ -1681,6 +1684,11 @@ plot_neb = library_plot("neb", plot_neb_from_settings)
     "--interactive-html",
     type=click.Path(dir_okay=False, path_type=Path),
     help="Add an offline viewer with selectable images and a rotatable geometry.",
+)
+@click.option(
+    "--color-by-id",
+    is_flag=True,
+    help="Colour up to eight sites by atom ID in an atlas, relief or HTML view.",
 )
 @click.option(
     "--contact-cutoff",
