@@ -483,14 +483,21 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
             reference = float(final_step["z"][0])
             df = df.with_columns((pl.col("z") - reference).alias("z"))
 
-        # Compute a SINGLE projection basis from the full dataset's endpoints.
-        # This basis is used consistently for: surface grid, path overlay,
-        # additional-con overlay, and viewport calculation.
+        # A collection of single-point calculations has no path endpoints.
+        # Only the final band defines the origin and axis for every overlay.
+        max_step = df["step"].max()
+        if max_step is None or max_step < 0:
+            raise ValueError("The landscape requires at least one band.")
+        df_final = df.filter(pl.col("step") == max_step)
+        final_r = df_final["r"].to_numpy()
+        final_p = df_final["p"].to_numpy()
+        final_z = convert_neb_values(df_final["z"].to_numpy(), plot_mode, energy_unit)
         r_full = df["r"].to_numpy()
         p_full = df["p"].to_numpy()
-        global_basis = compute_projection_basis(r_full, p_full) if project_path else None
+        global_basis = compute_projection_basis(final_r, final_p) if project_path else None
 
         # Surface Generation
+        bg_kwargs = {}
         if landscape_mode == "surface":
             if landscape_path == "last":
                 max_step = df["step"].max()
@@ -548,7 +555,7 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
                     _half = max(_half, abs(float(_ad[0])) * 1.12)
                 vp_ylim = (-_half, _half)
 
-            plot_landscape_surface(
+            surface = plot_landscape_surface(
                 ax,
                 r_all,
                 p_all,
@@ -574,16 +581,9 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
                 surface_fit=fit_cfg,
             )
 
-        # Path Overlay (Final Step)
-        max_step = df["step"].max()
-        df_final = df.filter(pl.col("step") == max_step)
-        final_r = df_final["r"].to_numpy()
-        final_p = df_final["p"].to_numpy()
-        final_z = convert_neb_values(df_final["z"].to_numpy(), plot_mode, energy_unit)
-
-        # Pass all-iteration data for triangulated background when no GP surface
-        bg_kwargs = {}
-        if landscape_mode != "surface":
+            if getattr(surface, "norm", None) is not None:
+                bg_kwargs["norm"] = surface.norm
+        else:
             bg_kwargs = {
                 "all_r": df["r"].to_numpy(),
                 "all_p": df["p"].to_numpy(),
@@ -665,7 +665,7 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
 
         # --- OCI-NEB/RONEB: Band Evolution ---
         if show_evolution:
-            unique_steps = sorted(df["step"].unique().to_list())
+            unique_steps = sorted(step for step in df["step"].unique() if step >= 0)
             if len(unique_steps) > 1:
                 step_r_list = []
                 step_p_list = []
@@ -1366,12 +1366,16 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
             # Path usually sits at d ≳ 0; lower-left negative-d corner is free.
             # Avoid loc='best' on wide equal-aspect maps (drops on the band).
             loc="lower left",
-            borderaxespad=0.3,
+            borderaxespad=0.6,
+            markerscale=0.52,
+            labelspacing=0.55,
+            handletextpad=0.5,
+            borderpad=0.52,
             frameon=True,
             framealpha=1.0,
             facecolor="white",
-            edgecolor="black",
-            fontsize=int(active_theme.font_size * 0.75),
+            edgecolor="#c5cecb",
+            fontsize=max(8, int(active_theme.font_size * 0.82)),
         ).set_zorder(101)
 
     if not projected_layout_done:
@@ -1802,7 +1806,7 @@ plot_neb = library_plot("neb", plot_neb_from_settings)
     "--show-evolution",
     is_flag=True,
     default=False,
-    help="Show band evolution across iterations (requires write_movies data).",
+    help="Show each saved band in the coordinate system of the final path.",
 )
 @click.option(
     "--show-legend/--no-legend",
