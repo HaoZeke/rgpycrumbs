@@ -138,8 +138,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2025c-hc9c84f9_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/werkzeug-3.1.7-pyhcf101f3_0.conda
       - pypi: ./
-      - pypi: git+https://github.com/lode-org/minimage.git?rev=7dd4982cd4bb6b8c117f736aabb1e705d8f240fd#7dd4982cd4bb6b8c117f736aabb1e705d8f240fd
-      - pypi: git+https://github.com/lode-org/readcon-ops.git?rev=760ecf5b36e3f8e949c42c9eff40cc74b3b20825#760ecf5b36e3f8e949c42c9eff40cc74b3b20825
+      - pypi: git+https://github.com/lode-org/minimage.git?rev=a78009f2af73821ebbd30a736b2b671e5b63ce5e#a78009f2af73821ebbd30a736b2b671e5b63ce5e
+      - pypi: git+https://github.com/lode-org/readcon-ops.git?rev=d05ab65b4f15b5fe0019cb684e060a3c3e60b948#d05ab65b4f15b5fe0019cb684e060a3c3e60b948
       - pypi: https://files.pythonhosted.org/packages/00/c0/8f5d070730d7836adc9c9b6408dec68c6ced86b304a9b26a14df072a6e8c/traitlets-5.14.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/02/10/5da547df7a391dcde17f59520a231527b8571e6f46fc8efb02ccb370ab12/docutils-0.22.4-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/07/6c/aa3f2f849e01cb6a001cd8554a88d4c77c5c1a31c95bdf1cf9301e6d9ef4/defusedxml-0.7.1-py2.py3-none-any.whl
@@ -628,7 +628,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/yarl-1.23.0-pyh7db6752_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-3.23.0-pyhcf101f3_1.conda
       - pypi: ./
-      - pypi: git+https://github.com/TurtleTech-ehf/ookcite-ssg.git?subdirectory=packages%2Fsphinx-ookcite&rev=eccc7a23aa924c0b492153a450067280dab8c5d4#eccc7a23aa924c0b492153a450067280dab8c5d4
+      - pypi: git+https://github.com/TurtleTech-ehf/ookcite-ssg.git?subdirectory=packages%2Fsphinx-ookcite&rev=56359f5710e72d7351ccdc206148456702a2243b#56359f5710e72d7351ccdc206148456702a2243b
       - pypi: https://files.pythonhosted.org/packages/04/2c/7aec6e0580f666d4f61474a50c4995a98abfff27d827f0e7bc8c4fa528f5/sphinxcontrib_programoutput-0.18-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/05/1c/23b5110b7cb305f0fe3a5d6809d6804c1cb57d57b59516dbb5e24aaf95fc/cogapp-3.6.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/1b/dd/a9fe6a0a09512da23951c68bf36466aeecd89def3183dc095edbc807ddc5/pint-0.25.3-py3-none-any.whl
@@ -988,8 +988,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/yarl-1.23.0-pyh7db6752_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-3.23.0-pyhcf101f3_1.conda
       - pypi: ./
-      - pypi: git+https://github.com/lode-org/minimage.git?rev=7dd4982cd4bb6b8c117f736aabb1e705d8f240fd#7dd4982cd4bb6b8c117f736aabb1e705d8f240fd
-      - pypi: git+https://github.com/lode-org/readcon-ops.git?rev=760ecf5b36e3f8e949c42c9eff40cc74b3b20825#760ecf5b36e3f8e949c42c9eff40cc74b3b20825
+      - pypi: git+https://github.com/lode-org/minimage.git?rev=a78009f2af73821ebbd30a736b2b671e5b63ce5e#a78009f2af73821ebbd30a736b2b671e5b63ce5e
+      - pypi: git+https://github.com/lode-org/readcon-ops.git?rev=d05ab65b4f15b5fe0019cb684e060a3c3e60b948#d05ab65b4f15b5fe0019cb684e060a3c3e60b948
       - pypi: https://files.pythonhosted.org/packages/00/c0/8f5d070730d7836adc9c9b6408dec68c6ced86b304a9b26a14df072a6e8c/traitlets-5.14.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/02/10/5da547df7a391dcde17f59520a231527b8571e6f46fc8efb02ccb370ab12/docutils-0.22.4-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/07/6c/aa3f2f849e01cb6a001cd8554a88d4c77c5c1a31c95bdf1cf9301e6d9ef4/defusedxml-0.7.1-py2.py3-none-any.whl
@@ -1300,8 +1300,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/werkzeug-3.1.7-pyhcf101f3_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/wslink-2.5.6-pyhd8ed1ab_0.conda
       - pypi: ./
-      - pypi: git+https://github.com/lode-org/minimage.git?rev=7dd4982cd4bb6b8c117f736aabb1e705d8f240fd#7dd4982cd4bb6b8c117f736aabb1e705d8f240fd
-      - pypi: git+https://github.com/lode-org/readcon-ops.git?rev=760ecf5b36e3f8e949c42c9eff40cc74b3b20825#760ecf5b36e3f8e949c42c9eff40cc74b3b20825
+      - pypi: git+https://github.com/lode-org/minimage.git?rev=a78009f2af73821ebbd30a736b2b671e5b63ce5e#a78009f2af73821ebbd30a736b2b671e5b63ce5e
+      - pypi: git+https://github.com/lode-org/readcon-ops.git?rev=d05ab65b4f15b5fe0019cb684e060a3c3e60b948#d05ab65b4f15b5fe0019cb684e060a3c3e60b948
       - pypi: https://files.pythonhosted.org/packages/00/c0/8f5d070730d7836adc9c9b6408dec68c6ced86b304a9b26a14df072a6e8c/traitlets-5.14.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/07/6c/aa3f2f849e01cb6a001cd8554a88d4c77c5c1a31c95bdf1cf9301e6d9ef4/defusedxml-0.7.1-py2.py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/10/8f/d3ddb16c5a4befdf31a23307f72828686ab2096f068eaf56631e136c1fdd/tomli-2.4.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
@@ -1620,8 +1620,8 @@ environments:
       - conda: https://conda.ovito.org/linux-64/ovito-3.17.2-py313h884912e_0.conda
       - conda: https://conda.ovito.org/linux-64/visrtx_ovito-26.09-h35a0d68_4937.conda
       - pypi: ./
-      - pypi: git+https://github.com/lode-org/minimage.git?rev=7dd4982cd4bb6b8c117f736aabb1e705d8f240fd#7dd4982cd4bb6b8c117f736aabb1e705d8f240fd
-      - pypi: git+https://github.com/lode-org/readcon-ops.git?rev=760ecf5b36e3f8e949c42c9eff40cc74b3b20825#760ecf5b36e3f8e949c42c9eff40cc74b3b20825
+      - pypi: git+https://github.com/lode-org/minimage.git?rev=a78009f2af73821ebbd30a736b2b671e5b63ce5e#a78009f2af73821ebbd30a736b2b671e5b63ce5e
+      - pypi: git+https://github.com/lode-org/readcon-ops.git?rev=d05ab65b4f15b5fe0019cb684e060a3c3e60b948#d05ab65b4f15b5fe0019cb684e060a3c3e60b948
       - pypi: https://files.pythonhosted.org/packages/07/6c/aa3f2f849e01cb6a001cd8554a88d4c77c5c1a31c95bdf1cf9301e6d9ef4/defusedxml-0.7.1-py2.py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/09/ed/559d2915dce85794bc0c36064043da170da50cd98746dcbddd85d5932017/nest_asyncio2-1.7.4-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/0f/88/7c548de1f6c2ade7c931a3282da73f9274fa6a1531091be682f89c85efb9/jupyter_client-8.10.0-py3-none-any.whl
@@ -1851,8 +1851,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2025c-hc9c84f9_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/werkzeug-3.1.7-pyhcf101f3_0.conda
       - pypi: ./
-      - pypi: git+https://github.com/lode-org/minimage.git?rev=7dd4982cd4bb6b8c117f736aabb1e705d8f240fd#7dd4982cd4bb6b8c117f736aabb1e705d8f240fd
-      - pypi: git+https://github.com/lode-org/readcon-ops.git?rev=760ecf5b36e3f8e949c42c9eff40cc74b3b20825#760ecf5b36e3f8e949c42c9eff40cc74b3b20825
+      - pypi: git+https://github.com/lode-org/minimage.git?rev=a78009f2af73821ebbd30a736b2b671e5b63ce5e#a78009f2af73821ebbd30a736b2b671e5b63ce5e
+      - pypi: git+https://github.com/lode-org/readcon-ops.git?rev=d05ab65b4f15b5fe0019cb684e060a3c3e60b948#d05ab65b4f15b5fe0019cb684e060a3c3e60b948
       - pypi: https://files.pythonhosted.org/packages/00/c0/8f5d070730d7836adc9c9b6408dec68c6ced86b304a9b26a14df072a6e8c/traitlets-5.14.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/02/10/5da547df7a391dcde17f59520a231527b8571e6f46fc8efb02ccb370ab12/docutils-0.22.4-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/07/6c/aa3f2f849e01cb6a001cd8554a88d4c77c5c1a31c95bdf1cf9301e6d9ef4/defusedxml-0.7.1-py2.py3-none-any.whl
@@ -2077,8 +2077,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2025c-hc9c84f9_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/werkzeug-3.1.7-pyhcf101f3_0.conda
       - pypi: ./
-      - pypi: git+https://github.com/lode-org/minimage.git?rev=7dd4982cd4bb6b8c117f736aabb1e705d8f240fd#7dd4982cd4bb6b8c117f736aabb1e705d8f240fd
-      - pypi: git+https://github.com/lode-org/readcon-ops.git?rev=760ecf5b36e3f8e949c42c9eff40cc74b3b20825#760ecf5b36e3f8e949c42c9eff40cc74b3b20825
+      - pypi: git+https://github.com/lode-org/minimage.git?rev=a78009f2af73821ebbd30a736b2b671e5b63ce5e#a78009f2af73821ebbd30a736b2b671e5b63ce5e
+      - pypi: git+https://github.com/lode-org/readcon-ops.git?rev=d05ab65b4f15b5fe0019cb684e060a3c3e60b948#d05ab65b4f15b5fe0019cb684e060a3c3e60b948
       - pypi: https://files.pythonhosted.org/packages/00/c0/8f5d070730d7836adc9c9b6408dec68c6ced86b304a9b26a14df072a6e8c/traitlets-5.14.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/02/10/5da547df7a391dcde17f59520a231527b8571e6f46fc8efb02ccb370ab12/docutils-0.22.4-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/07/6c/aa3f2f849e01cb6a001cd8554a88d4c77c5c1a31c95bdf1cf9301e6d9ef4/defusedxml-0.7.1-py2.py3-none-any.whl
@@ -14593,25 +14593,26 @@ packages:
   - pytest>=9.0 ; extra == 'test'
   - tomli ; python_full_version < '3.11' and extra == 'test'
   requires_python: '>=3.10'
-- pypi: git+https://github.com/TurtleTech-ehf/ookcite-ssg.git?subdirectory=packages%2Fsphinx-ookcite&rev=eccc7a23aa924c0b492153a450067280dab8c5d4#eccc7a23aa924c0b492153a450067280dab8c5d4
+- pypi: git+https://github.com/TurtleTech-ehf/ookcite-ssg.git?subdirectory=packages%2Fsphinx-ookcite&rev=56359f5710e72d7351ccdc206148456702a2243b#56359f5710e72d7351ccdc206148456702a2243b
   name: sphinx-ookcite
-  version: 0.1.0
+  version: 0.1.1.dev2+g56359f571
   requires_dist:
   - sphinx>=7
   requires_python: '>=3.10'
-- pypi: git+https://github.com/lode-org/minimage.git?rev=7dd4982cd4bb6b8c117f736aabb1e705d8f240fd#7dd4982cd4bb6b8c117f736aabb1e705d8f240fd
+- pypi: git+https://github.com/lode-org/minimage.git?rev=a78009f2af73821ebbd30a736b2b671e5b63ce5e#a78009f2af73821ebbd30a736b2b671e5b63ce5e
   name: minimage
-  version: 0.2.0
+  version: 0.3.0
   requires_dist:
   - pytest>=8.0 ; extra == 'test'
+  - numpy>=1.26 ; extra == 'test'
   requires_python: '>=3.10'
-- pypi: git+https://github.com/lode-org/readcon-ops.git?rev=760ecf5b36e3f8e949c42c9eff40cc74b3b20825#760ecf5b36e3f8e949c42c9eff40cc74b3b20825
+- pypi: git+https://github.com/lode-org/readcon-ops.git?rev=d05ab65b4f15b5fe0019cb684e060a3c3e60b948#d05ab65b4f15b5fe0019cb684e060a3c3e60b948
   name: readcon-ops
   version: 0.1.1
   requires_dist:
   - numpy>=1.24
   - spglib>=2.5
-  - minimage @ git+https://github.com/lode-org/minimage.git@7dd4982cd4bb6b8c117f736aabb1e705d8f240fd
+  - minimage @ git+https://github.com/lode-org/minimage.git@a78009f2af73821ebbd30a736b2b671e5b63ce5e
   requires_python: '>=3.11'
 - pypi: https://files.pythonhosted.org/packages/00/c0/8f5d070730d7836adc9c9b6408dec68c6ced86b304a9b26a14df072a6e8c/traitlets-5.14.3-py3-none-any.whl
   name: traitlets
