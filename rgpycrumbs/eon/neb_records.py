@@ -131,7 +131,9 @@ def native_references(step, additional, alignment, kmax):
         else:
             r, p = native_rmsd([ordered], (first, last))
         points.append(
-            NebOverlayStructure(ordered, float(r[0]), float(p[0]), label or Path(path).stem)
+            NebOverlayStructure(
+                ordered, float(r[0]), float(p[0]), label or Path(path).stem
+            )
         )
     return points
 
@@ -152,8 +154,12 @@ def draw_map(df, atoms, references, settings, fit_cfg):
     if scale is None:
         scale = estimate_rbf_smoothing(df)
     data = fit_neb_map(
-        df["r"].to_numpy(), df["p"].to_numpy(), convert("z"),
-        steps=df["step"].to_numpy(), grad_r=convert("grad_r"), grad_p=convert("grad_p"),
+        df["r"].to_numpy(),
+        df["p"].to_numpy(),
+        convert("z"),
+        steps=df["step"].to_numpy(),
+        grad_r=convert("grad_r"),
+        grad_p=convert("grad_p"),
         references=references,
         project_path=settings["project_path"],
         method=settings["surface_type"],
@@ -172,14 +178,22 @@ def draw_map(df, atoms, references, settings, fit_cfg):
         viewer = Path(viewer)
         viewer.parent.mkdir(exist_ok=True, parents=True)
         write_neb_explorer(
-            viewer, data, atoms, title=settings["title"], energy_unit=unit,
+            viewer,
+            data,
+            atoms,
+            title=settings["title"],
+            energy_unit=unit,
             color_by_id=settings.get("color_by_id", False),
-            contact_cutoff=settings.get("contact_cutoff"), cmap=settings.get("cmap_landscape"),
+            contact_cutoff=settings.get("contact_cutoff"),
+            cmap=settings.get("cmap_landscape"),
         )
         if web_only or output is None:
             return viewer
     fig = plot_neb_map(
-        data, atoms, title=settings["title"], energy_unit=unit,
+        data,
+        atoms,
+        title=settings["title"],
+        energy_unit=unit,
         color_by_id=settings.get("color_by_id", False),
         show_height=settings["landscape_mode"] == "relief",
         cmap=settings.get("cmap_landscape"),
@@ -204,7 +218,9 @@ def paired_paths(tables, paths):
         for path in items:
             match = re.search(r"([0-9]+)$", path.stem)
             if not match:
-                msg = f"A multistep legacy path needs a numeric step suffix on {path.name}"
+                msg = (
+                    f"A multistep legacy path needs a numeric step suffix on {path.name}"
+                )
                 raise ValueError(msg)
             key = int(match[1])
             if key in by_id:

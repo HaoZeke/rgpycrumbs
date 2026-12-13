@@ -5,11 +5,11 @@ import io
 import os
 import subprocess
 import sys
-import tomllib
 from pathlib import Path
 
 import numpy as np
 import pytest
+import tomllib
 
 import rgpycrumbs
 from rgpycrumbs import _citations as registry
@@ -54,13 +54,20 @@ _calculate()
 def _run(*args, **env):
     clean = os.environ.copy()
     for flag in (
-        "NO_CITE", "RG_NO_CITE", registry.ENV_DISABLE,
-        "PYTEST_CURRENT_TEST", "_RG_TOOL_REFERENCES",
+        "NO_CITE",
+        "RG_NO_CITE",
+        registry.ENV_DISABLE,
+        "PYTEST_CURRENT_TEST",
+        "_RG_TOOL_REFERENCES",
     ):
         clean.pop(flag, None)
     clean.update(env)
     return subprocess.run(
-        [sys.executable, *args], capture_output=True, check=True, text=True, env=clean,
+        [sys.executable, *args],
+        capture_output=True,
+        check=True,
+        text=True,
+        env=clean,
     )
 
 
@@ -82,7 +89,9 @@ def test_pytest_shutdown_keeps_the_automatic_note_quiet(tmp_path):
         f"    assert '{PAPER}' in package.citation_bibtex()\n",
         encoding="utf-8",
     )
-    child = _run("-m", "pytest", "-q", "-s", "--noconftest", "-p", "no:cacheprovider", str(case))
+    child = _run(
+        "-m", "pytest", "-q", "-s", "--noconftest", "-p", "no:cacheprovider", str(case)
+    )
     assert "1 passed" in child.stdout
     for output in (child.stdout, child.stderr):
         assert registry.BANNER_HEADER not in output
@@ -98,11 +107,14 @@ def test_library_calls_activate_only_the_used_paper(tmp_path):
     _calculate()
     references = registry.get_citations()
     assert [entry.doi for entry in references] == [SOFTWARE, PAPER]
-    explicit = CLAIM + """
+    explicit = (
+        CLAIM
+        + """
 import sys
 assert registry.emit_citations(out_dir=sys.argv[1], only_if_invoked=True)
 registry.reset_citations()
 """
+    )
     captured = _run("-c", explicit, str(tmp_path))
     assert captured.stdout == ""
     bibliography = (tmp_path / registry.BIBTEX_FILENAME).read_text(encoding="utf-8")

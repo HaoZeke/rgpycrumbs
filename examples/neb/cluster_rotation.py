@@ -49,10 +49,15 @@ def endpoints():
     side = 2 ** (1 / 6)
     r = side / np.sqrt(3)
     h = side * np.sqrt(2 / 3)
-    start = np.array([
-        [0, 0, h], [0, 0, -h], [r, 0, 0],
-        [-r / 2, side / 2, 0], [-r / 2, -side / 2, 0],
-    ])
+    start = np.array(
+        [
+            [0, 0, h],
+            [0, 0, -h],
+            [r, 0, 0],
+            [-r / 2, side / 2, 0],
+            [-r / 2, -side / 2, 0],
+        ]
+    )
     end = start[[3, 4, 2, 0, 1]][:, [0, 2, 1]]
     return start.flatten(), end.flatten()
 
@@ -79,8 +84,13 @@ def optimize(n_images, method):
         return np.array(energy), np.stack(gradients)
 
     path = rgsaddle.Band(
-        np.linspace(*minima, n_images), k=5, method=method, climb=True,
-        force_tol=TOLERANCE, max_move=0.05, time_step=0.025,
+        np.linspace(*minima, n_images),
+        k=5,
+        method=method,
+        climb=True,
+        force_tol=TOLERANCE,
+        max_move=0.05,
+        time_step=0.025,
     )
     for _ in range(1200):
         report = path.step(surface)
@@ -88,15 +98,21 @@ def optimize(n_images, method):
         xyz = path.positions()
         rgpycrumbs.please_cite("rgsaddle")
         summary = {
-            "optimizer": method, "iteration": report.iteration,
-            "max_force": report.max_force, "ci_index": report.ci_index,
+            "optimizer": method,
+            "iteration": report.iteration,
+            "max_force": report.max_force,
+            "ci_index": report.ci_index,
             "converged": report.status == 1,
         }
         if report.ci_index >= 0:
             summary["max_energy_image"] = report.ci_index
         band = NebBand(
-            READCON, xyz.reshape(n_images, -1, 3), energies,
-            gradients.reshape(n_images, -1, 3), NUMBERS, summary=summary,
+            READCON,
+            xyz.reshape(n_images, -1, 3),
+            energies,
+            gradients.reshape(n_images, -1, 3),
+            NUMBERS,
+            summary=summary,
         )
         yield band_frames(band, band_index=report.iteration, include_summary=True)
         if report.status == 1:
@@ -115,15 +131,20 @@ def run(directory, images=15, method="lbfgs", cutoff=1.32):
     stored = read_neb_history(corpus)
     for source, target in zip(steps, stored, strict=True):
         np.testing.assert_allclose(target.energy, source.energy, atol=1e-10, rtol=0)
-        np.testing.assert_allclose(target.parallel_force, source.parallel_force, atol=1e-8, rtol=0)
+        np.testing.assert_allclose(
+            target.parallel_force, source.parallel_force, atol=1e-8, rtol=0
+        )
     final = stored[-1]
     measured = history_to_landscape_df(stored)
     measured.write_csv(directory / "observations.csv")
     graph = band_contacts(final.atoms, cutoff=cutoff)
     result = {
-        "epsilon_eV": 1.0, "sigma_angstrom": 1.0, "cutoff_angstrom": cutoff,
+        "epsilon_eV": 1.0,
+        "sigma_angstrom": 1.0,
+        "cutoff_angstrom": cutoff,
         "max_force_eV_per_angstrom": final.metadata["max_force"],
-        "iterations": len(stored), "images": images,
+        "iterations": len(stored),
+        "images": images,
         "highest": int(np.argmax(final.energy)),
         "barrier_eV": float(np.max(final.energy) - final.energy[0]),
         "contact_graphs": [asdict(step) for step in graph],
@@ -132,7 +153,9 @@ def run(directory, images=15, method="lbfgs", cutoff=1.32):
         json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
     for pkg in (chemparseplot, rgpycrumbs):
-        (directory / f"{pkg.__name__}.bib").write_text(pkg.citation_bibtex(), encoding="utf-8")
+        (directory / f"{pkg.__name__}.bib").write_text(
+            pkg.citation_bibtex(), encoding="utf-8"
+        )
     print(f"{len(stored)} bands, {images} beads, barrier {result['barrier_eV']:.6f} eV")
     for step in graph:
         if step.entered or step.left:
@@ -144,6 +167,8 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path, help="New directory for the results")
     parser.add_argument("--images", type=int, default=15)
     parser.add_argument("--method", choices=("lbfgs", "fire"), default="lbfgs")
-    parser.add_argument("--cutoff", type=float, default=1.32, help="Contact radius in angstrom")
+    parser.add_argument(
+        "--cutoff", type=float, default=1.32, help="Contact radius in angstrom"
+    )
     args = parser.parse_args()
     run(args.directory, args.images, args.method, args.cutoff)

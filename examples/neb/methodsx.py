@@ -51,7 +51,9 @@ _SOURCE = (
     "https://raw.githubusercontent.com/HaoZeke/nebviz_repro/"
     "5d3316132dcc20a88647ff76f626f3a515147980/"
 )
-_MEMBER = re.compile(r"results/02_neb/([^/]+)/(neb_\d+\.dat|neb_path_\d+\.con|results\.dat)")
+_MEMBER = re.compile(
+    r"results/02_neb/([^/]+)/(neb_\d+\.dat|neb_path_\d+\.con|results\.dat)"
+)
 _MAX_BYTES = 2_000_000
 
 
@@ -68,17 +70,23 @@ class Case:
 
 CASES = {
     "system_100": Case(
-        "cycloaddition", "Ethylene cycloaddition", "ORCA",
+        "cycloaddition",
+        "Ethylene cycloaddition",
+        "ORCA",
         "eonRuns/resources/ewNEB/configurations/system100-sp.xyz",
         "74fd1c4ad5e3dcb96b09f3143d837fdda6cc333e5efdd63f45119cb349a093b5",
     ),
     "11_grignard": Case(
-        "grignard", "Grignard addition", "Birkholz",
+        "grignard",
+        "Grignard addition",
+        "Birkholz",
         "eonRuns/resources/icFSM/birkholz/11_grignard/ts.xyz",
         "e7ff97470c7a7aae90f96692858008af866efdb3961d46c450de524a80b7b7a5",
     ),
     "bicyclobutane_05": Case(
-        "bicyclobutane", "Bicyclobutane ring opening", "mlFSM",
+        "bicyclobutane",
+        "Bicyclobutane ring opening",
+        "mlFSM",
         "eonRuns/resources/mlFSM/05_bicyclobutane/ts.xyz",
         "6dae029122c31213623747082c1137c95c6db130447e0e039ac6ae922b567845",
     ),
@@ -151,11 +159,19 @@ def draw(name, folder, output, repo):
     scale = estimate_rbf_smoothing(table)
     for projected in (False, True):
         data = fit_neb_map(
-            **values, steps=table["step"].to_numpy(), energy=table["z"].to_numpy(),
-            references=[point], project_path=projected, method="grad_imq",
-            rbf_smooth=scale, surface_fit={"optimize": False, "smoothing": 0.001},
+            **values,
+            steps=table["step"].to_numpy(),
+            energy=table["z"].to_numpy(),
+            references=[point],
+            project_path=projected,
+            method="grad_imq",
+            rbf_smooth=scale,
+            surface_fit={"optimize": False, "smoothing": 0.001},
         )
-        if not np.isfinite(data.field.values).all() or data.field.relative_variance is None:
+        if (
+            not np.isfinite(data.field.values).all()
+            or data.field.relative_variance is None
+        ):
             msg = "A full GP field and relative variance grid are required"
             raise ValueError(msg)
         stem = case.name + ("-height" if projected else "")
@@ -187,7 +203,9 @@ def draw(name, folder, output, repo):
             "length_scale_A": float(scale),
             "method": field.method,
             "range_eV": [float(field.values.min()), float(field.values.max())],
-            "max_last_band_residual_eV": float(np.max(np.abs(field.residuals[-len(final.atoms):]))),
+            "max_last_band_residual_eV": float(
+                np.max(np.abs(field.residuals[-len(final.atoms) :]))
+            ),
         }
         print(json.dumps(report), flush=True)
 
@@ -195,8 +213,12 @@ def draw(name, folder, output, repo):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
-    parser.add_argument("directory", type=Path, help="New directory for corpora and figures")
-    parser.add_argument("--references", type=Path, help="Local nebviz_repro checkout for offline use")
+    parser.add_argument(
+        "directory", type=Path, help="New directory for corpora and figures"
+    )
+    parser.add_argument(
+        "--references", type=Path, help="Local nebviz_repro checkout for offline use"
+    )
     args = parser.parse_args()
     args.directory.mkdir(parents=True, exist_ok=False)
     unpack(args.archive, args.directory)
