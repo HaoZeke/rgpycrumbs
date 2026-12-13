@@ -1,40 +1,29 @@
-name: Generate README
+name: Check README
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
     paths:
-      - "readme_src.org"
+      - readme_src.org
+      - README.md
+      - scripts/org_to_md.*
+      - .github/workflows/ci_readme.yml
+
+permissions:
+  contents: read
 
 jobs:
-  generate-readme:
-    name: Export readme_src.org to README.md
+  check-readme:
+    name: Compare README.md with the Org export
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-
-      - name: Install Emacs
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq emacs-nox
-
-      - name: Export Org to Markdown
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: purcell/setup-emacs@34c6ded44899fd1bf74d2889558befd1750e61a7 # master
+        with:
+          version: "30.2"
+      - name: Check the published README
         run: |
           bash scripts/org_to_md.sh readme_src.org README.md
-
-      - name: Deploy README to readme branch
-        run: |
-          cp README.md /tmp/README.md
-          cp -r branding /tmp/branding
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan readme-stage
-          git rm -rf .
-          cp /tmp/README.md .
-          cp -r /tmp/branding .
-          git add README.md branding/
-          git commit -m "doc: regenerate README.md from readme_src.org"
-          git push -f origin readme-stage:readme
+          git diff --exit-code -- README.md
