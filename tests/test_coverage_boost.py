@@ -1307,7 +1307,7 @@ class TestPtmdisp:
     """Test ptmdisp.py with mocked ovito."""
 
     @pytest.fixture(autouse=True)
-    def _setup_mocks(self):
+    def _setup_mocks(self, monkeypatch):
         # Mock ovito and all sub-modules
         ovito_mock = types.ModuleType("ovito")
         ovito_io = types.ModuleType("ovito.io")
@@ -1350,25 +1350,21 @@ class TestPtmdisp:
             "ovito.vis": ovito_vis,
         }
 
-        self._originals = {}
-        for name, mod in modules.items():
-            self._originals[name] = sys.modules.get(name)
-            sys.modules[name] = mod
+        import rgpycrumbs.eon as eon
 
-        for key in list(sys.modules.keys()):
-            if key.startswith("rgpycrumbs.eon.ptmdisp"):
-                del sys.modules[key]
-
-        yield
-
-        for name in self._originals:
-            if self._originals[name] is None:
+        # Python caches a submodule in sys.modules and on its parent package.
+        # Both bindings must point back to the same native implementation.
+        name = "rgpycrumbs.eon.ptmdisp"
+        with monkeypatch.context() as patcher:
+            for key, module in modules.items():
+                patcher.setitem(sys.modules, key, module)
+            patcher.delitem(sys.modules, name, raising=False)
+            patcher.delitem(vars(eon), "ptmdisp", raising=False)
+            try:
+                yield
+            finally:
                 sys.modules.pop(name, None)
-            else:
-                sys.modules[name] = self._originals[name]
-        for key in list(sys.modules.keys()):
-            if key.startswith("rgpycrumbs.eon.ptmdisp"):
-                del sys.modules[key]
+                vars(eon).pop("ptmdisp", None)
 
     def test_help(self):
         from rgpycrumbs.eon.ptmdisp import main
