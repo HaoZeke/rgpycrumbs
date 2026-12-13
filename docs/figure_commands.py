@@ -2,7 +2,7 @@
 
 Each command is written exactly as it appears in its org page, with ``-o``
 naming the bare image file. The result is copied into the matching
-``docs/source/_static`` folder. Every command runs in a fresh empty folder whose
+``docs/generated`` folder. Every command runs in a fresh empty folder whose
 ``data`` entry links to ``docs/orgmode/tutorials/data``. The relative data paths
 on the pages resolve there, and each command has its own plot cache.
 """

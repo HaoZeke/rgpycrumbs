@@ -2,7 +2,7 @@
 """Render the NEB visualization tutorial figures.
 
 Each command below is printed in ``docs/orgmode/tutorials/neb-visualization.org``.
-The images go to ``docs/source/_static/tutorial/``.
+The images go to ``docs/generated/tutorial/``.
 
 Run as: pixi run -e fragments python docs/generate_tutorial_figs.py
 """
@@ -17,7 +17,7 @@ NEB = "rgpycrumbs eon plt-neb"
 STRIP = "--plot-type profile --plot-structures crit_points --strip-dividers"
 SURFACE = "--plot-type landscape --landscape-mode surface --surface-type grad_matern --support-radius 0.18"
 
-OUT_DIR = DOCS / "source" / "_static" / "tutorial"
+OUT_DIR = DOCS / "generated" / "tutorial"
 PAGES = {
     "neb-visualization.org": [
         f"{NEB} --plot-type profile {NEB_INPUTS} -o profile.png",

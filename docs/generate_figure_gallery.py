@@ -2,7 +2,7 @@
 """Render the figure gallery.
 
 Each command below is printed in ``docs/orgmode/tutorials/figure-gallery.org``.
-The images go to ``docs/source/_static/gallery/``.
+The images go to ``docs/generated/gallery/``.
 
 Run as: pixi run -e fragments python docs/generate_figure_gallery.py
 """
@@ -14,7 +14,7 @@ mpl.use("Agg")
 from figure_commands import DOCS, NEB_INPUTS, render
 
 NEB = "rgpycrumbs eon plt-neb"
-OUT_DIR = DOCS / "source" / "_static" / "gallery"
+OUT_DIR = DOCS / "generated" / "gallery"
 PAGES = {
     "figure-gallery.org": [
         f"{NEB} --plot-type profile --energy-unit kJ/mol "
