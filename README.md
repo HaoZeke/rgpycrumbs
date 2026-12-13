@@ -6,7 +6,7 @@ molecular structure.
 
 [![Four bands over the reaction coordinate and two carbon–carbon distances in a cycloaddition](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/reaction-web.png)](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/reaction.pdf)
 
-[Reproduce the barrier](https://rgpycrumbs.rgoswami.me/tutorials/first-project.html) · [Watch the film (80 s)](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/molecular-landscapes.mp4) · [Browse ten worked examples](https://rgpycrumbs.rgoswami.me/tutorials/molecular-atlas.html)
+[Reproduce the barrier](https://rgpycrumbs.rgoswami.me/tutorials/first-project.html) · [Watch the film (80 s)](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/molecular-landscapes.mp4) · [Odysee](https://odysee.com/@rgvids/molecular-landscapes) · [Browse ten worked examples](https://rgpycrumbs.rgoswami.me/tutorials/molecular-atlas.html)
 
 `rgpycrumbs` fits surfaces, matches structures and plots atomistic simulations.
 Use its Python modules in a notebook or run a command with [uv](https://docs.astral.sh/uv/).
