@@ -21,8 +21,8 @@ Unlike ``plt-min`` / ``plt-neb``, no eOn job directory or sidecar ``.dat``.
 #   "rgpycrumbs",
 # ]
 # [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "625702a770d7cc8fc8edaea6e8df65a886ea609f" }
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "20f0862945fde993e44343e26755f671d3e4f582" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "3a852cb8e59651fe8f9dcab2b43e7a50e847a893" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "82925bd5768fd001cbe211cecd8316765df4d1e6" }
 # ///
 
 from __future__ import annotations

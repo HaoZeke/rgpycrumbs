@@ -7,7 +7,7 @@
 #   "chemparseplot[plot]",
 # ]
 # [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "0087baca6f20493cdbf922b761abcbd0c9b2ea49" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "3a852cb8e59651fe8f9dcab2b43e7a50e847a893" }
 # ///
 """Render measured Landfold cells and their marginal probabilities."""
 

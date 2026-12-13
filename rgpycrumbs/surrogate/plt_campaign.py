@@ -22,7 +22,7 @@ repeat it per method. Files are ``<prefix>-calls``, ``<prefix>-matrix`` and
 #   "ase>=3.22",
 #   "pandas>=2.0",
 #   "cmcrameri>=1.7",
-#   "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@a7d7be218a77d91400c7b1592eba94044015e276",
+#   "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@3a852cb8e59651fe8f9dcab2b43e7a50e847a893",
 # ]
 # ///
 

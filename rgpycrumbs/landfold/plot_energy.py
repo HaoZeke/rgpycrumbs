@@ -19,8 +19,8 @@ FES CSVs are not this field.
 #   "rgpycrumbs",
 # ]
 # [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "0087baca6f20493cdbf922b761abcbd0c9b2ea49" }
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "5abfb5748974ea482f675284f85f0230e41cf7ac" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "3a852cb8e59651fe8f9dcab2b43e7a50e847a893" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "82925bd5768fd001cbe211cecd8316765df4d1e6" }
 # ///
 
 from __future__ import annotations
