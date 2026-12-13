@@ -168,3 +168,24 @@ def test_normalized_force_is_conjugate_to_normalized_arc_length():
     _normalize_path(data)
     np.testing.assert_array_equal(data[1], [0, 0.5, 1])
     np.testing.assert_array_equal(data[3], [0, -2, 0])
+
+
+def test_relative_profile_is_measured_from_the_reactant(tmp_path, monkeypatch):
+    from rgpycrumbs.eon import plt_neb
+
+    h5 = _write_old_band(tmp_path / "band.h5")
+    seen = {}
+
+    def record(ax, x, y, *args, **kwargs):
+        seen["ax"] = ax
+        seen["energy"] = y.copy()
+        ax.plot(x, y)
+
+    monkeypatch.setattr(plt_neb, "plot_energy_path", record)
+    args = ["--source", "hdf5", "--input-h5", str(h5), "--normalize-rc"]
+    result = CliRunner().invoke(plt_neb.main, [*args, "-o", str(tmp_path / "p.png")])
+    assert result.exit_code == 0, result.output
+    assert seen["ax"].get_xlabel() == "Normalized path length"
+    assert seen["ax"].get_legend() is None
+    np.testing.assert_allclose(seen["energy"], read_band(h5).energies + 10)
+    plt.close("all")

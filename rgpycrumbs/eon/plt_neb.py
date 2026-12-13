@@ -164,12 +164,7 @@ from rich.logging import RichHandler
 from rgpycrumbs.eon.helpers import load_profile_rows
 
 # --- Logging Setup ---
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(levelname)s - %(message)s",
-    handlers=[RichHandler(rich_tracebacks=True, show_path=False, markup=True)],
-)
-log = logging.getLogger("rich")
+log = logging.getLogger(__name__)
 
 
 # --- Constants ---
@@ -195,6 +190,7 @@ def _normalize_path(data: np.ndarray) -> None:
         data[3] = data[3] * length
 
 
+@mpl.rc_context()
 def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
     """Run the eOn NEB plot pipeline from a resolved settings mapping.
 
@@ -278,7 +274,13 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
     # not dE/dindex, so Hermite overshoots and looks jerky. Use a plain cubic
     # spline through the energies instead (smooth curve, no force slope).
     # Explicit none|spline from the user is left alone.
-    if rc_mode in ("index", "mw", "rmsd") and spline_method == "hermite":
+    if plot_mode == "eigenvalue" and source in {"traj", "hdf5"}:
+        msg = "The trajectory profile provides energy and forces only. Supply an eOn eigenvalue table."
+        raise ValueError(msg)
+    if rc_mode == "mw" and source != "eon":
+        msg = "Mass-weighted coordinates require the reaction_coordinate_mw field in an eOn band"
+        raise ValueError(msg)
+    if (rc_mode in ("index", "mw", "rmsd") or plot_mode != "energy") and spline_method == "hermite":
         log.info(
             f"rc-mode={rc_mode}: switching spline-method hermite → spline "
             "(the parallel force is a Cartesian slope, not one along this "
@@ -416,7 +418,7 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
                 df = trajectory_to_landscape_df(atoms_list, ira_kmax=ira_kmax)
             else:
                 df = hdf5_history_to_landscape_df(h5_str, ira_kmax=ira_kmax)
-                if atoms_list is None and (has_strip or project_path):
+                if atoms_list is None and (has_strip or project_path or augment_observations):
                     atoms_list = result_to_atoms_list(h5_str, require_species=True)
         else:
             dat_paths = find_file_paths(input_dat_pattern)
@@ -471,6 +473,12 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
                 augment_observations,
             )
             df = pl.concat([df_obs.cast(df.schema), df])
+
+        if source in {"hdf5", "traj"} and plot_mode == "energy":
+            # Use a common zero for the final path, its history and all oracle rows.
+            final_step = df.filter(pl.col("step") == df["step"].max())
+            reference = float(final_step["z"][0])
+            df = df.with_columns((pl.col("z") - reference).alias("z"))
 
         # Compute a SINGLE projection basis from the full dataset's endpoints.
         # This basis is used consistently for: surface grid, path overlay,
@@ -915,6 +923,8 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
                 _normalize_path(data)
 
             y_col = 2 if plot_mode == "energy" else 4
+            if plot_mode == "energy":
+                data[2] = data[2] - data[2, 0]
             data[y_col] = convert_neb_values(data[y_col], plot_mode, energy_unit)
             if plot_mode == "energy":
                 data[3] = convert_energy(data[3], energy_unit)
@@ -1201,6 +1211,10 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
             final_xlabel = r"RMSD from reactant ($\AA$)"
         elif rc_mode == "index":
             final_xlabel = "Image index"
+        elif normalize_rc:
+            final_xlabel = "Normalized path length"
+        elif rc_mode == "mw":
+            final_xlabel = r"Mass-weighted path length ($\AA\,\sqrt{\mathrm{u}}$)"
         else:
             final_xlabel = r"Path length ($\AA$)"
         final_ylabel = ylabel or default_neb_ylabel(plot_mode, energy_unit)
@@ -1210,6 +1224,8 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
                 "index": "Energy against image index",
                 "rmsd": "Energy against reactant RMSD",
             }.get(rc_mode, title)
+            if plot_mode == "eigenvalue":
+                final_title = final_title.replace("Energy", "Lowest eigenvalue")
         else:
             final_title = title
 
@@ -1342,7 +1358,7 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
             # Raw RMSD(R) vs RMSD(P) is also Å–Å.
             ax.set_aspect("equal", adjustable="box", anchor="C")
 
-    if show_legend:
+    if show_legend and ax.get_legend_handles_labels()[0]:
         ax.legend(
             # Path usually sits at d ≳ 0; lower-left negative-d corner is free.
             # Avoid loc='best' on wide equal-aspect maps (drops on the band).
@@ -1801,4 +1817,9 @@ def main(ctx, config, **params):
 
 
 if __name__ == "__main__":
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(message)s",
+        handlers=[RichHandler(rich_tracebacks=True, show_path=False, markup=True)],
+    )
     main()
