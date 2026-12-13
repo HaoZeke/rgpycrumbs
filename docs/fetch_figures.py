@@ -63,7 +63,7 @@ def read_pin(pin: Path):
 
 
 def fetch_figures(output: Path, *, pin: Path = PIN, offline: bool = False):
-    """Install verified images and standalone viewers in a dedicated directory, preserving relative paths."""
+    """Install verified images and viewers with their relative paths."""
     base, entries = read_pin(pin)
     root = output.resolve()
 

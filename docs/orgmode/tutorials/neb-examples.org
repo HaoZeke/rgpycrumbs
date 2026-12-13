@@ -1,0 +1,96 @@
+#+TITLE: Three paths from MethodsX
+#+OPTIONS: toc:nil num:nil ^:nil
+
+* How close is the highest image to the reference structure?
+
+Start with the [[file:neb-corpus.org][five-site calculation]] for a new job. These three
+examples reproduce numbered bands preserved with the [[https://doi.org/10.1016/j.mex.2026.103851][MethodsX paper]].
+Each example has twenty images per band. The reactant is image 0.
+Select a figure to open the PDF.
+
+** Ethylene cycloaddition
+
+#+begin_export rst
+.. figure:: /_figures/methods/cycloaddition-web.png
+   :alt: The star for the ORCA reference almost coincides with the highest cycloaddition image. The inset separates the two positions.
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/c455351b1a0e42cc9cf0674a5226416b7066dbf7/methods/cycloaddition.pdf
+
+   The inset separates the highest image from the ORCA reference. The two points are 0.0094 Å apart in the plane.
+#+end_export
+
+[[https://rgpycrumbs.rgoswami.me/cycloaddition.html][Inspect image 12]] · [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/c455351b1a0e42cc9cf0674a5226416b7066dbf7/methods/cycloaddition-height.pdf][Energy relief]]
+
+The axes measure the root mean square distances to two common
+endpoints. A small separation in the plane can hide differences
+in coordinates that the projection discards. Compare the geometry
+of image 12 with the reference in the strip.
+
+** Bicyclobutane ring opening
+
+#+begin_export rst
+.. figure:: /_figures/methods/bicyclobutane-height-web.png
+   :alt: The diamond sits on the measured band at 2.451 eV, below two higher lobes of the fitted surface.
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/c455351b1a0e42cc9cf0674a5226416b7066dbf7/methods/bicyclobutane-height.pdf
+
+   The highest saved image is 2.451 eV above the reactant. The fitted field reaches 3.726 eV away from the band.
+#+end_export
+
+[[https://rgpycrumbs.rgoswami.me/bicyclobutane.html][Turn the molecule at image 8]] · [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/c455351b1a0e42cc9cf0674a5226416b7066dbf7/methods/bicyclobutane.pdf][Endpoint map]]
+
+The height view rotates the plane so that the endpoints lie
+on the horizontal axis. Both the star and the diamond lie about
+0.29 Å above that line. Their positions along it differ by 0.091 Å.
+
+** Grignard addition
+
+#+begin_export rst
+.. figure:: /_figures/methods/grignard-height-web.png
+   :alt: The measured Grignard path rises to 1.223 eV. Steep peaks in the fitted surface lie away from the band. The Birkholz structure sits above the path in the plan.
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/c455351b1a0e42cc9cf0674a5226416b7066dbf7/methods/grignard-height.pdf
+
+   The star and the diamond have nearly the same progress. Their deviations from the line between endpoints differ by 0.408 Å.
+#+end_export
+
+[[https://rgpycrumbs.rgoswami.me/grignard.html][Inspect image 6]] · [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/c455351b1a0e42cc9cf0674a5226416b7066dbf7/methods/grignard.pdf][Endpoint map]]
+
+An energy profile alone loses this distinction. The dashed curves
+on the map show relative variance. Compare the small black dots for
+sampled positions with the broad red lobes in the extrapolated field.
+Read the barrier from the measured band. The height of the field
+away from it is a model prediction.
+
+** Reproduce all six plates
+
+Download =nebviz_results.tar.xz= from [[https://archive.materialscloud.org/records/4tqnh-hav68][R. Goswami, Materials Cloud Archive]]
+([[https://creativecommons.org/licenses/by/4.0/][CC BY 4.0]]). This example redraws the paths with a common alignment,
+a gradient-enhanced fit and uncertainty contours. From the
+[[https://github.com/HaoZeke/rgpycrumbs/tree/26b8ad40c65648bbd1a6a97c542381429dab35ce][repository root]], run the [[https://github.com/HaoZeke/rgpycrumbs/blob/26b8ad40c65648bbd1a6a97c542381429dab35ce/examples/neb/methodsx.py][reproduction script]] with a new output directory.
+
+#+begin_src bash
+uv run --script examples/neb/methodsx.py nebviz_results.tar.xz maps
+#+end_src
+
+| Archive name | Bands | Frames | Last numbered band | Peak (eV) |
+|--------------+-------+--------+--------------------+-----------|
+| system_100 | 29 | 580 | 28 | 1.025562 |
+| bicyclobutane_05 | 183 | 3660 | 182 | 2.451073 |
+| 11_grignard | 206 | 4120 | 205 | 1.223404 |
+
+The script verifies the archive checksum and reads just the paired
+coordinates, profiles and energy references. It checks every energy,
+atom ID, coordinate and profile against the new corpus. Each system
+directory contains =readcon.db= and =observations.csv=. The PDF, PNG
+and offline HTML outputs are in =maps=. The reported energies refer
+to the final numbered band. The separate end-of-run summary can
+represent a different step.
+
+The molecules have open boundaries. Each [[https://github.com/HaoZeke/nebviz_repro/tree/5d3316132dcc20a88647ff76f626f3a515147980/eonRuns/resources][reference XYZ]] retains
+the original order within each element. The script groups these
+atoms in band order and verifies the file checksum. For offline use,
+supply ~--references~ with the root of that checkout. A star has
+coordinates only. Its position assigns no energy to the reference.
+
+The Gaussian process extends over the whole rectangle, including
+the margins beyond the physically accessible distances. All observed
+distances are nonnegative. Read the dashed 0.05, 0.50 and 0.95
+contours as relative variance within one map.

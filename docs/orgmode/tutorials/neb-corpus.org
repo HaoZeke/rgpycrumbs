@@ -1,0 +1,147 @@
+#+TITLE: Follow five atoms through a rearrangement
+#+AUTHOR: [[https://rgoswami.me][Rohit Goswami]]
+#+OPTIONS: toc:nil num:nil ^:nil
+
+* Which atoms exchange places?
+
+The two endpoints are trigonal bipyramids. Superimpose them allowing
+arbitrary permutations and the difference almost disappears. Keep the
+five atom IDs and a path appears. The two axial sites become neighbours.
+Which contact has to open first?
+
+#+begin_export rst
+.. figure:: /_figures/interactive/pentamer-web.png
+   :target: https://rgpycrumbs.rgoswami.me/pentamer.html
+   :alt: A full energy map and its relief with the chain of 15 images overlaid. Three views show the sites at the two ends and at the top.
+
+   The diamond marks image 7. The height of the line follows the
+   energy evaluated at each image. The coloured mesh is a fit to
+   all 390 evaluations. Select the plate to open the viewer.
+   `Print the PDF <https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/19418e42504129e1632ce02b9fe8f56ff0338151/interactive/pentamer.pdf>`_.
+#+end_export
+
+[[https://rgpycrumbs.rgoswami.me/pentamer.html][Open the interactive path]]. Select image 3, rotate the cluster and
+follow sites 3 and 4. Switch to *Height* and follow the line to
+image 12. The graph uses a distance cutoff of 1.32 Å. The slider
+accepts the arrow keys. The table gives the energy and coordinates
+of every image.
+
+| Image (from 0) | Change in contacts | Primitive rings |
+|----------------+--------------------+-----------------|
+| 0 | Nine contacts | Seven triangles |
+| 3 | Sites 3 and 4 separate | Four triangles and a quadrilateral |
+| 7 | Highest interior energy | Four triangles and a quadrilateral |
+| 12 | Sites 0 and 1 approach | Seven triangles |
+
+A contact depends on the chosen radius. Increase the cutoff to
+1.42 Å and the changes occur at images 5 and 10. The energies
+stay the same.
+
+** Run the band
+
+From the [[https://github.com/HaoZeke/rgpycrumbs/tree/26b8ad40c65648bbd1a6a97c542381429dab35ce][rgpycrumbs checkout]], use [[https://docs.astral.sh/uv/][uv]] to run the
+[[https://github.com/HaoZeke/rgpycrumbs/blob/26b8ad40c65648bbd1a6a97c542381429dab35ce/examples/neb/cluster_rotation.py][five-site example]] in a new output directory. The script constructs
+the endpoints and declares its dependencies. It requires no input files.
+
+#+begin_src bash
+uv run --script examples/neb/cluster_rotation.py cluster
+#+end_src
+
+#+begin_example
+26 bands, 15 beads, barrier 0.623232 eV
+Image 3: +() -((3, 4),), rings {3: 4, 4: 1}
+Image 12: +((0, 1),) -(), rings {3: 7}
+#+end_example
+
+The model is a Lennard-Jones cluster with σ = 1 Å and ε = 1 eV.
+The labels distinguish sites of the same species.
+[[https://github.com/OmniPotentRPC/rgmin][rgmin]] relaxes both endpoints. [[https://github.com/OmniPotentRPC/rgsaddle][rgsaddle]] evolves a climbing-image
+nudged elastic band (NEB) with energies and forces from [[https://github.com/OmniPotentRPC/rgpot][rgpot]].
+The script checks every stored energy and parallel force by reading
+the band back. Try ~--method fire~ with another output directory.
+For these endpoints FIRE takes 93 bands and gives the same barrier
+to six decimal places.
+
+- =cluster/readcon.db= holds the complete history in [[https://github.com/lode-org/readcon-db][readcon-db]].
+  Each frame carries its band and bead numbers, atom IDs and profile.
+- =cluster/observations.csv= holds two distances, their projected
+  energy gradients and the energy relative to the final reactant.
+- =cluster/path.json= contains the barrier and [[https://github.com/d-SEAMS/PydSEAMSlib][d-SEAMS]] contact graphs.
+  The two BibTeX files give references for the calculation and plot.
+
+** Draw the path in two dimensions
+
+#+begin_src bash
+uv run --script rgpycrumbs/eon/plt_neb.py --corpus cluster/readcon.db \
+  --title 'Five sites exchange places' --landscape-mode atlas --color-by-id \
+  --surface-type idw --no-project-path -o exchange.png --dpi 145
+#+end_src
+
+#+begin_export rst
+.. figure:: /_figures/interactive/exchange-web.png
+   :alt: The band leaves one endpoint axis and ends on the other. The molecular strip uses one colour per atom ID.
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/19418e42504129e1632ce02b9fe8f56ff0338151/interactive/exchange-web.png
+
+   Each axis is the root mean square distance to one endpoint in
+   ångströms. Inverse distance weighting extends the measured values
+   over the whole rectangle.
+#+end_export
+
+By default [[https://github.com/lode-org/readcon-ops][readcon-ops]] keeps the ID correspondence. For isolated
+structures it removes translation and applies a proper rotation.
+For periodic structures it uses a minimum-image translation in
+the cell. Use ~--alignment ira~ only when the physical question
+allows permutations of equivalent sites.
+
+** Add the height and uncertainty
+
+#+begin_src bash
+uv run --script rgpycrumbs/eon/plt_neb.py --corpus cluster/readcon.db \
+  --surface-type grad_imq --field-noise 0.00001 --fixed-scale --rbf-smoothing .075 \
+  --color-by-id --title 'Five sites exchange places' --landscape-mode relief \
+  --contact-cutoff 1.32 --interactive-html pentamer.html -o pentamer.pdf --dpi 210
+#+end_src
+
+Open =pentamer.html= locally. Switch between *Plan* and *Height*.
+The horizontal coordinate follows the line between the two
+endpoints. The vertical coordinate in the plan measures deviation
+from that line. This change of axes preserves distances in the plane.
+
+The gradient-enhanced inverse multiquadric Gaussian process uses
+the energy and the slope along each path. It extrapolates across
+the entire grid. The three line styles mark relative variance levels
+0.05, 0.50 and 0.95. Those levels compare uncertainty within this
+fit. They are neither error bars in eV nor confidence probabilities.
+
+** Use a calculation of your own
+
+For an eOn job with a corpus, point ~--corpus~ at its =readcon.db=
+directory. The reader follows the band and bead stamps. A movie of
+the highest image is a different trajectory and is left out. Select
+the trajectories belonging to a single run with repeated
+~--trajectory-id~ options if the job contains several runs.
+
+For a GPRidge calculation made with ~rgpycrumbs chemgp lj-band~,
+inspect the GP solution together with its recorded force calls.
+Run this from the directory containing the =gp= output.
+
+#+begin_src bash
+rgpycrumbs eon plt-neb --corpus gp/band.con.corpus \
+  --augment-observations gp/obs-archive --surface-type grad_imq \
+  --fixed-scale --field-noise 0.000001 --color-by-id \
+  --title 'The path and its training data' -o gp.html
+#+end_src
+
+Training configurations can lie off the final band. The two sets
+share an energy zero. A Cartesian gradient is projected in the
+coordinate frame of its observation. A missing force stays unknown.
+Choose an energy-only fit with ~--surface-type rbf~ when gradients
+are incomplete.
+
+The dispatcher reports references on standard error. Use
+~rgpycrumbs --cite-dir . eon plt-neb~ with the same options for
+BibTeX in the working directory, or ~--no-cite~ to suppress the note.
+
+- [[file:../tools/eon/plt_neb.org][All plot options and paired legacy files]]
+- [[https://chemparseplot.rgoswami.me/tutorials/neb-corpus][Fit and inspect the same map from Python]]
+- [[https://doi.org/10.1016/j.mex.2026.103851][R. Goswami, two-dimensional RMSD projections, MethodsX (2026)]]
