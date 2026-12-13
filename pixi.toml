@@ -48,7 +48,7 @@ pandoc         = ">=3.9,<4"
 sphinx-favicon = ">=1.0.1,<2"
 
 [feature.docs.pypi-dependencies]
-sphinx-ookcite = { git = "https://github.com/TurtleTech-ehf/ookcite-ssg.git", rev = "41d0de9955852f2238f773ec0d2cb30d30895d8b", subdirectory = "packages/sphinx-ookcite" }
+sphinx-ookcite              = { git = "https://github.com/TurtleTech-ehf/ookcite-ssg.git", rev = "41d0de9955852f2238f773ec0d2cb30d30895d8b", subdirectory = "packages/sphinx-ookcite" }
 autodoc-pydantic            = ">=2.2.0, <3"
 chemparseplot               = ">=1.16.0, <2"
 cogapp                      = ">=3.6.0, <4"
