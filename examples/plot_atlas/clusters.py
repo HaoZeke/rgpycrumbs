@@ -72,7 +72,7 @@ def packing(data, t, dpi, progress):
 
 
 def committor(data, t, dpi, progress):
-    page = Page(3, "Projection", "landfold   /   LJ38   /   EPFL COSMO", dpi, progress=progress)
+    page = Page(3, "Projection", "landfold   /   LJ38   /   3,451 structures", dpi, progress=progress)
     xy, q = data.committor
     balanced = (q >= 0.4) & (q <= 0.6)
     page.title(0.054, 0.818, "Which basin\ncomes first?", 50)

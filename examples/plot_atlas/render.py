@@ -43,7 +43,7 @@ def credits(data, t, dpi, progress):
     page.text(0.5, 0.666, "Molecular landscapes", 57, family=SERIF, ha="center")
     page.text(0.5, 0.505, "landfold    /    chemparseplot    /    rgpycrumbs",
               23, page.a, ha="center")
-    page.text(0.5, 0.313, "LJ38 data adapted from M. Ceriotti, EPFL COSMO", 16, ha="center")
+    page.text(0.5, 0.313, "LJ38 data adapted from Michele Ceriotti", 16, ha="center")
     page.text(0.5, 0.252, "Statistical methods in atomistic computer simulations, exercise 5 (2019)",
               15, page.mute, ha="center")
     page.text(0.5, 0.121, "CC BY-SA 4.0     ·     huggingface.co/datasets/HaoZeke/plot-docs",

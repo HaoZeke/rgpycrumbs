@@ -144,7 +144,7 @@ Use ~rgpycrumbs.func.muller_brown~. [[https://huggingface.co/datasets/HaoZeke/pl
 
 * Sources
 
-The LJ38 inputs come from M. Ceriotti, [[https://www.epfl.ch/labs/cosmo/index-html/teaching/page-110059-en-html/][EPFL COSMO exercise 5]] (2019).
+The LJ38 inputs come from M. Ceriotti, [[https://github.com/lab-cosmo/sampling-tutorial/tree/bf9b1018215102021847ffb374706defbbe0c16e/ex5][exercise 5, Statistical methods in atomistic computer simulations]] (2019).
 The maps, rendered structures and film are adaptations under
 [[https://creativecommons.org/licenses/by-sa/4.0/][CC BY-SA 4.0]]. The pentamer calculation uses the [[https://github.com/TheochemUI/gpridge/tree/379d3c219df951642d1b10da368e99f16028e10f/examples/lj-pentamer][GPRidge endpoints]].
 The rate of the drawings in the film has no physical time scale.
