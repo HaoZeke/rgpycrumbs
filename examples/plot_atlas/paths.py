@@ -25,11 +25,15 @@ def hydrogen(data, t, dpi, progress):
     page.text(0.056, 0.508, f"{len(x)} distances    /    {abs(x[1]-x[0]):.3f} Å apart",
               16, page.mute)
     separation = x[i]
-    # The spheres mark the nuclei. The line and its label give the separation.
-    left, right = 0.237 - separation / 46, 0.237 + separation / 46
-    page.line(left, 0.312, right, 0.312, page.mute, 1.4)
-    for center, color in [(left, "#54b8bf"), (right, "#fe9068")]:
-        page.atoms((center-0.032, 0.255, 0.064, 0.114), np.zeros((1, 3)), 1.1, color, 0.5)
+    # Camera distance follows the scan. Positions and radii share units.
+    span = 1.65 + separation
+    nuclei = np.array([[-separation / 2, 0, 0], [separation / 2, 0, 0]])
+    page.atoms((0.10, 0.216, 0.274, 0.254), nuclei, span,
+               ["#54b8bf", "#fe9068"], 0.285)
+    half = 0.254 * (9 / 16) * separation / (2 * span)
+    page.line(0.237 - half, 0.225, 0.237 + half, 0.225, page.mute)
+    for center in (0.237 - half, 0.237 + half):
+        page.line(center, 0.215, center, 0.235, page.mute)
     page.text(0.237, 0.167, f"{separation:.3f} Å", 19, family=MONO, ha="center")
     page.text(0.237, 0.10, "H–H distance", 14, page.mute, ha="center")
     ax = page.plot((0.525, 0.186, 0.41, 0.561), "H–H distance  /  Å",
@@ -47,7 +51,7 @@ def reaction(data, t, dpi, progress):
     final = profiles[-1]
     i = round(ease(t, 0.0, 0.92) * (len(frames) - 1))
     page.title(0.054, 0.83, "Two bonds form", 46)
-    page.text(0.056, 0.67, "Diene + ethene   →   cyclohexene", 18, page.mute)
+    page.text(0.056, 0.67, "Butadiene + ethene   →   cyclohexene", 18, page.mute)
     page.molecular_frame((0.055, 0.175, 0.334, 0.49), frames[i], 7.95,
                          (12 + 19*t, 29, -19), (0, 1, 4, 5))
     distance = [frames[i].get_distance(*pair) for pair in [(0, 4), (1, 5)]]
@@ -73,7 +77,7 @@ def saddle(data, t, dpi, progress):
     i = round(ease(t, 0.04, 0.88) * (len(step) - 1))
     page.title(0.054, 0.82, "Ethane finds\na saddle", 44)
     page.molecular_frame((0.051, 0.206, 0.304, 0.385), run.atoms_list[i],
-                         4.93, (12, 14, 22 + 38 * t))
+                         4.64, (33, 25, 16 + 34 * t))
     page.text(0.206, 0.158, f"{energy[-1]:.3f} eV", 27, page.a, family=SERIF, ha="center")
     page.text(0.206, 0.096, "Final rise from the minimum", 15, page.mute, ha="center")
     for j, (series, label, hue, limits) in enumerate([

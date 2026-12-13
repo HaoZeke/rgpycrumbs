@@ -41,21 +41,23 @@ def torus(page, t, result, scale):
     idx = np.r_[np.arange(0, len(result.x)-1, 3), len(result.x)-1]
     u, v = np.meshgrid(result.x[idx], result.y[idx], indexing="ij")
     r = 2.0 + 0.87 * np.cos(v)
-    xyz = np.stack([r * np.cos(u), r * np.sin(u), 0.87 * np.sin(v)], axis=-1)
-    view = rotate(xyz.reshape(-1, 3), 34 * t, 55, 24 + 46 * t).reshape(xyz.shape)
+    # Turn successive longitudes towards the camera without closing the hole.
+    spin = np.deg2rad(40 + 125*t)
+    xyz = np.stack([r*np.cos(u+spin), r*np.sin(u+spin), 0.87*np.sin(v)], axis=-1)
+    view = rotate(xyz.reshape(-1, 3), 0, 42, -23).reshape(xyz.shape)
     faces = np.stack([view[:-1, :-1], view[1:, :-1], view[1:, 1:], view[:-1, 1:]], axis=2)
     normals = np.cross(faces[:, :, 1]-faces[:, :, 0], faces[:, :, 3]-faces[:, :, 0])
     normals /= np.linalg.norm(normals, axis=-1, keepdims=True)
     colors = OCEAN(-result.fes[np.ix_(idx[:-1], idx[:-1])] / scale)[..., :3]
     lighting = (normals @ np.array([-0.32, 0.46, 0.83])).clip(0, 1)
-    colors = colors * (0.65+0.35*lighting[..., None]) + 0.15*lighting[..., None]**5
+    colors = colors * (0.67+0.33*lighting[..., None]) + 0.24*lighting[..., None]**3
     xy = faces.reshape(-1, 4, 3)
     order = np.argsort(xy[:, :, 2].mean(axis=-1))
     patch = PolyCollection(xy[order, :, :2], facecolors=colors.reshape(-1,3)[order].clip(0, 1),
                            edgecolors="face", linewidths=0.42, rasterized=True)
-    ax = page.box((0.055, 0.124, 0.306, 0.425))
+    ax = page.box((0.051, 0.105, 0.314, 0.445))
     ax.set_aspect("equal")
-    ax.set(xlim=(-3, 3), ylim=(-2.47, 2.47))
+    ax.set(xlim=(-3.02, 3.02), ylim=(-2.94, 2.94))
     ax.add_collection(patch)
 
 
