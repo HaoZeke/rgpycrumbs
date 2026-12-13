@@ -3,9 +3,16 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
-#   "click", "numpy", "scipy", "matplotlib",
-#   "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@ce577ca547fe1ea3904c44e6ef2a277f18789715",
+#   "click",
+#   "numpy",
+#   "scipy",
+#   "matplotlib",
+#   "chemparseplot[plot]",
+#   "rgpycrumbs",
 # ]
+# [tool.uv.sources]
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "625702a770d7cc8fc8edaea6e8df65a886ea609f" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "20f0862945fde993e44343e26755f671d3e4f582" }
 # ///
 
 import json

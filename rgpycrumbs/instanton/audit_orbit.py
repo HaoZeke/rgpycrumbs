@@ -1,15 +1,16 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
-#   "chemparseplot",
+#   "chemparseplot[plot]",
 #   "click",
 #   "matplotlib",
 #   "numpy",
 #   "readcon>=0.17.1",
+#   "rgpycrumbs",
 # ]
-#
 # [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "03c0deb1889122e2cf451e0d83c56b65bfe7f7a1" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "625702a770d7cc8fc8edaea6e8df65a886ea609f" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "20f0862945fde993e44343e26755f671d3e4f582" }
 # ///
 """Reconstruct and score a spectral-instanton oracle batch."""
 

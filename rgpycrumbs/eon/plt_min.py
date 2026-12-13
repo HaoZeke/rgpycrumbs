@@ -24,11 +24,14 @@ valley projection. Supports:
 #   "rich",
 #   "ase",
 #   "polars",
-#   "chemparseplot[neb,plot]>=1.13.0,<2",
+#   "chemparseplot[neb,plot]",
 #   "xyzrender>=0.1.3",
 #   "readcon>=0.17.1",
-#   "rgpycrumbs>=1.10.4",
+#   "rgpycrumbs",
 # ]
+# [tool.uv.sources]
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "625702a770d7cc8fc8edaea6e8df65a886ea609f" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "20f0862945fde993e44343e26755f671d3e4f582" }
 # ///
 # Optional deps (jax for landscapes) via uv PEP 723 or RGPYCRUMBS_AUTO_DEPS=1.
 

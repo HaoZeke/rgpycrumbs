@@ -18,10 +18,11 @@ does not invert the histogram. It loads that grid and calls
 #   "jax",
 #   "scipy>=1.11",
 #   "chemparseplot[neb,plot]",
-#   "rgpycrumbs>=1.15.0",
+#   "rgpycrumbs",
 # ]
 # [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "87d2eddd8a16ab09aff32cb2e2a495d45cbc4ead" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "625702a770d7cc8fc8edaea6e8df65a886ea609f" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "20f0862945fde993e44343e26755f671d3e4f582" }
 # ///
 
 from __future__ import annotations

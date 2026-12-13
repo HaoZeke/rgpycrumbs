@@ -1,9 +1,12 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["click", "chemparseplot[plot]"]
+# dependencies = [
+#   "click",
+#   "chemparseplot[plot]",
+# ]
 # [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "b640bfa948cea08fe2aa64b9598139a163ab15fa" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "625702a770d7cc8fc8edaea6e8df65a886ea609f" }
 # ///
 """Render measured Landfold cells and their marginal probabilities."""
 
