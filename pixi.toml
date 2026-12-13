@@ -48,7 +48,7 @@ pandoc         = ">=3.9,<4"
 sphinx-favicon = ">=1.0.1,<2"
 
 [feature.docs.pypi-dependencies]
-sphinx-ookcite = { git = "https://github.com/TurtleTech-ehf/ookcite-ssg.git", rev = "eccc7a23aa924c0b492153a450067280dab8c5d4", subdirectory = "packages/sphinx-ookcite" }
+sphinx-ookcite = { git = "https://github.com/TurtleTech-ehf/ookcite-ssg.git", rev = "56359f5710e72d7351ccdc206148456702a2243b", subdirectory = "packages/sphinx-ookcite" }
 autodoc-pydantic            = ">=2.2.0, <3"
 chemparseplot               = ">=1.13.0, <2"
 cogapp                      = ">=3.6.0, <4"
@@ -123,7 +123,7 @@ rich          = ">=13.0"
 scipy         = ">=1.11"
 readcon       = ">=0.18"
 # Not on PyPI; the pin is the readcon-ops head that rgpycrumbs aligns against.
-readcon-ops = { git = "https://github.com/lode-org/readcon-ops.git", rev = "760ecf5b36e3f8e949c42c9eff40cc74b3b20825" }
+readcon-ops = { git = "https://github.com/lode-org/readcon-ops.git", rev = "d05ab65b4f15b5fe0019cb684e060a3c3e60b948" }
 
 [feature.test.dependencies]
 # readcon-ops needs 3.11+, and its minimage dependency builds against PyO3
