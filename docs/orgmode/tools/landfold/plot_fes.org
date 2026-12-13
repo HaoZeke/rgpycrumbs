@@ -10,7 +10,7 @@ is zero. A cell with half that density has a cost of =kT ln(2)=.
 
 #+begin_src bash
 rgpycrumbs landfold plot-fes --input out/fes.csv --output density.png \
-    --method idw --show-pts --support-radius 0.65 \
+    --method idw --show-pts --fit-report \
     --clabel 'Occupancy cost (reduced units)'
 #+end_src
 
@@ -19,9 +19,12 @@ rgpycrumbs landfold plot-fes --input out/fes.csv --output density.png \
    :alt: Circles outline two groups of measured cells. The lowest occupancy cost lies in the denser group on the right.
 
    Each circle marks an occupied cell. The background uses an
-   inverse-distance fit to 300 representative cells. Colours fade
-   more than 0.65 map units from the nearest measurement.
+   inverse-distance fit to 300 representative cells. Between
+   the two groups the colour shows a prediction.
 #+end_export
+
+The JSON report compares the fitted field with all 1,208 occupied
+cells. The mean absolute discrepancy is 0.059 in reduced units.
 
 The input here is a transition-state sample. A gap in the observations
 cannot establish a free-energy barrier. Compare the interpolation
@@ -42,8 +45,8 @@ Data adapted from Michele Ceriotti,
 - The density floor defaults to 0.006 times the maximum. Use ~--fmax~
   to exclude values at or above a threshold from the fit.
 - The default fit samples up to 300 cells by farthest-point selection.
-  Use ~--no-auto-thin~ to retain every cell. Markers, the colour scale
-  and the distance mask refer to the full set of retained observations.
+  Use ~--no-auto-thin~ to retain every cell. The markers, colour scale
+  and residuals include the full set of retained observations.
 - The default ~grad_imq~ uses finite differences along each axis.
   Where a grid has isolated cells with no usable neighbours, the
   plot falls back to a fit using values alone.
@@ -55,7 +58,7 @@ from chemparseplot.parse.landfold import load_fes_csv
 from chemparseplot.plot.landfold import plot_fes
 
 grid = load_fes_csv("out/fes.csv")
-fig = plot_fes(grid, method="idw", show_pts=True, support_radius=0.65)
+fig = plot_fes(grid, method="idw", show_pts=True)
 fig.savefig("density.pdf", bbox_inches="tight")
 #+end_src
 

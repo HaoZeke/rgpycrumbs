@@ -39,7 +39,8 @@ print(fit([[0, 0], [0.5, 0], [1, 0]]))
 
 Coincident observations contribute their mean. A value far from both
 samples has little support. The [[file:../tools/landfold/plot_energy.org][energy map]] marks the samples
-and fades the background as the distance to the nearest point grows.
+over the full field. The Gaussian process example adds contours
+of relative variance.
 
 #+begin_export rst
 The :doc:`API index <../autoapi/index>` gives the signatures and links to the source.

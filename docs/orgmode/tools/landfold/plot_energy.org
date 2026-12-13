@@ -14,8 +14,8 @@ from left to right. The vertical axis measures departure from that line.
 
    The highest measured energy is 0.788 eV above the reactant.
    The product lies 1.948 eV below it. The circles are observations.
-   The background interpolates between them and fades outside the
-   neighbourhood of the path.
+   The colour between the circles is an estimate. Beyond the
+   path, it shows the extrapolation.
 #+end_export
 
 ** Make the table
@@ -45,9 +45,10 @@ def rmsd(reference):
     return np.sqrt(np.mean(np.sum(error**2, axis=2), axis=1))
 
 
-_, _, energy, force = np.loadtxt(data / "neb_014.dat", skiprows=1, unpack=True)
+_, length, energy, force = np.loadtxt(data / "neb_014.dat", skiprows=1, unpack=True)
 table = np.column_stack([rmsd(xyz[0]), rmsd(xyz[-1]), energy, force])
 np.savetxt("band.energy", table, header="x y energy f_para")
+np.savetxt("distance.dat", length)
 print(table.shape, table[energy.argmax()])
 #+end_src
 
@@ -60,13 +61,13 @@ For a grid of counts, use [[file:plot_fes.org][plot-fes]].
 
 #+begin_src bash
 rgpycrumbs landfold plot-energy --input band.energy --output energy.png \
-    --frame rmsd --method idw --support-radius 0.13 --clabel 'Energy (eV)'
+    --frame rmsd --method idw --clabel 'Energy (eV)'
 #+end_src
 
 Here ~idw~ assigns inverse-square distance weights to the measured
 energies. The weights are positive, so the estimate stays between
-the smallest and largest observations. The radius is in ångströms
-on this plane. A path constrains the energy close to its images.
+the smallest and largest observations. A path constrains the
+energy close to its images.
 To estimate a barrier along that path, use the
 [[file:../eon/plt_neb.org][one-dimensional profile]].
 
@@ -77,6 +78,48 @@ uses a gradient estimate along the projected tangent when forces
 are present. A projection can distort distances. Compare that fit
 against the energy markers, especially near sharp extrema.
 
+** What changes when we include the forces?
+
+The file =distance.dat= preserves the cumulative length in the
+original molecular coordinates. Use it to convert the parallel
+force into a slope on the plane. The median separation of adjacent
+images sets the length scale in this example. Hold it fixed across
+fits to make the errors comparable.
+
+#+begin_src bash
+rgpycrumbs landfold plot-energy --input band.energy --output forces.png \
+    --frame rmsd --method grad_imq --path-length distance.dat \
+    --clabel 'Energy (eV)' --fit-report --no-optimize \
+    --rbf-smooth 0.07196129001560407 --smoothing 0.0001
+#+end_src
+
+#+begin_export rst
+.. figure:: /_figures/rgpycrumbs/gallery/forces.png
+   :alt: Energy across the whole plane with measured images and three dashed contours of increasing relative variance away from the band.
+
+   The fit extends across the plane. The contours at 0.05, 0.50 and
+   0.95 trace the relative variance of the Gaussian process. The
+   outermost lines delimit regions where the model has little
+   information about the energy.
+#+end_export
+
+The JSON report gives the number of observations and the mean
+and maximum absolute residuals in the input energy units. The
+largest residual is 0.63 meV. Withhold the energy and force at
+image 14 and the same fit underestimates its energy by 730 meV.
+
+#+begin_export rst
+.. figure:: /_figures/chemparseplot/holdouts-web.png
+   :alt: Image 14 lies above both predictions. Over twenty trials, the mean absolute errors are 193.6, 121.5, 31.4 and 18.9 meV for IDW, gradient IMQ, PCHIP and Hermite respectively.
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/c40f76a09a1be058e12d1e344fb5de38ca9f08fc/chemparseplot/holdouts.pdf
+
+   Every bar represents one omitted energy. A bar below the line
+   means that the estimate was too low. The gold strip marks image 14.
+#+end_export
+
+The [[https://chemparseplot.rgoswami.me/howto/create_energy_representation][comparison in chemparseplot]] repeats this experiment at each
+interior image and gives the script and the individual errors.
+
 ** From Python
 
 #+begin_src python
@@ -84,7 +127,7 @@ from chemparseplot.parse.representation import load_energy_table
 from chemparseplot.plot.representation import plot_energy
 
 path = load_energy_table("band.energy", frame="rmsd")
-fig = plot_energy(path, method="idw", support_radius=0.13, clabel="Energy (eV)")
+fig = plot_energy(path, method="idw", clabel="Energy (eV)")
 fig.savefig("energy.pdf", bbox_inches="tight")
 #+end_src
 
