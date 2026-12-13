@@ -1,59 +1,95 @@
-#+TITLE: ~plot-energy~
+#+TITLE: Energy along a path
 #+OPTIONS: toc:nil todo:nil num:nil author:nil
 
-* Visualizing energy on the representation plane
+* Where does the barrier sit?
 
-~rgpycrumbs landfold plot-energy~ draws a physical field on a metric
-2D plane. On a NEB path that field is energy (MethodsX). On a landfold
-χ map it is a structural order parameter (fcc/ico basin coordinate of
-the n4..n13 counts). The table is =chemparseplot.energy.v1=:
-=# x y field [f_para] [step]=. Occupancy invert is
-[[file:plot_fes.org][plot-fes]], not this command.
+Place the 22 structures of the Diels–Alder path by their root mean
+square distances (RMSDs) from the reactant and product. Rotate
+the plane so that progress from one endpoint to the other runs
+from left to right. The vertical axis measures departure from that line.
 
-* Method
+#+begin_export rst
+.. figure:: /_figures/rgpycrumbs/gallery/energy.png
+   :alt: Measured energies rise to a gold peak at image 14 and descend steeply towards the product.
 
-The plane is RMSD =(r, p)=, rotated =(s, d)=, or a landfold
-=(s1, s2)= map. The field is energy. When =f_para= is present, synthetic
-gradients use the Savitzky-Golay path tangent. Default ~--frame rmsd~
-rotates to =(s, d)=. ~--frame landfold~ keeps the sketch-map axes.
+   The highest measured energy is 0.788 eV above the reactant.
+   The product lies 1.948 eV below it. The circles are observations.
+   The background interpolates between them and fades outside the
+   neighbourhood of the path.
+#+end_export
 
-Default kernel ~grad_imq~. Dashed isolines are predictive variance.
+** Make the table
 
-* Usage
-
-#+BEGIN_SRC shell
-rgpycrumbs landfold plot-energy --input cloud.energy.csv \
-  --output energy.png --frame rmsd --method grad_imq
-#+END_SRC
-
-Library path:
+Run the following from the root of [[https://github.com/HaoZeke/rgpycrumbs][rgpycrumbs]]. The tutorial includes
+the structures in =neb_path_014.con= and the corresponding profile
+in =neb_014.dat=. Each image has the same atom order. Subtract the
+centroid and fit a proper rotation to each endpoint, keeping the
+handedness of the molecule.
 
 #+begin_src python
-from chemparseplot.parse.representation import from_path_forces
-from chemparseplot.plot.representation import plot_energy
+from pathlib import Path
+import numpy as np
+from chemparseplot.parse.eon.con_io import read_con_as_ase
 
-rep = from_path_forces(rmsd_r, rmsd_p, energies, f_para, frame="rmsd")
-fig = plot_energy(rep, method="grad_imq")
-fig.savefig("energy.png", dpi=170, facecolor="white")
+data = Path("docs/orgmode/tutorials/data/diels_alder")
+band = read_con_as_ase(data / "neb_path_014.con")
+xyz = np.array([a.get_positions() for a in band])
+xyz -= xyz.mean(axis=1, keepdims=True)
+
+
+def rmsd(reference):
+    # Fit a proper rotation with the same atom order in every image.
+    u, _, vt = np.linalg.svd(xyz.transpose(0, 2, 1) @ reference)
+    u[:, :, -1] *= np.linalg.det(u @ vt)[:, None]
+    error = xyz @ u @ vt - reference
+    return np.sqrt(np.mean(np.sum(error**2, axis=2), axis=1))
+
+
+_, _, energy, force = np.loadtxt(data / "neb_014.dat", skiprows=1, unpack=True)
+table = np.column_stack([rmsd(xyz[0]), rmsd(xyz[-1]), energy, force])
+np.savetxt("band.energy", table, header="x y energy f_para")
+print(table.shape, table[energy.argmax()])
 #+end_src
 
-* Key Options
+The file =band.energy= has one row per image. The first three
+columns are the two coordinates and the energy. The optional fourth
+and fifth columns hold the parallel force and optimisation step.
+For a grid of counts, use [[file:plot_fes.org][plot-fes]].
 
-| Option | Default | Description |
-|--------+---------+-------------|
-| ~--input~ | (required) | =x y energy [f_para] [step]= |
-| ~--output~ | (required) | Figure path (~.png~ / ~.svg~) |
-| ~--frame~ | ~rmsd~ | ~rmsd~ / ~progress~ / ~landfold~ / ~plane~ |
-| ~--project-path / --no-project-path~ | from frame | Force or skip the =(s, d)= rotation |
-| ~--method~ | ~grad_imq~ | =rgpycrumbs.surfaces= name |
-| ~--clabel~ | ~$E$~ | Colorbar label |
+** Draw the observed range
 
-* See Also
+#+begin_src bash
+rgpycrumbs landfold plot-energy --input band.energy --output energy.png \
+    --frame rmsd --method idw --support-radius 0.13 --clabel 'Energy (eV)'
+#+end_src
 
-- [[https://chemparseplot.rgoswami.me][chemparseplot]] =plot.representation.plot_energy=
-- [[file:plot_fes.org][plot-fes]] for occupancy invert
-- [[file:../eon/plt_neb.org][plt-neb]] for the same landscape from eOn NEB files
+Here ~idw~ assigns inverse-square distance weights to the measured
+energies. The weights are positive, so the estimate stays between
+the smallest and largest observations. The radius is in ångströms
+on this plane. A path constrains the energy close to its images.
+To estimate a barrier along that path, use the
+[[file:../eon/plt_neb.org][one-dimensional profile]].
 
-** API Reference
+The default ~--frame rmsd~ rotates the coordinates. Choose
+~--frame progress~ for a table already in this orientation or
+~--frame landfold~ for a sketch-map. The default ~--method grad_imq~
+uses a gradient estimate along the projected tangent when forces
+are present. A projection can distort distances. Compare that fit
+against the energy markers, especially near sharp extrema.
 
-@@rst::mod:`rgpycrumbs.landfold.plot_energy`@@
+** From Python
+
+#+begin_src python
+from chemparseplot.parse.representation import load_energy_table
+from chemparseplot.plot.representation import plot_energy
+
+path = load_energy_table("band.energy", frame="rmsd")
+fig = plot_energy(path, method="idw", support_radius=0.13, clabel="Energy (eV)")
+fig.savefig("energy.pdf", bbox_inches="tight")
+#+end_src
+
+#+begin_export rst
+.. click:: rgpycrumbs.landfold.plot_energy:main
+   :prog: rgpycrumbs landfold plot-energy
+   :nested: full
+#+end_export

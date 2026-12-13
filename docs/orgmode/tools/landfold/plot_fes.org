@@ -1,117 +1,71 @@
-#+TITLE: ~plot-fes~
+#+TITLE: Interpolating occupied cells
 #+OPTIONS: toc:nil todo:nil num:nil author:nil
 
-* Visualizing a landfold free-energy surface
+* Where are the observations?
 
-~rgpycrumbs landfold plot-fes~ draws a ~landfold fes --csv~ grid on the
-same GP landscape stack as [[file:../eon/plt_neb.org][plt-neb]]:
-=chemparseplot.plot.landfold.plot_fes= calls
-=plot_landscape_surface= with =rgpycrumbs.surfaces= (default
-~grad_imq~). The CLI does not invert the histogram.
+Start with =out/fes.csv= from the [[file:index.org][Landfold grid example]].
+For each occupied cell, convert the density relative to the most
+populated cell to an energy scale. At the maximum this quantity
+is zero. A cell with half that density has a cost of =kT ln(2)=.
 
-* Method
+#+begin_src bash
+rgpycrumbs landfold plot-fes --input out/fes.csv --output density.png \
+    --method idw --show-pts --support-radius 0.65 \
+    --clabel 'Occupancy cost (reduced units)'
+#+end_src
 
-Default ~--on density~ fits unclipped
-=z = -kT ln(rho/rhomax)= on occupied bins. ~--on free-energy~ uses
-landfold's =F= grid. ~--fmax~ drops the ceiling from the fit set; it
-does not clip =z=. Slopes are =np.gradient= on the lattice.
-=project_path= is false: the plane is already the sketch-map.
+#+begin_export rst
+.. figure:: /_figures/rgpycrumbs/gallery/density.png
+   :alt: Circles outline two groups of measured cells. The lowest occupancy cost lies in the denser group on the right.
 
-A notebook can pass =cloud=(s1, s2, z)= (frames, landmarks, or
-minima energies) instead of the histogram.
+   Each circle marks an occupied cell. The background uses an
+   inverse-distance fit to 300 representative cells. Colours fade
+   more than 0.65 map units from the nearest measurement.
+#+end_export
 
-The default surface is ~grad_imq~, the same kernel as the eOn NEB plot
-TOML. Dense clouds are thinned to 300 fit points
-(=SurfaceFitConfig(auto_thin=True, max_surface_points=300)=). The IMQ
-length hint defaults to one-tenth of the =(s1, s2)= span; sketch-map
-coordinates are tens of units, not a few angstrom of RMSD.
+The input here is a transition-state sample. A gap in the observations
+cannot establish a free-energy barrier. Compare the interpolation
+with the native cells from ~plot-grid~. For the energy of an individual
+configuration, see [[file:plot_energy.org][plot-energy]].
 
-Dashed isolines are predictive variance, identical to a NEB landscape.
+Data adapted from Michele Ceriotti,
+[[https://github.com/lab-cosmo/sampling-tutorial/tree/bf9b1018215102021847ffb374706defbbe0c16e/ex5][exercise 5, Statistical methods in atomistic computer simulations]]
+(2019), [[https://creativecommons.org/licenses/by-sa/4.0/][CC BY-SA 4.0]].
 
-* Usage
+** Reading the grid
 
-Invert on the landfold binary, then dispatch the figure:
+- The default ~--on density~ evaluates the negative logarithm of
+  relative density multiplied by the thermal scale. ~--kt~ overrides
+  the value in the CSV header. Older files without that field use 1.
+- Choose ~--on free-energy~ for the stored =F= values, including the
+  effect of any clipping applied by Landfold.
+- The density floor defaults to 0.006 times the maximum. Use ~--fmax~
+  to exclude values at or above a threshold from the fit.
+- The default fit samples up to 300 cells by farthest-point selection.
+  Use ~--no-auto-thin~ to retain every cell. Markers, the colour scale
+  and the distance mask refer to the full set of retained observations.
+- The default ~grad_imq~ uses finite differences along each axis.
+  Where a grid has isolated cells with no usable neighbours, the
+  plot falls back to a fit using values alone.
 
-#+BEGIN_SRC shell
-landfold fes --input protein-oos.proj --nx 280 --ny 280 --kt 1 \
-  --blur 4 --floor 0.004 --fmax 4 --csv fes.csv
-rgpycrumbs landfold plot-fes --input fes.csv --output fes.png \
-  --kt 1 --fmax 4 --method grad_imq
-#+END_SRC
-
-LJ38 teaching invert (=kT*= 0.168, JCTC 2013 clip 2):
-
-#+BEGIN_SRC shell
-landfold fes --input lj38-oos.proj --nx 240 --ny 240 --kt 0.168 \
-  --blur 7 --floor 0.006 --fmax 2 --csv lj38.fes.csv
-rgpycrumbs landfold plot-fes --input lj38.fes.csv --output lj38.png \
-  --kt 0.168 --fmax 2 --clabel '$F/\varepsilon$'
-#+END_SRC
-
-Library path (notebooks):
+** From Python
 
 #+begin_src python
 from chemparseplot.parse.landfold import load_fes_csv
 from chemparseplot.plot.landfold import plot_fes
-from chemparseplot.plot.neb import SurfaceFitConfig
 
-fes = load_fes_csv("fes.csv", kt=1.0)
-fig = plot_fes(
-    fes,
-    fmax=4.0,
-    method="grad_imq",
-    surface_fit=SurfaceFitConfig(auto_thin=True, max_surface_points=300),
-)
-fig.savefig("fes.png", dpi=170, facecolor="white")
+grid = load_fes_csv("out/fes.csv")
+fig = plot_fes(grid, method="idw", show_pts=True, support_radius=0.65)
+fig.savefig("density.pdf", bbox_inches="tight")
 #+end_src
 
-A =landfold.fes.v1= dict from =fes_xy_result= is accepted in place of
-the CSV.
+The same function accepts the =landfold.fes.v1= result from
+~fes_xy_result~. A raw two-column projection needs binning with
+~landfold fes~ first. The CSV lists =x y F rho= with x changing
+fastest. Use ~--csv-metadata~ to record the thermal scale and bin counts.
 
-* Key Options
-
-| Option | Default | Description |
-|--------+---------+-------------|
-| ~--input~ | (required) | CSV from =landfold fes --csv= |
-| ~--output~ | (required) | Figure path (~.png~ / ~.svg~) |
-| ~--kt~ | ~1.0~ | kT used for the invert (colorbar only) |
-| ~--on~ | ~density~ | Fit unclipped log-density, or ~free-energy~ |
-| ~--floor~ | ~0~ | Occupied-bin floor as a fraction of =rho_max= |
-| ~--fmax~ | (none) | Drop =z >= fmax= from the fit set |
-| ~--method~ | ~grad_imq~ | =rgpycrumbs.surfaces= name |
-| ~--auto-thin / --no-auto-thin~ | on | Thin the histogram cloud for the GP fit |
-| ~--max-surface-points~ | ~300~ | Fit-set cap when thinning |
-| ~--n-inducing~ | (none) | Nyström inducing count if the fit switches to ~grad_imq_ny~ |
-| ~--rbf-smooth~ | 0.1 of span | IMQ/Matern length hint |
-| ~--clabel~ | ~F/kT~ when ~kt=1~ | Colorbar label |
-| ~--xlabel~ / ~--ylabel~ | ~$s_1$~ / ~$s_2$~ | Axis labels |
-
-* Troubleshooting
-
-** "Surface prediction produced no finite values for contourf"
-
-*Cause:* ~grad_imq~ hyperparameter optimization can return a missing
-length scale on a sketch-map plane (span tens of units). The landscape
-helper then predicted an all-NaN grid.
-
-*Solution:* chemparseplot keeps the length hint when ~ls~ is missing.
-Pass ~--rbf-smooth~ explicitly if a custom scale is needed. Keep
-~--auto-thin~ on for 10k+ finite cells.
-
-** "not a regular grid"
-
-*Cause:* The CSV is not the ~iy~-major ~x y F rho~ layout from
-=landfold fes --csv=.
-
-*Solution:* Invert with landfold; do not feed a raw ~(s1, s2)~
-projection file to ~plot-fes~.
-
-* See Also
-
-- [[https://chemparseplot.rgoswami.me][chemparseplot]] =plot.landfold= / =parse.landfold=
-- [[file:../eon/plt_neb.org][plt-neb]] for the same GP landscape on RMSD-R/P
-- [[file:../surfaces.org][surfaces]] for kernel names
-
-** API Reference
-
-@@rst::mod:`rgpycrumbs.landfold.plot_fes`@@
+#+begin_export rst
+.. click:: rgpycrumbs.landfold.plot_fes:main
+   :prog: rgpycrumbs landfold plot-fes
+   :nested: full
+#+end_export
