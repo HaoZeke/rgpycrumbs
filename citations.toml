@@ -1,0 +1,24 @@
+schema_version = 1
+
+[meta]
+software = "rgpycrumbs"
+slug = "rgpycrumbs"
+env_disable = "RGPYCRUMBS_NO_CITE"
+bibtex_filename = "rgpycrumbs_citations.bib"
+banner_header = "Please cite the following works for the tools used in this rgpycrumbs run:"
+
+[[entries]]
+key = "rgpycrumbs_software"
+label = "rgpycrumbs (Zenodo)"
+own = true
+always = true
+doi = "10.5281/zenodo.18529798"
+citation = "Goswami, rgpycrumbs: chemical physics Python toolkit (Zenodo)"
+trigger = "Base rgpycrumbs library and CLI (always included)"
+bibtex = '''@software{goswami_rgpycrumbs,
+  author = {Goswami, Rohit},
+  title  = {rgpycrumbs: A dispatcher-based analytical and computational suite for chemical physics},
+  year   = {2026},
+  doi    = {10.5281/zenodo.18529798},
+  url    = {https://rgpycrumbs.rgoswami.me}
+}'''

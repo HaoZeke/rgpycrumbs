@@ -1,0 +1,76 @@
+#+OPTIONS: author:nil
+#+TITLE: Usage & Adoption Statistics
+#+AUTHOR: Rohit Goswami
+
+Public, aggregate adoption and distribution metrics for ~rgpycrumbs~ refreshed
+automatically each week from public registry and scholarly APIs. Machine-readable
+snapshot (including longitudinal history): [[https://rgpycrumbs.rgoswami.me/_static/stats.json][stats.json]].
+
+#+begin_export rst
+.. note::
+
+   **Privacy guarantee**: ``rgpycrumbs`` contains **zero** runtime telemetry and never phones home. All figures below come exclusively from public package registries (PyPI, conda-forge), GitHub, Zenodo, and cookieless Antics documentation aggregates.
+
+.. grid:: 1 2 4 4
+   :gutter: 2
+
+   .. grid-item-card:: Total Downloads
+      :text-align: center
+
+      **11,244**
+
+      PyPI + conda-forge + GitHub + Zenodo
+
+   .. grid-item-card:: GitHub Community
+      :text-align: center
+
+      **4 stars | 0 forks**
+
+      33 releases (v1.15.0)
+
+   .. grid-item-card:: Scholarly Citations
+      :text-align: center
+
+      **0**
+
+      1 tracked DOI(s)
+
+   .. grid-item-card:: Distribution Channels
+      :text-align: center
+
+      **3 channels**
+
+      PyPI + conda-forge + GitHub + Zenodo
+
+.. figure:: /_static/adoption_summary.svg
+   :alt: Bar chart of rgpycrumbs cumulative downloads by distribution channel
+   :align: center
+   :width: 100%
+
+   Cumulative tracked downloads as of 2026-12-13 UTC (updated weekly via GitHub Actions).
+#+end_export
+
+* Package Registries & Releases
+
+| Channel | Package / Artifact | Latest | Total Downloads | Recent / Notes |
+|---------+--------------------+--------+-----------------+----------------|
+| [[https://pypi.org/project/rgpycrumbs/][PyPI]] | =rgpycrumbs= | =1.15.0= | 8,805 | 817 (30d), 63 releases |
+| [[https://anaconda.org/conda-forge/rgpycrumbs][conda-forge]] | =rgpycrumbs= | =1.15.0= | 2,327 | 7 versions (noarch) |
+| [[https://github.com/HaoZeke/rgpycrumbs/releases][GitHub Releases]] | =Release assets & installers= | =v1.15.0= | 112 | 33 tagged releases |
+
+* Scholarly Impact & Reproducibility Archives
+
+| Source | Identifier | Citations / Downloads | Views / Notes |
+|--------+------------+-----------------------+---------------|
+| rgpycrumbs (Zenodo) | [[https://doi.org/10.5281/zenodo.18529798][doi:10.5281/zenodo.18529798]] | 0 (Crossref) / 0 (OpenAlex) | paper |
+| Zenodo Concept Archive | [[https://doi.org/10.5281/zenodo.18529798][doi:10.5281/zenodo.18529798]] | 0 unique downloads | 0 unique views all versions |
+
+* Documentation Traffic
+
+Documentation pages on =rgpycrumbs.rgoswami.me= use cookieless, privacy-respecting [[https://antics.turtletech.us/][Antics]] analytics. View the live read-only public dashboard: [[https://antics.turtletech.us][Antics public dashboard]].
+
+* Updating These Statistics
+
+This page and =docs/source/_static/stats.json= are regenerated automatically
+each week by =.github/workflows/update_stats.yml= using =TurtleTech-ehf/meerkat=.
+Last updated: *2026-12-13T16:42:41Z*.
