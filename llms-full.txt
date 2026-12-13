@@ -371,8 +371,8 @@ stay the same.
 
 #### Run the band
 
-From the [rgpycrumbs checkout](https://github.com/HaoZeke/rgpycrumbs/tree/26b8ad40c65648bbd1a6a97c542381429dab35ce), use [uv](https://docs.astral.sh/uv/) to run the
-[five-site example](https://github.com/HaoZeke/rgpycrumbs/blob/26b8ad40c65648bbd1a6a97c542381429dab35ce/examples/neb/cluster_rotation.py) in a new output directory. The script constructs
+From the [rgpycrumbs checkout](https://github.com/HaoZeke/rgpycrumbs/tree/a9c67f6056a09437fbea2b5aebbbbaade8f63e10), use [uv](https://docs.astral.sh/uv/) to run the
+[five-site example](https://github.com/HaoZeke/rgpycrumbs/blob/a9c67f6056a09437fbea2b5aebbbbaade8f63e10/examples/neb/cluster_rotation.py) in a new output directory. The script constructs
 the endpoints and declares its dependencies. It requires no input files.
 
 ```bash
@@ -438,6 +438,31 @@ the energy and the slope along each path. It extrapolates across
 the entire grid. The three line styles mark relative variance levels
 0.05, 0.50 and 0.95. Those levels compare uncertainty within this
 fit. They are neither error bars in eV nor confidence probabilities.
+
+#### Export the whole figure in one run
+
+Choose a new directory. With the installed
+command the following invocation fits the plane once and writes both
+views. The same options work with the uv script above.
+
+```bash
+rgpycrumbs eon plt-neb --corpus cluster/readcon.db \
+  --surface-type grad_imq --field-noise 0.00001 --fixed-scale --rbf-smoothing .075 \
+  --color-by-id --title 'Five sites exchange places' --contact-cutoff 1.32 \
+  --atlas-dir pentamer-atlas
+```
+
+Open `pentamer-atlas/index.html` offline. The directory includes
+`plan.pdf`, `height.pdf` and their full-size and web PNGs. The
+geometries are inside the viewer. Check that you can share the
+coordinates before passing it on.
+
+Compare the measured energies in `path.csv` with the predictions
+in `field.npz`. The latter also contains the grid and the relative
+variance. `manifest.json` records units and SHA-256 digests.
+`references.bib` contains the plotting references unless citation
+output is disabled. See [Citing the methods](https://rgpycrumbs.rgoswami.me/explanation/citation) to select individual
+papers, or use [the Python API](https://chemparseplot.rgoswami.me/tutorials/neb-corpus) for a fitted field of your own.
 
 #### Use a calculation of your own
 
@@ -2086,7 +2111,7 @@ rgpycrumbs eon plt-min --config plot.toml --plot-type landscape
 ```
 
 Default remains `auto_thin = false`.
-The surface keys need `chemparseplot>=1.13.0`.
+The surface keys require `SurfaceFitConfig` from chemparseplot.
 See [eOn plot TOML config](https://rgpycrumbs.rgoswami.me/tools/eon/plot_config).
 
 ## How-to: Run Tests and Check Coverage
@@ -3209,7 +3234,7 @@ When `auto_thin` is true, chemparseplot subsamples the GP **training** cloud
 still use the full trajectory. This avoids non-finite GradientIMQ grids on
 dense force-eval movies without silently changing default behaviour.
 
-Requires `chemparseplot>=1.13.0` (`SurfaceFitConfig`).
+These settings populate `SurfaceFitConfig` in chemparseplot.
 
 #### See Also
 
@@ -3274,7 +3299,7 @@ CLI flags still override the file for one-off runs.
 
 Surface-fit keys (`auto_thin`, `max_surface_points`) are **TOML-only**.
 Their defaults are `auto_thin = false` and `max_surface_points = 64`.
-They forward to chemparseplot `SurfaceFitConfig` / `plot_landscape_surface`, which need `chemparseplot>=1.13.0`.
+They pass through `SurfaceFitConfig` to `plot_landscape_surface` in chemparseplot.
 
 Example package path: `rgpycrumbs/eon/examples/plot_config.example.toml`.
 
@@ -3790,15 +3815,55 @@ Source: https://rgpycrumbs.rgoswami.me/tools/chemgp/
   [ChemGP](https://github.com/HaoZeke/ChemGP) HDF5 output files, using
   [chemparseplot](https://chemparseplot.rgoswami.me) for visualization.
 
+#### Which path cost fewer evaluations?
+
+Two runs start from the same five Lennard-Jones sites. Standard NEB
+uses 93 force calls and GP-NEB uses 13. Evaluate all nine images of
+each final path again with the same potential. This costs nine more
+calls per path. The barriers agree within 0.0005 eV in this example.
+
+![Force counts beside two nearly coincident energy profiles for a five-site cluster.](/_figures/atlas/solvers-web.png)
+
+From the repository root, fetch the two [GPRidge endpoints](https://github.com/TheochemUI/gpridge/tree/379d3c219df951642d1b10da368e99f16028e10f/examples/lj-pentamer) and
+verify the two files. Choose a new output directory for the bands.
+The script runs the solver, evaluates each image and writes
+`pentamer/summary.json`.
+
+```bash
+base=https://raw.githubusercontent.com/TheochemUI/gpridge/379d3c219df951642d1b10da368e99f16028e10f/examples/lj-pentamer
+mkdir -p inputs
+curl -fsSL "$base/reactant.con" -o inputs/reactant.con
+curl -fsSL "$base/product.con" -o inputs/product.con
+sha256sum --check <<'END'
+6c9245afa828f9d195ba5a4be4ecc25b8d64702ee0e1e9221c10c7d35c0f1f37  inputs/reactant.con
+bb478ac2a5df06c56aa224774b1985986163fc8f96fa065255f0f25836dea178  inputs/product.con
+END
+uv run --script rgpycrumbs/chemgp/lj_band.py \
+    inputs/reactant.con inputs/product.con --output pentamer
+```
+
+The `standard` and `gp` directories contain the stamped path in
+`band.con.corpus` and the recorded calls in `obs-archive`. Draw the
+comparison and inspect the fit for the second path.
+
+```bash
+uv run --script examples/plot_atlas/render.py --scene solvers \
+  --pentamer pentamer --output comparison
+uv run --script rgpycrumbs/eon/plt_neb.py \
+  --corpus pentamer/gp/band.con.corpus \
+  --augment-observations pentamer/gp/obs-archive \
+  --surface-type grad_imq --fixed-scale --field-noise 0.000001 \
+  --color-by-id --title 'The path and its training data' --atlas-dir gp-atlas
+```
+
+Open `comparison/solvers.pdf` to see the counts alongside the profiles.
+In `gp-atlas/index.html` switch from the plan to the height view and
+follow the measured energies over the fitted plane. The
+[five-site walkthrough](https://rgpycrumbs.rgoswami.me/tutorials/neb-corpus) explains the axes and variance contours.
+
 #### API Reference
 
 For developer details, see the [ChemGP Helper Reference](https://rgpycrumbs.rgoswami.me/autoapi/rgpycrumbs/chemgp/).
-
-#### Performance notes
-
-   - Parallel batch processing with `--parallel/-j` flag (3-5x speedup)
-   - Caching with `@lru_cache` for repeated operations
-   - Complete type hints and HDF5 validation
 
 ## `plot-gp`
 
@@ -4649,6 +4714,17 @@ Source: https://rgpycrumbs.rgoswami.me/tools/orca/
 
 Tools for generating and managing ORCA calculations.
 
+The lowest of 33 samples in this hydrogen scan lies at 0.671 Å. The spacing limits the precision of the bond length. Use `chemparseplot.api.extract_orca_geomscan_energy` to read the scan.
+
+![A scan of the H–H bond in molecular hydrogen with a steep repulsive wall and a shallow energy minimum.](/_figures/atlas/hydrogen-web.png)
+
+[Reproduce the plate](https://rgpycrumbs.rgoswami.me/tutorials/molecular-atlas) with the ORCA scan in a neighbouring chemparseplot checkout.
+
+```bash
+uv run --script examples/plot_atlas/render.py --scene hydrogen \
+    --chemparseplot ../chemparseplot --output figures
+```
+
 ## ORCA Input Generator
 
 Source: https://rgpycrumbs.rgoswami.me/tools/orca/generate_orca_input
@@ -4784,6 +4860,16 @@ Source: https://rgpycrumbs.rgoswami.me/tools/geom/
 ### Geometry Helpers
 
   These tools provide visualization and bonding analysis.
+
+The sixty sites share ninety edges. The twelve pentagons and twenty hexagons close the carbon cage. Use `chemparseplot.plot.rings.ring_report` to count the rings.
+
+![The 12 gold pentagons and 20 teal hexagons of a rotating carbon cage.](/_figures/atlas/cage-web.png)
+
+[Reproduce the plate](https://rgpycrumbs.rgoswami.me/tutorials/molecular-atlas) with the example data.
+
+```bash
+uv run --script examples/plot_atlas/render.py --scene cage --output figures
+```
 
 #### Library Modules
 
@@ -5320,7 +5406,17 @@ Source: https://rgpycrumbs.rgoswami.me/tools/qmcpack/
   The commands read files, call one function per figure, and save PNG, PDF or
   SVG.
 
-  > **Added in version 1.15.0:**
+The traces align 32 local energies with the walker population. A production estimate requires equilibration and an estimate of autocorrelation. Read the trace with `chemparseplot.parse.qmcpack.scalars.parse_dmc_dat`.
+
+![Aligned QMCPACK traces of local energy and the walker population over 32 recorded steps.](/_figures/atlas/diffusion-web.png)
+
+[Reproduce the plate](https://rgpycrumbs.rgoswami.me/tutorials/molecular-atlas) with the example data.
+
+```bash
+uv run --script examples/plot_atlas/render.py --scene diffusion --output figures
+```
+
+> **Added in version 1.15.0:**
 
 #### Commands
 
@@ -6173,71 +6269,20 @@ Follow the ASV class convention. Key JAX considerations:
   `warmup_time = 0` so ASV does not double-count compilation.
 - Use `optimize=False` for surface-fitting benchmarks, so they time the kernel math and not the optimizer.
 
-### Performance Improvements [2026-03-13]
+### Check a batch of ChemGP plots
 
-#### Summary
+The `batch` subcommand reads the `[[plots]]` entries of a TOML file.
+Each entry names the plot, an input and a distinct output. Start with
+the [batch example](https://rgpycrumbs.rgoswami.me/tools/chemgp/batch_command) and save the configuration as `plots.toml`.
 
-Completed performance optimization campaign for chemgp module:
-
-1. Parallel batch processing with ThreadPoolExecutor
-2. Caching with @lru_cache for repeated operations
-3. Complete type hints (90%+ coverage)
-4. Error handling and HDF5 validation
-
-#### Benchmarks
-
-| Operation | Before | After | Speedup |
-|---|---|---|---|
-| Batch (20 plots) | 60s | 15s | 4x |
-| Batch (50 plots) | 150s | 35s | 4.3x |
-| Repeated clamp detect | 10ms | 8ms | 1.25x |
-
-#### Implementation Details
-
-##### Parallel Processing
-
-Pattern adopted from `nebmmf_repro/scripts/parse_results.py`:
-
-```python
-with ThreadPoolExecutor(max_workers=parallel) as executor:
-    futures = {executor.submit(generate_plot, entry): entry for entry in plots}
-    for future in as_completed(futures):
-        future.result()
+```bash
+rgpycrumbs chemgp plot-gp batch --config plots.toml --parallel 4
 ```
 
-##### Caching
-
-```python
-@lru_cache(maxsize=128)
-def detect_clamp(filename: str):
-    """Detect energy clamping preset (cached)."""
-    ...
-```
-
-##### Type Hints
-
-Target: 90%+ coverage across chemgp modules.
-
-##### Error Handling
-
-```python
-@safe_plot
-def plot_surface(...):
-    """Plot with graceful error handling."""
-    ...
-```
-
-#### Files Changed
-
-- chemgp/plot_gp.py (+172 lines)
-- chemgp/plotting.py (+65 lines)
-- chemgp/hdf5_io.py (+35 lines)
-
-#### Towncrier Newsfragments
-
-- docs/newsfragments/5019393.dev.rst
-- docs/newsfragments/type_hints.dev.rst
-- docs/newsfragments/error_handling.dev.rst
+The command reports successes and failures for each output. A missing
+input or unknown plot type makes the final status nonzero. Check that
+every requested file exists before comparing throughput. Use the same
+inputs and output sizes when changing the number of workers.
 
 #### Related
 
@@ -6598,20 +6643,18 @@ When creating a new test file, you must protect the collection phase:
   external binaries.
 - **Mark your tests**: Assign the corresponding marker to the file or functions.
 
-#### Example Test Structure
+#### Test a library function
+
+A test of package name normalisation only needs the core library.
+Mark it `pure` so it runs in the small uv environment.
 
 ```python
 import pytest
-from tests.conftest import skip_if_not_env
+from rgpycrumbs.api import normalize_pypi_name
 
-# Guard collection: prevents imports from executing if dependencies are missing
-skip_if_not_env("my_marker")
-
-# Imports are now safe to execute
-from rgpycrumbs.submodule.logic import core_feature
-
-def test_feature_execution():
-    assert core_feature() is True
+@pytest.mark.pure
+def test_package_aliases():
+    assert normalize_pypi_name("readcon_DB") == "readcon-db"
 ```
 
 #### Dispatcher Scripts and Test Markers
@@ -6844,7 +6887,7 @@ Source: https://rgpycrumbs.rgoswami.me/dev/best_practices
 Always use lazy imports for optional dependencies:
 
 ```python
-from rgpycrumbs._aux import ensure_import
+from rgpycrumbs.api import ensure_import
 
 _jax = None
 
@@ -7053,258 +7096,60 @@ All new features need:
 
 Source: https://rgpycrumbs.rgoswami.me/dev/lazy_imports
 
-### Lazy Import Pattern
+### Import only what the calculation uses
 
-This document explains the lazy import pattern used throughout rgpycrumbs for optional dependencies.
-
-### Hard Dependencies*
-
-Making all dependencies hard requirements:
-- Increases installation size
-- Forces users to install unused packages
-- Breaks minimal installations
-- Complicates dependency resolution
-
-### Example: JAX for Surface Fitting*
+A script run by uv gets its environment from its [PEP 723 header](https://rgpycrumbs.rgoswami.me/dev/pep723_scripts).
+In a library, reach for `lazy_import` when a dependency belongs to one
+operation. Accessing an attribute on the proxy loads the package.
+`ensure_import` loads it immediately. Both are part of the public
+`rgpycrumbs.api` interface.
 
 ```python
-# BAD: Hard dependency
-import jax
-import jax.numpy as jnp
+from rgpycrumbs.api import ensure_import, lazy_import
 
-def fit_surface(data):
-    # Uses JAX
-    ...
+np = lazy_import("numpy")
+
+def rms_displacement(points, reference):
+    delta = np.asarray(points) - np.asarray(reference)
+    return float(np.sqrt(np.mean(np.sum(delta ** 2, axis=1))))
+
+assert rms_displacement([[1, 0, 0]], [[0, 0, 0]]) == 1.0
+assert ensure_import("numpy").array_equal([1, 2], [1, 2])
 ```
 
-Problem: Users who only need basic plotting must install JAX (hundreds of MBs with CUDA).
+### Resolve an optional dependency
 
-### Pattern*
+`ensure_import` tries the current interpreter, the parent site-packages
+directory supplied by the dispatcher, and the dependency cache. A
+plain library import only installs a missing mapped package when
+automatic dependencies are enabled. Set `RGPKGS_AUTO_DEPS=1` to opt
+in or `RGPKGS_AUTO_DEPS=0` to keep the environment fixed. The legacy
+alias is `RGPYCRUMBS_AUTO_DEPS`. An unavailable module raises
+`ImportError` with installation instructions.
 
-```python
-from rgpycrumbs._aux import ensure_import
+When adding a module, enter its distribution requirement in
+`_DEPENDENCY_MAP` in `rgpycrumbs/_aux.py`. A submodule and its
+parent use the same distribution. CPU overrides apply on hosts
+without CUDA. The launcher honours matching PyPI pins from the
+suite lock. Pinning `chemparseplot` retains the `neb` and `plot` extras.
+A conflicting version raises an error. For `readcon-ops` the installer
+uses the published Git revision only when its version satisfies the
+requirement. An explicit URL keeps its own source.
 
-# Module-level cache
-_jax = None
-
-def _get_jax():
-    """Get JAX module, installing if needed."""
-    global _jax
-    if _jax is None:
-        _jax = ensure_import("jax")
-    return _jax
-
-def fit_surface(data):
-    """Fit surface using JAX (lazy-loaded)."""
-    jnp = _get_jax()
-    # Now use JAX
-    ...
-```
-
-### How It Works*
-
-1. Module imports without loading optional dependency
-2. First function call triggers `ensure_import()`
-3. `ensure_import()` checks 5-step priority chain:
-   1. Current environment
-   2. Parent environment (`RGPYCRUMBS_PARENT_SITE_PACKAGES`)
-   3. uv cache directory
-   4. Auto-install via uv/pip (if `RGPYCRUMBS_AUTO_DEPS=1`)
-   5. Raise ImportError with helpful message
-4. Module cached for subsequent calls
-
-### ensure_import() Function*
-
-Location: `rgpycrumbs/_aux.py`
-
-```python
-def ensure_import(module_name: str):
-    """Import module through 5-step priority chain.
-
-    1. Current environment (importlib)
-    2. Parent environment (RGPYCRUMBS_PARENT_SITE_PACKAGES)
-    3. uv cache directory on sys.path
-    4. uv/pip install into cache (opt-in via RGPYCRUMBS_AUTO_DEPS=1)
-    5. Raise ImportError with actionable message
-    """
-    # Step 1: current env
-    try:
-        return importlib.import_module(module_name)
-    except ImportError:
-        pass
-
-    # Step 2: parent env
-    mod = _import_from_parent_env(module_name)
-    if mod is not None:
-        return mod
-
-    # Step 3: check uv cache
-    cache_dir = _get_dep_cache_dir()
-    cache_str = str(cache_dir)
-    if cache_dir.is_dir() and cache_str not in sys.path:
-        sys.path.insert(0, cache_str)
-        try:
-            return importlib.import_module(module_name)
-        except ImportError:
-            pass
-
-    # Step 4: auto-install (opt-in)
-    auto = os.environ.get("RGPYCRUMBS_AUTO_DEPS", "").strip()
-    if auto == "1" and module_name in _DEPENDENCY_MAP:
-        spec = _resolve_pip_spec(module_name)
-        _uv_install(spec, cache_dir)
-        # ... retry import
-
-    # Step 5: actionable error
-    raise ImportError(f"Module '{module_name}' is not installed...")
-```
-
-### Dependency Map*
-
-```python
-_DEPENDENCY_MAP: dict[str, str] = {
-    "jax": "jax>=0.4",
-    "scipy": "scipy>=1.11",
-    "ase": "ase>=3.22",
-    # ...
-}
-```
-
-Maps module names to:
-- pip install specification
-- rgpycrumbs extra name
-
-### Basic Lazy Import*
-
-```python
-# rgpycrumbs/interpolation.py
-from rgpycrumbs._aux import ensure_import
-
-_scipy = None
-
-def _get_scipy():
-    global _scipy
-    if _scipy is None:
-        _scipy = ensure_import("scipy")
-    return _scipy
-
-def spline_interp(x, y, num=100):
-    """Interpolate using B-splines."""
-    scipy_interp = _get_scipy().interpolate
-    spl = scipy_interp.splrep(x, y, k=3)
-    # ...
-```
-
-### With CUDA Override*
-
-```python
-# rgpycrumbs/_aux.py
-_CPU_OVERRIDES: dict[str, str] = {
-    "jax": "jax[cpu]>=0.4",
-    "jaxlib": "jax[cpu]>=0.4",
-}
-
-def _resolve_pip_spec(module_name: str) -> str:
-    """Return pip spec, respecting CUDA availability."""
-    spec, _extra = _DEPENDENCY_MAP[module_name]
-    if not _has_cuda():
-        base_pkg = module_name.split(".", maxsplit=1)[0]
-        spec = _CPU_OVERRIDES.get(base_pkg, spec)
-    return spec
-```
-
-Automatically uses CPU-only JAX if no GPU detected.
-
-### Maintaining the Dependency Map
-
-When adding a new `ensure_import("X")` call, you must also add `X` to
-`_DEPENDENCY_MAP` in `rgpycrumbs/_aux.py`. Without a map entry,
-`RGPYCRUMBS_AUTO_DEPS=1` cannot resolve the pip spec and falls through
-to an ImportError.
-
-### Adding a new entry
-
-```python
-_DEPENDENCY_MAP: dict[str, str] = {
-    # ...
-    "newpkg": "newpkg>=1.0",
-    "newpkg.submod": "newpkg>=1.0",
-}
-```
-
-The tuple fields:
-- First: pip install spec (with version constraint)
-- Spec only: install via AUTO_DEPS or `pip install "<spec>"`
-
-If the module is a submodule (e.g. `scipy.interpolate`), add both the
-submodule and the top-level package to the map. Both must point to the
-same pip package.
-
-### Dependencies excluded from the default map
-
-Packages that should not be auto-installed by default stay out of the map.
-ira_mod and tblite are pixi-only; heavy optional tools like ovito remain
-explicit installs even though they are available on PyPI.
-
-#### CI enforcement
-
-`tests/test_lazy_import_coverage.py` uses AST parsing to find all
-`ensure_import("X")` calls and verifies each has a matching map entry.
-The test fails if you add a new `ensure_import` call without updating
-the map. Run with:
+Native libraries such as `ira_mod` need a separate
+installation. Check the map and exercise the isolated launchers
+from a checkout.
 
 ```bash
-uv run pytest tests/test_lazy_import_coverage.py -m pure
+uv run --extra test pytest tests/test_lazy_import_coverage.py -m pure
+uv run --script scripts/check_ring_commands.py
+uv run --script scripts/check_neb_atlas.py
 ```
 
-### Benefits
-
-1. **Smaller installations** - Users only install what they need
-2. **Graceful degradation** - Features unavailable if deps missing, but core works
-3. **Auto-install option** - `RGPYCRUMBS_AUTO_DEPS=1` for convenience
-4. **Clear error messages** - Users told exactly how to install missing deps
-5. **CUDA-aware** - Automatically uses CPU-only packages if no GPU
-
-### Trade-offs
-
-**Pros:**
-- [OK] Smaller default installation
-- [OK] Flexible dependency management
-- [OK] Better user experience for minimal users
-
-**Cons:**
-- [FAIL] Runtime errors instead of import errors
-- [FAIL] Slight overhead on first call
-- [FAIL] More complex code structure
-
-### Testing
-
-**Test Lazy Imports**
-
-```python
-# tests/test_ensure_import.py
-def test_lazy_import():
-    """Test that lazy imports work correctly."""
-    from rgpycrumbs._aux import ensure_import
-
-    # Should work for installed packages
-    np = ensure_import("numpy")
-    assert hasattr(np, "array")
-
-    # Should raise clear error for missing packages
-    with pytest.raises(ImportError, match="pip install"):
-        ensure_import("nonexistent_package_xyz")
-```
-
-**Test Auto-Install**
-
-```bash
-# Test with auto-install enabled
-RGPYCRUMBS_AUTO_DEPS=1 uv run python -c "
-from rgpycrumbs.interpolation import spline_interp
-# Should auto-install scipy if missing
-"
-```
+The ring commands track a centre across a junction. The atlas check
+compares the energy profile in the exported CSV with the readcon-db
+calculation and checks the fitted field, the references and the
+manifest for both views.
 
 ### Related
 
@@ -7368,52 +7213,52 @@ Each CLI script in rgpycrumbs uses [PEP 723](https://peps.python.org/pep-0723/) 
 own dependencies. This lets `uv run --script` resolve and install exactly what
 the script needs without polluting the base environment.
 
-### Format
+### Run a small example
 
-The metadata block sits at the top of the script, inside a TOML comment fence:
+Save this as `midpoint.py`. The same inverse distance interpolator
+used in rgpycrumbs gives equal weight to two sites at equal distance.
 
 ```python
 # /// script
 # requires-python = ">=3.11"
-# dependencies = [
-#     "click>=8.0",
-#     "matplotlib>=3.7",
-#     "rgpycrumbs",
-# ]
+# dependencies = ["rgpycrumbs", "numpy"]
 # ///
+from rgpycrumbs.surfaces.inverse_distance import InverseDistanceSurface
 
-import click
-import matplotlib.pyplot as plt
-from rgpycrumbs.neb.plotting import plot_neb_band
-
-@click.command()
-@click.argument("datafile")
-def main(datafile):
-    ...
-
-if __name__ == "__main__":
-    main()
+surface = InverseDistanceSurface([[0, 0], [1, 0]], [1, 2])
+print(float(surface([[0.5, 0]])[0]))
 ```
-
-### Running Scripts
 
 ```bash
-# Via the dispatcher
-rgpycrumbs plt-neb path/to/neb.dat
-
-# Standalone (useful during development)
-uv run --script rgpycrumbs/neb/cli_plt_neb.py path/to/neb.dat
+uv run --script midpoint.py
 ```
 
-`uv` reads the `# /// script` block, creates an ephemeral environment with the
-listed dependencies, and executes the script.
+The result is `1.5`. Move the query to `[1, 0]` and the interpolator
+returns the measured value, `2.0`.
 
-### Adding a New Script
+### Run a package command
 
-1. Create `rgpycrumbs/<module>/cli_<name>.py`
-2. Add the PEP 723 header with the script's dependencies
-3. Implement a `click` CLI; delegate logic to library functions
-4. The dispatcher picks it up automatically by filename convention
+The [five-site example](https://rgpycrumbs.rgoswami.me/tutorials/neb-corpus) produces `cluster/readcon.db`. Run either
+command from the repository root to draw its map and molecular strip.
+
+```bash
+rgpycrumbs eon plt-neb --corpus cluster/readcon.db \
+  --landscape-mode atlas --surface-type idw --color-by-id -o exchange.pdf
+uv run --script rgpycrumbs/eon/plt_neb.py --corpus cluster/readcon.db \
+  --landscape-mode atlas --surface-type idw --color-by-id -o exchange.pdf
+```
+
+For an installed command, set `RGPKGS_FORCE_UV=1` to request the
+isolated path. Use `--dev` on the dispatcher to run in the current
+Python environment.
+
+### Register another script
+
+Place a public module under a command group. For example,
+`rgpycrumbs/eon/plt_neb.py` registers as `eon plt-neb`. A leading
+`cli_` is optional. The dispatcher discovers modules with a PEP 723
+script block and ignores names starting with an underscore. Test the
+script with `uv run --script` as well as the installed command.
 
 ### Related
 
@@ -7953,7 +7798,7 @@ Either:
 2. Put the plot stack from PyPI in the running environment:
 
    ```bash
-   uv run --with "chemparseplot[neb,plot]>=1.13" --with "readcon>=0.17.1" \
+   uv run --with "chemparseplot[neb,plot]>=1.16.0,<2" --with "readcon>=0.17.1" \
      --with matplotlib --with scipy --with jax --with "adjustText>=1.0" \
      --with cmcrameri --with ase --with polars --with h5py \
      --with "xyzrender>=0.1.3" \
