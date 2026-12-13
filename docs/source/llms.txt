@@ -41,6 +41,7 @@ eOn configuration options are not listed here. The option schema is published wi
 - [generate-nwchem](https://rgpycrumbs.rgoswami.me/tools/eon/generate_nwchem_input): NWChem input from eOn
 - [harmonic-diffusivity](https://rgpycrumbs.rgoswami.me/tools/eon/harmonic_diffusivity): HTST and qq-HTST log10 diffusivity
 - [Molecular instanton rates](https://rgpycrumbs.rgoswami.me/tools/eon/molecular_rates): reactant normalization and absolute rate comparisons
+- [Image curvature holdouts](https://rgpycrumbs.rgoswami.me/tools/eon/image_curvature_holdout): measure interpolation error on a fixed molecular path
 - [i-PI molecular rates](https://rgpycrumbs.rgoswami.me/tools/eon/ipi_molecular_rate): combine native reactant and orbit partition functions
 - [image-force-clock](https://rgpycrumbs.rgoswami.me/tools/eon/image_force_clock): compare spline and image tangents of the path force
 - [orbit-residual](https://rgpycrumbs.rgoswami.me/tools/eon/orbit_residual): thermal-orbit force residual and independent validation counts
@@ -59,7 +60,9 @@ eOn configuration options are not listed here. The option schema is published wi
 - [Method comparisons](https://rgpycrumbs.rgoswami.me/tools/chemgp/method_comparisons): method costs against GPRidge on the same reactions
 - [ORCA tools](https://rgpycrumbs.rgoswami.me/tools/orca/): ORCA helpers
 - [ORCA input generator](https://rgpycrumbs.rgoswami.me/tools/orca/generate_orca_input): write ORCA input
+- [ORCA band observations](https://rgpycrumbs.rgoswami.me/tools/orca/band_observations) — inspect the band and reconstruct recorded gradients.
 - [Observed ring rate](https://rgpycrumbs.rgoswami.me/tools/orca/observed_ring_rate): reconstruct a rate from ORCA gradients
+- [Physical ORCA orbit launches](https://rgpycrumbs.rgoswami.me/tools/orca/orbit_launches): attribute EnGrad calculations to images, orbit beads and output
 - [Geometry processing](https://rgpycrumbs.rgoswami.me/tools/geom/): alignment and fragments
 - [alignment](https://rgpycrumbs.rgoswami.me/tools/geom/alignment): structure alignment
 - [detect-fragments](https://rgpycrumbs.rgoswami.me/tools/geom/detect_fragments): fragment detection

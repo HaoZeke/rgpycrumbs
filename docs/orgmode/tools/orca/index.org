@@ -10,4 +10,6 @@ Tools for generating and managing ORCA calculations.
 
    generate_orca_input
    observed_ring_rate
+   orbit_launches
+   band_observations
 #+end_export
