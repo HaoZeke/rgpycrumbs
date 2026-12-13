@@ -1,5 +1,6 @@
 """Plot XTS CuH2 paths in H–H separation and height above the slab."""
 
+import argparse
 import ast
 import re
 from pathlib import Path
@@ -118,8 +119,6 @@ def iteration_bands(lines, n_images):
 
 def main():
     """Plot all bands in an XTS optimizer log."""
-    import argparse
-
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--nimgs", type=int, required=True, help="Images per band")
     parser.add_argument("--ifile", type=Path, default=Path("output.txt"))

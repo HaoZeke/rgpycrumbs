@@ -7,6 +7,7 @@
 # ///
 """Plot a direct sum of axis-aligned PLUMED Gaussian hills."""
 
+import math
 from dataclasses import replace
 from pathlib import Path
 
@@ -15,8 +16,6 @@ from chemparseplot.parse.plumed import calculate_fes_from_hills, find_fes_minima
 
 
 def _bounds(pair):
-    import math
-
     if pair is not None and (not all(map(math.isfinite, pair)) or pair[0] >= pair[1]):
         raise click.BadParameter("periodic bounds must be finite and increasing")
     return pair

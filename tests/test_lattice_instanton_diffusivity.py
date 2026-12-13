@@ -20,17 +20,19 @@ def test_fixed_site_rate_is_invariant_to_electronic_energy_origin():
     from rgpycrumbs.eon.lattice_instanton_diffusivity import lattice_diffusivity
 
     temperature, kb, beads = 150.0, 8.617333262e-5, 8
-    rate = dict(
-        temperature=temperature,
-        beads=beads,
-        negative_modes=1,
-        modes=23,
-        log_k_times_Zr=-4.0,
-    )
-    level = dict(
-        rate=rate, controls=dict(hbar=0.06465, boltzmann=kb), reference_energy=0.0
-    )
-    seed = dict(active_atoms=[4], masses=[1.008], reference_energy=0.0)
+    rate = {
+        "temperature": temperature,
+        "beads": beads,
+        "negative_modes": 1,
+        "modes": 23,
+        "log_k_times_Zr": -4.0,
+    }
+    level = {
+        "rate": rate,
+        "controls": {"hbar": 0.06465, "boltzmann": kb},
+        "reference_energy": 0.0,
+    }
+    seed = {"active_atoms": [4], "masses": [1.008], "reference_energy": 0.0}
     minimum = {
         "mobile_atoms": [4],
         "signed_wavenumbers_cm-1": [100, 500, 1500],
