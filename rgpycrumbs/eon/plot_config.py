@@ -102,6 +102,7 @@ COMMAND_DEFAULTS: dict[str, dict[str, Any]] = {
         "show_evolution": False,
         "force_recompute": False,
         "input_dat_pattern": "neb_*.dat",
+        "trace_step": None,
         "input_path_pattern": "neb_path_*.con",
         "sp_file": "sp.con",
         "cache_file": ".neb_landscape.parquet",
