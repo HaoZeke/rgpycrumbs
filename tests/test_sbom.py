@@ -167,7 +167,6 @@ class TestDispatchLock:
     @patch("rgpycrumbs.cli.subprocess.run")
     def test_uv_lock_adds_constraints_and_env_pins(self, mock_run, monkeypatch, tmp_path):
         from rgpycrumbs.cli import _dispatch
-
         from tests._script_pins import capture_constraints
 
         resolved = capture_constraints(tmp_path, monkeypatch, mock_run)

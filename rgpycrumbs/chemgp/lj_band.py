@@ -107,7 +107,12 @@ def run_band(start, end, *, gp: bool, interior: int, tolerance: float):
 @click.argument("product", type=click.Path(exists=True, dir_okay=False, path_type=Path))
 @click.option("--output", type=click.Path(file_okay=False, path_type=Path), required=True)
 @click.option("--interior", type=click.IntRange(1), default=7, show_default=True)
-@click.option("--tolerance", type=click.FloatRange(min=0, min_open=True), default=0.05, show_default=True)
+@click.option(
+    "--tolerance",
+    type=click.FloatRange(min=0, min_open=True),
+    default=0.05,
+    show_default=True,
+)
 def main(reactant, product, output, interior, tolerance):
     """Run two isolated LJ bands from REACTANT to PRODUCT and check each image."""
     from chemparseplot.parse.eon.con_io import read_first_atoms
@@ -148,7 +153,9 @@ def main(reactant, product, output, interior, tolerance):
             f"{method} {status}, barrier {stats['barrier_eV']:.6f} eV, "
             f"{stats['oracle_calls']} solver calls + {stats['validation_calls']} checks"
         )
-    (output / "summary.json").write_text(json.dumps(results, indent=2, allow_nan=False) + "\n")
+    (output / "summary.json").write_text(
+        json.dumps(results, indent=2, allow_nan=False) + "\n"
+    )
     if not all(row["converged"] for row in results.values()):
         msg = "At least one band did not reach the force tolerance"
         raise click.ClickException(msg)

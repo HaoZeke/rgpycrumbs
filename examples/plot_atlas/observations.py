@@ -8,16 +8,16 @@ from pathlib import Path
 
 import numpy as np
 from ase.build import molecule
-from scipy.integrate import solve_ivp
-from scipy.optimize import root
-from scipy.spatial.distance import pdist
-
 from chemparseplot.parse.eon.con_io import read_con_as_ase
 from chemparseplot.parse.eon.dimer_trajectory import load_dimer_trajectory
 from chemparseplot.parse.orca.geomscan import extract_energy_data
 from chemparseplot.parse.plumed import calculate_fes_from_hills
 from chemparseplot.parse.qmcpack.scalars import parse_dmc_dat
 from chemparseplot.plot.rings import ring_report
+from scipy.integrate import solve_ivp
+from scipy.optimize import root
+from scipy.spatial.distance import pdist
+
 from rgpycrumbs.func.muller_brown import muller_brown, muller_brown_gradient
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -45,7 +45,13 @@ def descent(saddle, direction):
 def reaction_network():
     """Find three minima, two index-one saddles and their downhill branches."""
     minima, saddles, paths = [], [], []
-    for guess in [(-0.56, 1.44), (-0.05, 0.47), (0.62, 0.03), (-0.82, 0.62), (0.21, 0.29)]:
+    for guess in [
+        (-0.56, 1.44),
+        (-0.05, 0.47),
+        (0.62, 0.03),
+        (-0.82, 0.62),
+        (0.21, 0.29),
+    ]:
         solution = root(muller_brown_gradient, guess)
         if not solution.success or np.linalg.norm(solution.fun) > 1e-6:
             raise ValueError(f"No stationary point from {guess}")
@@ -53,7 +59,8 @@ def reaction_network():
         delta = 1e-5
         hessian = np.column_stack(
             [
-                (muller_brown_gradient(p + d) - muller_brown_gradient(p - d)) / (2 * delta)
+                (muller_brown_gradient(p + d) - muller_brown_gradient(p - d))
+                / (2 * delta)
                 for d in np.eye(2) * delta
             ]
         )
@@ -104,7 +111,9 @@ class Inputs:
     @cached_property
     def cage(self):
         atoms = molecule("C60")
-        report = ring_report(atoms.get_chemical_symbols(), atoms.positions, cutoff=1.65, max_depth=6)
+        report = ring_report(
+            atoms.get_chemical_symbols(), atoms.positions, cutoff=1.65, max_depth=6
+        )
         if report.census != {5: 12, 6: 20} or len(report.bonds) != 90:
             raise ValueError("Expected the closed 32-face carbon cage")
         return atoms.positions, report
@@ -127,7 +136,9 @@ class Inputs:
         projection = np.loadtxt(folder / "out/ts.proj")
         if projection.shape != (len(observations), 2):
             raise ValueError("Project exactly one point per committor")
-        np.testing.assert_array_equal(np.loadtxt(folder / "out/ts.cv"), observations[:, 2:])
+        np.testing.assert_array_equal(
+            np.loadtxt(folder / "out/ts.cv"), observations[:, 2:]
+        )
         q = observations[:, 1]
         if not np.all((0 <= q) & (q <= 1)):
             raise ValueError("Invalid committor probability")
@@ -143,7 +154,10 @@ class Inputs:
     @cached_property
     def bands(self):
         folder = TUTORIALS / "diels_alder"
-        profiles = [np.loadtxt(folder / f"neb_{step:03d}.dat", skiprows=1) for step in (0, 5, 10, 14)]
+        profiles = [
+            np.loadtxt(folder / f"neb_{step:03d}.dat", skiprows=1)
+            for step in (0, 5, 10, 14)
+        ]
         atoms = read_con_as_ase(folder / "neb_path_014.con")
         if len(atoms) != len(profiles[-1]):
             raise ValueError("The final profile does not match the structure count")
@@ -161,7 +175,11 @@ class Inputs:
             info = summary[kind]
             path = np.loadtxt(self.pentamer / kind / "profile.dat")
             frames = read_con_as_ase(self.pentamer / kind / "band.con")
-            if not info["converged"] or len(path) != len(frames) or len(path) != info["validation_calls"]:
+            if (
+                not info["converged"]
+                or len(path) != len(frames)
+                or len(path) != info["validation_calls"]
+            ):
                 raise ValueError(f"Expected a converged, re-evaluated path for {kind}")
             np.testing.assert_allclose(path[:, 1].max() - path[0, 1], info["barrier_eV"])
             runs.append((path, frames, info))

@@ -24,18 +24,32 @@ def _bounds(pair):
 
 @click.command()
 @click.argument("hills", type=click.Path(path_type=Path, dir_okay=False), default="HILLS")
-@click.option("-o", "--output", type=click.Path(path_type=Path, dir_okay=False),
-              default="fes_plot_with_minima.png", show_default=True)
-@click.option("--points", type=click.IntRange(min=16), default=128, show_default=True,
-              help="Grid width. Use a multiple of eight to label minima.")
+@click.option(
+    "-o",
+    "--output",
+    type=click.Path(path_type=Path, dir_okay=False),
+    default="fes_plot_with_minima.png",
+    show_default=True,
+)
+@click.option(
+    "--points",
+    type=click.IntRange(min=16),
+    default=128,
+    show_default=True,
+    help="Grid width. Use a multiple of eight to label minima.",
+)
 @click.option("--max-hills", type=click.IntRange(min=1), help="Use the first N hills.")
 @click.option("--period-x", nargs=2, type=float, help="Periodic bounds of the first CV.")
 @click.option("--period-y", nargs=2, type=float, help="Periodic bounds of the second CV.")
 @click.option("--xlabel", default="Collective variable 1", help="First CV and its unit.")
 @click.option("--ylabel", default="Collective variable 2", help="Second CV and its unit.")
-@click.option("--unit", default="kJ/mol", show_default=True, help="Unit of the hill heights.")
+@click.option(
+    "--unit", default="kJ/mol", show_default=True, help="Unit of the hill heights."
+)
 @click.option("--minima/--no-minima", default=True, show_default=True)
-def main(hills, output, points, max_hills, period_x, period_y, xlabel, ylabel, unit, minima):
+def main(
+    hills, output, points, max_hills, period_x, period_y, xlabel, ylabel, unit, minima
+):
     """Draw the negative Gaussian bias from a one- or two-dimensional HILLS file.
 
     Supply time, one or two CVs, their widths, height and bias factor in
@@ -47,9 +61,13 @@ def main(hills, output, points, max_hills, period_x, period_y, xlabel, ylabel, u
     from chemparseplot.plot.plumed import plot_fes_1d, plot_fes_2d
 
     if minima and points % 8:
-        raise click.BadParameter("use a multiple of eight or --no-minima", param_hint="--points")
+        raise click.BadParameter(
+            "use a multiple of eight or --no-minima", param_hint="--points"
+        )
     if hills.resolve() == output.resolve():
-        raise click.BadParameter("choose a different path from HILLS", param_hint="--output")
+        raise click.BadParameter(
+            "choose a different path from HILLS", param_hint="--output"
+        )
     if output.suffix.lower() not in {".pdf", ".png", ".svg"}:
         raise click.BadParameter("choose .png, .svg or .pdf", param_hint="--output")
     _bounds(period_x)
@@ -62,7 +80,9 @@ def main(hills, output, points, max_hills, period_x, period_y, xlabel, ylabel, u
         if dim == 1 and period_y:
             raise click.BadParameter("requires 2D hills", param_hint="--period-y")
         data = {
-            "hillsfile": table, "pcv1": period_x, "pcv2": period_y,
+            "hillsfile": table,
+            "pcv1": period_x,
+            "pcv2": period_y,
             "per": [p is not None for p in (period_x, period_y)[:dim]],
         }
         raw = calculate_fes_from_hills(data, imax=max_hills, npoints=points)

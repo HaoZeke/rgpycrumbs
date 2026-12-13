@@ -476,7 +476,12 @@ class TestParallelRMSD:
 
         mock_ira_mod = MagicMock()
         mock_instance = MagicMock()
-        mock_instance.match.return_value = (rot_90z, np.zeros(3), np.array([0, 1, 2]), 0.0)
+        mock_instance.match.return_value = (
+            rot_90z,
+            np.zeros(3),
+            np.array([0, 1, 2]),
+            0.0,
+        )
         mock_ira_mod.IRA.return_value = mock_instance
 
         with patch.dict(sys.modules, {"ira_mod": mock_ira_mod}):

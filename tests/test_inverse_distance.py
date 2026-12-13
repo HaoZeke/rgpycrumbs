@@ -12,7 +12,9 @@ def test_shepard_at_and_between_observations():
     points = [[0, 0], [3, 0]]
     surface = factory(points, [-1, 4], smoothing=0.1, optimize=True)
     np.testing.assert_array_equal(surface(points), [-1, 4])
-    np.testing.assert_allclose(surface([[1, 0], [1.5, 0], [2, 0]]), [0, 1.5, 3], atol=1e-15)
+    np.testing.assert_allclose(
+        surface([[1, 0], [1.5, 0], [2, 0]]), [0, 1.5, 3], atol=1e-15
+    )
     assert not hasattr(surface, "predict_var")
 
 

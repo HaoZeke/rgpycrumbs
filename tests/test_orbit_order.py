@@ -57,4 +57,6 @@ def test_orbit_export_preserves_interleaved_atoms(tmp_path):
         ids = observed["mobile_atom_ids"]
         assert ids == [a.atom_id for a in frame.atoms]
         np.testing.assert_array_equal(frame.xyz, ring[i, ids])
-        np.testing.assert_array_equal(observed["gradients_eV_per_angstrom"], grads[i, ids])
+        np.testing.assert_array_equal(
+            observed["gradients_eV_per_angstrom"], grads[i, ids]
+        )

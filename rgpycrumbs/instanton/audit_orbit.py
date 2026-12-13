@@ -72,7 +72,9 @@ def main(*, batch, beta, cosines, reference_ev, amu_to_electron_mass, transfer_i
         raise click.ClickException(str(exc)) from exc
     if plot is not None:
         import matplotlib.pyplot as plt  # noqa: PLC0415
-        from chemparseplot.plot.spectral_instanton import plot_orbit_energy  # noqa: PLC0415
+        from chemparseplot.plot.spectral_instanton import (
+            plot_orbit_energy,  # noqa: PLC0415
+        )
 
         fig, ax = plt.subplots()
         plot_orbit_energy(

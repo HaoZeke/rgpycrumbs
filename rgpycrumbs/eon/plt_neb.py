@@ -283,7 +283,9 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
     if rc_mode == "mw" and source != "eon":
         msg = "Mass-weighted coordinates require the reaction_coordinate_mw field in an eOn band"
         raise ValueError(msg)
-    if (rc_mode in ("index", "mw", "rmsd") or plot_mode != "energy") and spline_method == "hermite":
+    if (
+        rc_mode in ("index", "mw", "rmsd") or plot_mode != "energy"
+    ) and spline_method == "hermite":
         log.info(
             f"rc-mode={rc_mode}: switching spline-method hermite → spline "
             "(the parallel force is a Cartesian slope, not one along this "
@@ -421,7 +423,9 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
                 df = trajectory_to_landscape_df(atoms_list, ira_kmax=ira_kmax)
             else:
                 df = hdf5_history_to_landscape_df(h5_str, ira_kmax=ira_kmax)
-                if atoms_list is None and (has_strip or project_path or augment_observations):
+                if atoms_list is None and (
+                    has_strip or project_path or augment_observations
+                ):
                     atoms_list = result_to_atoms_list(h5_str, require_species=True)
         else:
             dat_paths = find_file_paths(input_dat_pattern)
@@ -494,7 +498,9 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
         final_z = convert_neb_values(df_final["z"].to_numpy(), plot_mode, energy_unit)
         r_full = df["r"].to_numpy()
         p_full = df["p"].to_numpy()
-        global_basis = compute_projection_basis(final_r, final_p) if project_path else None
+        global_basis = (
+            compute_projection_basis(final_r, final_p) if project_path else None
+        )
 
         # Surface Generation
         bg_kwargs = {}
