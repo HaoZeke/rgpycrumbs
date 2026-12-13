@@ -1,3 +1,10 @@
+from rgpycrumbs._citations import (
+    enable_atexit_citations as _enable_atexit_citations,
+)
+from rgpycrumbs._citations import (
+    format_bibtex as citation_bibtex,
+)
+
 try:
     from rgpycrumbs._version import __version__
 except ImportError:
@@ -8,11 +15,7 @@ except ImportError:
     except PackageNotFoundError:
         __version__ = "unknown"
 
-from rgpycrumbs._citations import (
-    enable_atexit_citations as _enable_atexit_citations,
-    format_bibtex as citation_bibtex,
-    please_cite as _please_cite,
-)
+__all__ = ["__version__", "citation_bibtex"]
 
 _enable_atexit_citations()
 
