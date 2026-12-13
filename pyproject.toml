@@ -46,6 +46,7 @@ test = [
   "pytest>=9.0",
   "pytest-cov>=4.1.0",
   "pytest-pep723>=0.1.0",
+  "readcon>=0.17.1",
   "tomli; python_version < '3.11'",
 ]
 # eon-schema needs Python>=3.11; install separately for eOn config tests:
