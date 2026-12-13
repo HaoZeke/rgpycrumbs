@@ -12,7 +12,7 @@
 #     "rich",
 #     "ase",
 #     "mlflow",
-#     "chemparseplot>=1.13.0,<2",
+#     "chemparseplot>=1.16.0,<2",
 #     "readcon>=0.17.1",
 #   "rgpycrumbs>=1.10.2",
 # ]

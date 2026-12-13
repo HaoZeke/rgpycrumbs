@@ -27,7 +27,7 @@ Quantities carry units through pint; the CSV states them in its header.
 #   "pint>=0.24",
 #   "rich",
 #   "ase",
-#   "chemparseplot>=1.13.0,<2",
+#   "chemparseplot>=1.16.0,<2",
 #   "readcon>=0.17.1",
 # ]
 # ///
