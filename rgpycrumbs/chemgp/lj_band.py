@@ -11,8 +11,8 @@
 #   "rgpycrumbs",
 # ]
 # [tool.uv.sources]
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "3b62b8b23d9b6d631545589c28007567d830b1e4" }
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "625702a770d7cc8fc8edaea6e8df65a886ea609f" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "6a001fce5a7b4fb6e90021b714a47724117c932a" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "4cc9c49a3a4c0f0abeda10e1a45f6e2cad1afde6" }
 # ///
 """Compare standard NEB and GP-NEB on an isolated Lennard-Jones cluster.
 

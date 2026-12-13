@@ -329,12 +329,14 @@ def _report_references(report: Path, destination: Path | None) -> None:
 
     for package in ("rgpycrumbs", "chemparseplot"):
         note = report / f"{package}.txt"
-        if not note.is_file():
+        try:
+            text = note.read_text(encoding="utf-8")
+        except FileNotFoundError:
             # A standalone script can use the launcher without importing it.
             if package == "rgpycrumbs":
                 _citations.emit_citations(out_dir=destination)
             continue
-        click.echo(note.read_text(encoding="utf-8"), err=True, nl=False)
+        click.echo(text, err=True, nl=False)
         if destination is not None:
             filename = f"{package}_citations.bib"
             target = destination / filename
