@@ -11,6 +11,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import click
+from chemparseplot.parse.plumed import calculate_fes_from_hills, find_fes_minima
 
 
 def _bounds(pair):
@@ -43,7 +44,6 @@ def main(hills, output, points, max_hills, period_x, period_y, xlabel, ylabel, u
     """
     import matplotlib.pyplot as plt
     import numpy as np
-    from chemparseplot.parse.plumed import calculate_fes_from_hills, find_fes_minima
     from chemparseplot.plot.plumed import plot_fes_1d, plot_fes_2d
 
     if minima and points % 8:
