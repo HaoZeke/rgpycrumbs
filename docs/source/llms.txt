@@ -21,6 +21,9 @@ eOn configuration options are not listed here. The option schema is published wi
 
 ## Tutorials
 
+- [Molecular landscapes](https://rgpycrumbs.rgoswami.me/tutorials/molecular-atlas): ten worked examples with captions and downloadable figures
+- [Command index](https://rgpycrumbs.rgoswami.me/tutorials/cli-command-atlas): script groups, uv invocation and package locks
+- [Python module guide](https://rgpycrumbs.rgoswami.me/tutorials/module-atlas): library functions and a midpoint interpolation
 - [Figure gallery](https://rgpycrumbs.rgoswami.me/tutorials/figure-gallery): reproduce profiles, path maps and fitted surfaces
 - [NEB reaction path visualization](https://rgpycrumbs.rgoswami.me/tutorials/neb-visualization): profiles, landscapes, and backends
 - [Saddle search visualization](https://rgpycrumbs.rgoswami.me/tutorials/saddle-search-visualization): dimer and saddle trajectories
@@ -37,6 +40,9 @@ eOn configuration options are not listed here. The option schema is published wi
 
 ## Tools
 
+- [Landfold](https://rgpycrumbs.rgoswami.me/tools/landfold/): plot the sampled cells and their marginal densities
+- [Free energy](https://rgpycrumbs.rgoswami.me/tools/landfold/plot_fes): compare the grid and the fitted surface
+- [Measured energies](https://rgpycrumbs.rgoswami.me/tools/landfold/plot_energy): draw a projected path with a distance cutoff
 - [eOn tools](https://rgpycrumbs.rgoswami.me/tools/eon/): eOn output, library plots, and CON I/O
 - [con-splitter](https://rgpycrumbs.rgoswami.me/tools/eon/con_splitter): split CON files
 - [generate-nwchem](https://rgpycrumbs.rgoswami.me/tools/eon/generate_nwchem_input): NWChem input from eOn
