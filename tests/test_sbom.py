@@ -165,10 +165,12 @@ class TestDispatchLock:
         mock_run.assert_not_called()
 
     @patch("rgpycrumbs.cli.subprocess.run")
-    def test_uv_lock_adds_constraints_and_env_pins(self, mock_run, monkeypatch):
+    def test_uv_lock_adds_constraints_and_env_pins(self, mock_run, monkeypatch, tmp_path):
         from rgpycrumbs.cli import _dispatch
 
-        monkeypatch.setattr("rgpycrumbs.cli.Path.is_file", lambda self: True)
+        from tests._script_pins import capture_constraints
+
+        resolved = capture_constraints(tmp_path, monkeypatch, mock_run)
         monkeypatch.setenv("RGPYCRUMBS_FORCE_UV", "1")
         monkeypatch.setattr("rgpycrumbs.cli.shutil.which", lambda name: "/usr/bin/uv")
         monkeypatch.setattr("rgpycrumbs.cli._in_env_stack_ready", lambda: False)
@@ -177,7 +179,8 @@ class TestDispatchLock:
 
         cmd = mock_run.call_args[0][0]
         assert cmd[:2] == ["uv", "run"]
-        assert "--constraints" in cmd
+        assert "--constraints" not in cmd
+        assert "numpy==2.0.2" in resolved
         env = mock_run.call_args.kwargs["env"]
         pins = json.loads(env[PINS_ENV])
         assert pins[normalize_pypi_name("numpy")] == "2.0.2"

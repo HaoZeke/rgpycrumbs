@@ -227,6 +227,35 @@ def _expose_package(env: dict[str, str], root: Path) -> None:
     env["PYTHONPATH"] = os.pathsep.join([str(directory), *filter(None, extra)])
 
 
+def _apply_script_pins(script: Path, constraints: list[str]) -> None:
+    """Constrain the PEP 723 resolver in the temporary copy of a script.
+
+    Script metadata constrains both direct and transitive dependencies.
+    A package outside the resolved dependency tree stays uninstalled.
+    """
+    import json
+
+    source = script.read_text(encoding="utf-8")
+    block = next(
+        (m for m in _PEP_723_BLOCK.finditer(source) if m["type"] == "script"), None
+    )
+    if block is None:
+        raise click.ClickException(f"{script.name} lacks PEP 723 script metadata")
+    content = block["content"]
+    if re.search(r"(?m)^#\s*(?:tool\.uv\.)?constraint-dependencies\s*=", content):
+        raise click.ClickException(f"{script.name} defines its own uv constraints")
+    if any("\r" in line or "\n" in line for line in constraints):
+        raise click.ClickException("A package pin must fit on one line")
+    setting = "# constraint-dependencies = " + json.dumps(constraints) + "\n"
+    section = re.search(r"(?m)^#\s*\[tool\.uv\][ \t]*(?:#.*)?\n", content)
+    if section is None:
+        content += "# [tool.uv]\n" + setting
+    else:
+        content = content[: section.end()] + setting + content[section.end() :]
+    source = source[: block.start("content")] + content + source[block.end("content") :]
+    script.write_text(source, encoding="utf-8")
+
+
 def _load_lock_pins_or_exit(lock_path: str | Path) -> dict[str, str]:
     """Load PyPI pins from uv.lock / pylock / CycloneDX; exit on failure."""
     from rgpycrumbs.locks import detect_lock_format, load_pypi_pins
@@ -354,76 +383,67 @@ def _dispatch(
 
     force_uv = resolve_force_uv(is_dev=is_dev, config=cfg)
     use_in_env = _prefer_in_env_interpreter(is_dev, force_uv=force_uv)
-    constraints_path: Path | None = None
-    script_copy_dir: Path | None = None
-    if use_in_env:
-        if not is_dev and shutil.which("uv") is None and not _in_env_stack_ready():
-            click.echo(
-                "--> uv is not on PATH, so the script runs in the active "
-                "interpreter, which lacks its dependencies; install uv (or the "
-                "packages the script's header lists)",
-                err=True,
-            )
-        extra = env.get("PYTHONPATH", "").split(os.pathsep)
-        env["PYTHONPATH"] = os.pathsep.join([str(PACKAGE_ROOT.parent), *filter(None, extra)])
-        command = [sys.executable, str(script_path), *script_args]
-        if is_verbose or (not is_dev and _in_env_stack_ready()):
-            click.echo(
-                "--> Using active interpreter (readcon/plot stack present or --dev)",
-                err=True,
-            )
-    else:
-        command = ["uv", "run"]
-        if pins:
-            # Ephemeral constraints for uv resolver; cleaned after process exits.
-            fd, tmp_name = tempfile.mkstemp(prefix="rgpycrumbs-lock-", suffix=".txt")
-            os.close(fd)
-            constraints_path = Path(tmp_name)
-            constraints_path.write_text(
-                "\n".join(pins_to_constraint_lines(pins)) + "\n",
-                encoding="utf-8",
-            )
-            command.extend(["--constraints", str(constraints_path)])
-            env["UV_CONSTRAINT"] = str(constraints_path)
-        for source in _uv_editable_sources():
-            command.extend(["--with-editable", str(source)])
-        # --script: uv reads the file's PEP 723 header. A uvx install puts
-        # the file inside uv's cache, which uv 0.12 refuses as a project
-        # directory even with --no-project, so the file runs from a copy in
-        # a temporary directory.
-        run_path = script_path
-        if os.path.isfile(script_path):
-            script_copy_dir = Path(tempfile.mkdtemp(prefix="rgpycrumbs-script-"))
-            # Keep the group directory, so the path still names the script.
-            run_path = script_copy_dir / script_path.parent.name / script_path.name
-            run_path.parent.mkdir()
-            shutil.copy2(script_path, run_path)
-            _expose_package(env, script_copy_dir)
-        command.extend(["--no-project", "--script", str(run_path), *script_args])
+    with contextlib.ExitStack() as resources:
+        if use_in_env:
+            if not is_dev and shutil.which("uv") is None and not _in_env_stack_ready():
+                click.echo(
+                    "--> uv is not on PATH, so the script runs in the active "
+                    "interpreter, which lacks its dependencies; install uv (or the "
+                    "packages the script's header lists)",
+                    err=True,
+                )
+            extra = env.get("PYTHONPATH", "").split(os.pathsep)
+            env["PYTHONPATH"] = os.pathsep.join([str(PACKAGE_ROOT.parent), *filter(None, extra)])
+            command = [sys.executable, str(script_path), *script_args]
+            if is_verbose or (not is_dev and _in_env_stack_ready()):
+                click.echo(
+                    "--> Using active interpreter (readcon/plot stack present or --dev)",
+                    err=True,
+                )
+        else:
+            command = ["uv", "run"]
+            for source in _uv_editable_sources():
+                command.extend(["--with-editable", str(source)])
+            # --script: uv reads the file's PEP 723 header. A uvx install puts
+            # the file inside uv's cache, which uv 0.12 refuses as a project
+            # directory even with --no-project, so the file runs from a copy in
+            # a temporary directory.
+            run_path = script_path
+            if os.path.isfile(script_path):
+                script_copy_dir = Path(
+                    resources.enter_context(tempfile.TemporaryDirectory(prefix="rgpycrumbs-script-"))
+                )
+                # Keep the group directory, so the path still names the script.
+                run_path = script_copy_dir / script_path.parent.name / script_path.name
+                run_path.parent.mkdir()
+                shutil.copy2(script_path, run_path)
+                _expose_package(env, script_copy_dir)
+                if pins:
+                    lines = pins_to_constraint_lines(pins)
+                    _apply_script_pins(run_path, lines)
+                    # Nested uv pip calls also accept a requirements constraint file.
+                    constraints_path = script_copy_dir / "constraints.txt"
+                    constraints_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+                    env["UV_CONSTRAINT"] = str(constraints_path)
+            command.extend(["--no-project", "--script", str(run_path), *script_args])
 
-    # Forward arguments verbatim to the script. Values may contain credentials.
-    invocation = command[: len(command) - len(script_args)]
-    if is_verbose:
-        click.echo(f"VERBOSE: Resolved script path -> {script_path}", err=True)
-        click.echo(f"VERBOSE: Constructed command -> {' '.join(invocation)}", err=True)
+        # Forward arguments verbatim to the script. Values may contain credentials.
+        invocation = command[: len(command) - len(script_args)]
+        if is_verbose:
+            click.echo(f"VERBOSE: Resolved script path -> {script_path}", err=True)
+            click.echo(f"VERBOSE: Constructed command -> {' '.join(invocation)}", err=True)
 
-    click.echo(f"--> Dispatching to: {' '.join(invocation)}", err=True)
+        click.echo(f"--> Dispatching to: {' '.join(invocation)}", err=True)
 
-    try:
-        subprocess.run(command, check=True, env=env)  # noqa: S603
-    except FileNotFoundError:
-        click.echo("Error: 'uv' command not found. Is it installed?", err=True)
-        sys.exit(1)
-    except subprocess.CalledProcessError as e:
-        sys.exit(e.returncode)
-    except KeyboardInterrupt:
-        sys.exit(130)
-    finally:
-        if constraints_path is not None:
-            with contextlib.suppress(OSError):
-                constraints_path.unlink(missing_ok=True)
-        if script_copy_dir is not None:
-            shutil.rmtree(script_copy_dir, ignore_errors=True)
+        try:
+            subprocess.run(command, check=True, env=env)  # noqa: S603
+        except FileNotFoundError:
+            click.echo("Error: 'uv' command not found. Is it installed?", err=True)
+            sys.exit(1)
+        except subprocess.CalledProcessError as e:
+            sys.exit(e.returncode)
+        except KeyboardInterrupt:
+            sys.exit(130)
 
 
 def _make_script_command(group_name: str, script_stem: str) -> click.Command:
