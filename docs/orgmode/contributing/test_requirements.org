@@ -57,20 +57,19 @@ When creating a new test file, you must protect the collection phase:
   external binaries.
 - Mark your tests :: Assign the corresponding marker to the file or functions.
 
-** Example Test Structure
-#+BEGIN_SRC python
+** Test a library function
+
+A test of package name normalisation only needs the core library.
+Mark it =pure= so it runs in the small uv environment.
+
+#+begin_src python
 import pytest
-from tests.conftest import skip_if_not_env
+from rgpycrumbs.api import normalize_pypi_name
 
-# Guard collection: prevents imports from executing if dependencies are missing
-skip_if_not_env("my_marker")
-
-# Imports are now safe to execute
-from rgpycrumbs.submodule.logic import core_feature
-
-def test_feature_execution():
-    assert core_feature() is True
-#+END_SRC
+@pytest.mark.pure
+def test_package_aliases():
+    assert normalize_pypi_name("readcon_DB") == "readcon-db"
+#+end_src
 
 ** Dispatcher Scripts and Test Markers
 Scripts under ~rgpycrumbs/eon/~ (and similar groups) declare their own

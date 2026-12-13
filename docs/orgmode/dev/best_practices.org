@@ -10,7 +10,7 @@
 Always use lazy imports for optional dependencies:
 
 #+begin_src python
-from rgpycrumbs._aux import ensure_import
+from rgpycrumbs.api import ensure_import
 
 _jax = None
 
