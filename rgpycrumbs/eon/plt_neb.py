@@ -243,13 +243,17 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
     destination = settings.get("output_file")
     web_output = destination and Path(destination).suffix.lower() == ".html"
     companion = settings.get("interactive_html")
+    atlas = settings.get("atlas_dir")
+    if atlas and (destination or companion):
+        msg = "Use --atlas-dir on its own without -o or --interactive-html"
+        raise ValueError(msg)
     if companion and (web_output or Path(companion).suffix.lower() != ".html"):
         msg = "Choose one HTML path, using --interactive-html with a static figure or -o page.html"
         raise ValueError(msg)
-    if settings.get("contact_cutoff") is not None and not (companion or web_output):
+    if settings.get("contact_cutoff") is not None and not (companion or web_output or atlas):
         msg = "The contact cutoff applies to an HTML explorer"
         raise ValueError(msg)
-    composite = landscape_mode in {"atlas", "relief"} or web_output or companion
+    composite = landscape_mode in {"atlas", "relief"} or web_output or companion or atlas
     if settings.get("color_by_id") and not composite:
         msg = "--color-by-id requires an atlas, relief or HTML view"
         raise ValueError(msg)
@@ -1693,6 +1697,11 @@ plot_neb = library_plot("neb", plot_neb_from_settings)
     default=None,
     show_default=True,
     help="Smoothing term for 2D RBF.",
+)
+@click.option(
+    "--atlas-dir",
+    type=click.Path(file_okay=False, path_type=Path),
+    help="Write both views, the fitted grid, path, viewer and references to a new directory.",
 )
 @click.option(
     "--interactive-html",

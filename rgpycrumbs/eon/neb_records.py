@@ -171,6 +171,25 @@ def draw_map(df, atoms, references, settings, fit_cfg):
         surface_fit=fit_cfg,
         support_radius=settings.get("support_radius"),
     )
+    if folder := settings.get("atlas_dir"):
+        import os
+
+        from chemparseplot.plot.neb_viewer import write_neb_atlas
+
+        from rgpycrumbs._citations import is_suppressed
+
+        silent = is_suppressed() or os.getenv("CHEMPARSEPLOT_NO_CITE", "") not in {"", "0"}
+        return write_neb_atlas(
+            folder,
+            data,
+            atoms,
+            title=settings["title"],
+            energy_unit=unit,
+            color_by_id=settings.get("color_by_id", False),
+            contact_cutoff=settings.get("contact_cutoff"),
+            cmap=settings.get("cmap_landscape"),
+            include_bibtex=not silent,
+        )
     output = Path(settings["output_file"]) if settings.get("output_file") else None
     web_only = output is not None and output.suffix.lower() == ".html"
     viewer = output if web_only else settings.get("interactive_html")
