@@ -32,7 +32,7 @@ def _stable_nystrom_grad_imq_solve(x, y_full, x_inducing, noise_scalar, epsilon)
     D_plus_1 = x.shape[1] + 1
     K_mm_blocks = k_matrix_imq_grad_map(x_inducing, x_inducing, epsilon)
     K_mm = K_mm_blocks.transpose(0, 2, 1, 3).reshape(M * D_plus_1, M * D_plus_1)
-    jitter = (noise_scalar + covariance_roundoff_jitter(K_mm)) * jnp.eye(M * D_plus_1)
+    jitter = (noise_scalar + covariance_roundoff_jitter(K_mm)) * jnp.eye(M * D_plus_1, dtype=K_mm.dtype)
     K_mm = K_mm + jitter
     L = jnp.linalg.cholesky(K_mm)
     K_nm_blocks = k_matrix_imq_grad_map(x, x_inducing, epsilon)
@@ -41,12 +41,12 @@ def _stable_nystrom_grad_imq_solve(x, y_full, x_inducing, noise_scalar, epsilon)
     V = jlinalg.solve_triangular(L, K_mn, lower=True)
     S_base = V @ V.T
     sigma2 = noise_scalar + covariance_roundoff_jitter(S_base)
-    S = S_base + sigma2 * jnp.eye(M * D_plus_1)
+    S = S_base + sigma2 * jnp.eye(M * D_plus_1, dtype=K_mm.dtype)
     L_S = jnp.linalg.cholesky(S)
     Vy = V @ y_full.flatten()
     beta = jlinalg.cho_solve((L_S, True), Vy)
     alpha_m = jlinalg.solve_triangular(L.T, beta, lower=False)
-    I_M = jnp.eye(M * D_plus_1)
+    I_M = jnp.eye(M * D_plus_1, dtype=K_mm.dtype)
     S_inv = jlinalg.cho_solve((L_S, True), I_M)
     inner = I_M - sigma2 * S_inv
     L_inv = jlinalg.solve_triangular(L, I_M, lower=True)

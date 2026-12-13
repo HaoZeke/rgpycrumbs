@@ -1,7 +1,7 @@
 import jax.numpy as jnp
 from jax import jit
 
-from rgpycrumbs.surfaces._base import BaseSurface, generic_negative_mll
+from rgpycrumbs.surfaces._base import BaseSurface, generic_negative_mll, surface_sites
 from rgpycrumbs.surfaces._hyperparameters import (
     SQUARED_DISTANCE_GUARD,
     covariance_roundoff_jitter,
@@ -32,19 +32,19 @@ def negative_mll_tps(log_params, x, y):
 @jit
 def _tps_solve(x, y, sm):
     K = _tps_kernel_matrix(x)
-    K = K + jnp.eye(x.shape[0]) * (sm + covariance_roundoff_jitter(K))
+    K = K + jnp.eye(x.shape[0], dtype=K.dtype) * (sm + covariance_roundoff_jitter(K))
 
     # Polynomial Matrix
     N = x.shape[0]
-    P = jnp.concatenate([jnp.ones((N, 1), dtype=jnp.float32), x], axis=1)
+    P = jnp.concatenate([jnp.ones((N, 1), dtype=x.dtype), x], axis=1)
     M = P.shape[1]
 
     # Solve System
-    zeros = jnp.zeros((M, M), dtype=jnp.float32)
+    zeros = jnp.zeros((M, M), dtype=x.dtype)
     top = jnp.concatenate([K, P], axis=1)
     bot = jnp.concatenate([P.T, zeros], axis=1)
     lhs = jnp.concatenate([top, bot], axis=0)
-    rhs = jnp.concatenate([y, jnp.zeros(M, dtype=jnp.float32)])
+    rhs = jnp.concatenate([y, jnp.zeros(M, dtype=x.dtype)])
 
     coeffs = jnp.linalg.solve(lhs, rhs)
     lhs_inv = jnp.linalg.inv(lhs)
@@ -58,7 +58,7 @@ def _tps_predict(x_query, x_obs, w, v):
     K_q = r**2 * jnp.log(r)
 
     P_q = jnp.concatenate(
-        [jnp.ones((x_query.shape[0], 1), dtype=jnp.float32), x_query], axis=1
+        [jnp.ones((x_query.shape[0], 1), dtype=x_query.dtype), x_query], axis=1
     )
     return K_q @ w + P_q @ v
 
@@ -69,7 +69,7 @@ def _tps_var(x_query, x_obs, lhs_inv):
     r = jnp.sqrt(d2 + SQUARED_DISTANCE_GUARD)
     K_q = r**2 * jnp.log(r)
     P_q = jnp.concatenate(
-        [jnp.ones((x_query.shape[0], 1), dtype=jnp.float32), x_query], axis=1
+        [jnp.ones((x_query.shape[0], 1), dtype=x_query.dtype), x_query], axis=1
     )
     KP_q = jnp.concatenate([K_q, P_q], axis=1)
     var = -jnp.sum((KP_q @ lhs_inv) * KP_q, axis=1)
@@ -98,8 +98,8 @@ class FastTPS:
                 optimized ones. None or zero means exact data.
             optimize: Whether to optimize the smoothing parameter.
         """
-        self.x_obs = jnp.asarray(x_obs, dtype=jnp.float32)
-        self.y_obs = jnp.asarray(y_obs, dtype=jnp.float32)
+        self.x_obs = surface_sites(x_obs)
+        self.y_obs = jnp.asarray(y_obs, dtype=self.x_obs.dtype)
 
         # TPS handles mean via polynomial, but centering helps optimization stability
         self.y_mean = jnp.mean(self.y_obs)
@@ -135,7 +135,7 @@ class FastTPS:
         Returns:
             jnp.ndarray: Predicted values (M,).
         """
-        x_query = jnp.asarray(x_query, dtype=jnp.float32)
+        x_query = jnp.asarray(x_query, dtype=self.x_obs.dtype)
         preds = []
         for i in range(0, x_query.shape[0], chunk_size):
             chunk = x_query[i : i + chunk_size]
@@ -155,7 +155,7 @@ class FastTPS:
         Returns:
             jnp.ndarray: Predicted variances (M,).
         """
-        x_query = jnp.asarray(x_query, dtype=jnp.float32)
+        x_query = jnp.asarray(x_query, dtype=self.x_obs.dtype)
         vars_list = []
         for i in range(0, x_query.shape[0], chunk_size):
             chunk = x_query[i : i + chunk_size]
@@ -193,11 +193,11 @@ def negative_mll_matern_std(log_params, x, y):
 @jit
 def _matern_solve(x, y, sm, length_scale):
     K = _matern_kernel_matrix(x, length_scale)
-    K = K + jnp.eye(x.shape[0]) * (sm + covariance_roundoff_jitter(K))
+    K = K + jnp.eye(x.shape[0], dtype=K.dtype) * (sm + covariance_roundoff_jitter(K))
     L = jnp.linalg.cholesky(K)
     alpha = jnp.linalg.solve(L.T, jnp.linalg.solve(L, y))
 
-    eye = jnp.eye(K.shape[0])
+    eye = jnp.eye(K.shape[0], dtype=K.dtype)
     L_inv = jnp.linalg.solve(L, eye)
     K_inv = L_inv.T @ L_inv
     return alpha, K_inv
@@ -283,11 +283,11 @@ def negative_mll_imq_std(log_params, x, y):
 @jit
 def _imq_solve(x, y, sm, epsilon):
     K = _imq_kernel_matrix(x, epsilon)
-    K = K + jnp.eye(x.shape[0]) * (sm + covariance_roundoff_jitter(K))
+    K = K + jnp.eye(x.shape[0], dtype=K.dtype) * (sm + covariance_roundoff_jitter(K))
     L = jnp.linalg.cholesky(K)
     alpha = jnp.linalg.solve(L.T, jnp.linalg.solve(L, y))
 
-    eye = jnp.eye(K.shape[0])
+    eye = jnp.eye(K.shape[0], dtype=K.dtype)
     L_inv = jnp.linalg.solve(L, eye)
     K_inv = L_inv.T @ L_inv
     return alpha, K_inv
