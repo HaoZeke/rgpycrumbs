@@ -125,17 +125,78 @@ def _apply_ira_alignment(
     )
     res = IRAMatchResults(*raw_output)
 
-    # Apply transformation: $x' = xR^T + t$
-    transformed_pos = (mobile_atoms.get_positions() @ res.rotation.T) + res.translation
-    # Set positions and identities based on the permutation vector $P$
-    p = res.permutation
-    mobile_atoms.positions = transformed_pos[p]
-    mobile_atoms.set_atomic_numbers(mobile_atoms.get_atomic_numbers()[p])
-    mobile_atoms.set_masses(mobile_atoms.get_masses()[p])
-    if mobile_atoms.get_velocities() is not None:
-        v_rotated = mobile_atoms.get_velocities() @ res.rotation.T
-        mobile_atoms.set_velocities(v_rotated[p])
+    order = np.asarray(res.permutation)
+    if not np.array_equal(np.sort(order), np.arange(len(mobile_atoms))):
+        msg = "IRA did not return a permutation of the mobile atoms"
+        raise ValueError(msg)
+    _apply_permutation(mobile_atoms, order)
+    if not np.array_equal(mobile_atoms.numbers[:len(ref_atoms)], ref_atoms.numbers):
+        msg = "IRA correspondence changes element identities"
+        raise ValueError(msg)
+    if np.linalg.det(res.rotation) < 0:
+        # A mirror may minimise the IRA distance. Only the correspondence
+        # can be reused for a physical path through a chiral molecule.
+        _proper_match(ref_atoms, mobile_atoms)
+    else:
+        _transform(mobile_atoms, res.rotation.T, res.translation)
     return True
+
+
+def _transform(atoms, rotation, shift):
+    """Apply a row-vector rotation consistently to positions and momenta."""
+    atoms.positions[:] = atoms.positions @ rotation + shift
+    if "momenta" in atoms.arrays:
+        atoms.arrays["momenta"][:] = atoms.arrays["momenta"] @ rotation
+
+
+def _superpose(ref, mobile):
+    """Fit the matched prefix by a proper rotation, keeping any other atoms."""
+    if len(ref) > len(mobile):
+        msg = "The reference has more atoms than the mobile structure"
+        raise ValueError(msg)
+    if len(ref) == len(mobile) and (ref.pbc.any() or mobile.pbc.any()):
+        minimize_rotation_and_translation(ref, mobile)
+        return
+    a = mobile.positions[:len(ref)]
+    b = ref.positions
+    origin, centre = a.mean(axis=0), b.mean(axis=0)
+    left, _, right = np.linalg.svd((a - origin).T @ (b - centre))
+    if np.linalg.det(left @ right) < 0:
+        left[:, -1] *= -1
+    rotation = left @ right
+    _transform(mobile, rotation, centre - origin @ rotation)
+
+
+def _proper_match(ref, mobile):
+    """Refine the assignment without reflecting the mobile structure.
+
+    Equivalent atoms can exchange places in a reflected match. Start the
+    species-preserving assignment from all three proper rotations obtained
+    by reversing a singular direction of the improper optimum.
+    """
+    if len(ref) != len(mobile) or ref.pbc.any() or mobile.pbc.any():
+        _superpose(ref, mobile)
+        return
+    a = mobile.positions
+    b = ref.positions
+    origin, centre = a.mean(axis=0), b.mean(axis=0)
+    left, _, right = np.linalg.svd((a - origin).T @ (b - centre))
+    best = mobile.copy()
+    _superpose(ref, best)
+    _polish_l2_permutation(ref, best)
+    best_score = _rmsd_atoms(ref, best)
+    if np.linalg.det(left @ right) < 0:
+        for i in (0, 1):
+            factors = np.ones(3)
+            factors[i] = -1
+            rotation = (left * factors) @ right
+            trial = mobile.copy()
+            _transform(trial, rotation, centre - origin @ rotation)
+            _polish_l2_permutation(ref, trial)
+            score = _rmsd_atoms(ref, trial)
+            if score < best_score:
+                best, best_score = trial, score
+    _copy_aligned_state(mobile, best)
 
 
 def _rmsd_atoms(ref_atoms: Atoms, mobile_atoms: Atoms) -> float:
@@ -151,21 +212,14 @@ def _rmsd_atoms(ref_atoms: Atoms, mobile_atoms: Atoms) -> float:
 
 
 def _copy_aligned_state(dst: Atoms, src: Atoms) -> None:
-    """Copy aligned positions, species, masses, and velocities in-place."""
-    dst.positions = src.get_positions().copy()
-    dst.set_atomic_numbers(src.get_atomic_numbers().copy())
-    dst.set_masses(src.get_masses().copy())
-    if src.get_velocities() is not None:
-        dst.set_velocities(src.get_velocities().copy())
+    """Keep all per-atom arrays and constraints in the aligned order."""
+    dst.arrays = {name: data.copy() for name, data in src.arrays.items()}
+    dst.set_constraint(src.constraints)
 
 
 def _apply_permutation(atoms: Atoms, perm: np.ndarray) -> None:
-    """Permute atomic positions, species, masses, and velocities in-place."""
-    atoms.positions = atoms.get_positions()[perm]
-    atoms.set_atomic_numbers(atoms.get_atomic_numbers()[perm])
-    atoms.set_masses(atoms.get_masses()[perm])
-    if atoms.get_velocities() is not None:
-        atoms.set_velocities(atoms.get_velocities()[perm])
+    """ASE slicing remaps identities, masses, labels and constraints together."""
+    _copy_aligned_state(atoms, atoms[perm])
 
 
 def _polish_l2_permutation(ref_atoms: Atoms, candidate: Atoms, max_iter: int = 8) -> bool:
@@ -216,7 +270,7 @@ def _polish_l2_permutation(ref_atoms: Atoms, candidate: Atoms, max_iter: int = 8
 
         trial = candidate.copy()
         _apply_permutation(trial, perm)
-        minimize_rotation_and_translation(ref_atoms, trial)
+        _superpose(ref_atoms, trial)
         trial_rmsd = _rmsd_atoms(ref_atoms, trial)
         if trial_rmsd < best_rmsd - 1e-12:
             _copy_aligned_state(candidate, trial)
@@ -274,7 +328,7 @@ def align_structure_robust(
         ):
             base_ira_rmsd = _rmsd_atoms(ref_atoms, ira_candidate)
             refined = ira_candidate.copy()
-            minimize_rotation_and_translation(ref_atoms, refined)
+            _superpose(ref_atoms, refined)
             _polish_l2_permutation(ref_atoms, refined)
             if _rmsd_atoms(ref_atoms, refined) < base_ira_rmsd - 1e-12:
                 ira_candidate = refined
@@ -283,7 +337,7 @@ def align_structure_robust(
             rmsd_ira = _rmsd_atoms(ref_atoms, ira_candidate)
 
             ase_candidate = mobile_atoms.copy()
-            minimize_rotation_and_translation(ref_atoms, ase_candidate)
+            _superpose(ref_atoms, ase_candidate)
             ase_permuted = _polish_l2_permutation(ref_atoms, ase_candidate)
             rmsd_ase = _rmsd_atoms(ref_atoms, ase_candidate)
 
@@ -332,7 +386,7 @@ def align_structure_robust(
             atoms=mobile_atoms, method=AlignmentMethod.PERIODIC_TRANSLATION
         )
     # Fallback to standard rigid superimposition
-    minimize_rotation_and_translation(ref_atoms, mobile_atoms)
+    _superpose(ref_atoms, mobile_atoms)
     return AlignmentResult(atoms=mobile_atoms, method=AlignmentMethod.ASE_PROCRUSTES)
 
 
