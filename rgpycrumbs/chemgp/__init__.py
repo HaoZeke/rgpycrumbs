@@ -97,4 +97,3 @@ def __getattr__(name: str):
         raise ImportError(msg) from exc
     globals()[name] = value
     return value
-}
