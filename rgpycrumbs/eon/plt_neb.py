@@ -13,7 +13,8 @@ generated from NEB calculations. It can plot:
 
 2.  **2D Reaction Landscapes:** Plots the path on a 2D coordinate system
     defined by the Root Mean Square Deviation (RMSD) from the reactant
-    and product structures. This requires the 'ira_mod' library.
+    and product structures. Stamped bands use readcon-ops with atom IDs.
+    Permutation matching uses the optional 'ira_mod' library.
     It can also interpolate and display the 2D energy/eigenvalue surface.
 
 The script can also render atomic structures from a .con file as insets
@@ -41,12 +42,13 @@ https://realpython.com/python-script-structure/
 #   "xyzrender>=0.1.3",
 #   "readcon>=0.17.1",
 #   "readcon-db>=0.3.1",
+#   "pydseamslib",
 #   "readcon-ops",
 #   "rgpycrumbs",
 # ]
 # [tool.uv.sources]
 # readcon-ops = { git = "https://github.com/lode-org/readcon-ops.git", rev = "d05ab65b4f15b5fe0019cb684e060a3c3e60b948" }
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "4cc9c49a3a4c0f0abeda10e1a45f6e2cad1afde6" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "8b08b3e58a92ede396f603075c679215b183bb30" }
 # rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "6a001fce5a7b4fb6e90021b714a47724117c932a" }
 # ///
 #
@@ -238,7 +240,16 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
     project_path = settings["project_path"]
     rc_mode = settings["rc_mode"]
     plot_structures = settings["plot_structures"]
-    composite = landscape_mode in {"atlas", "relief"}
+    destination = settings.get("output_file")
+    web_output = destination and Path(destination).suffix.lower() == ".html"
+    companion = settings.get("interactive_html")
+    if companion and (web_output or Path(companion).suffix.lower() != ".html"):
+        msg = "Choose one HTML path, using --interactive-html with a static figure or -o page.html"
+        raise ValueError(msg)
+    if settings.get("contact_cutoff") is not None and not (companion or web_output):
+        msg = "The contact cutoff applies to an HTML explorer"
+        raise ValueError(msg)
+    composite = landscape_mode in {"atlas", "relief"} or web_output or companion
     if composite:
         plot_type = "landscape"
         if settings["plot_mode"] != "energy":
@@ -326,7 +337,7 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
     cache_file = settings["cache_file"]
     force_recompute = settings["force_recompute"]
     ira_kmax = settings["ira_kmax"]
-    sp_file = settings["sp_file"]
+    sp_file = settings.get("sp_file")
     augment_dat = settings.get("augment_dat")
     augment_con = settings.get("augment_con")
     augment_observations = settings.get("augment_observations")
@@ -398,14 +409,14 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
         additional_atoms_data = native_references(
             steps[-1], additional_con or (), alignment, ira_kmax
         )
-        if sp_file and Path(sp_file) != Path("sp.con"):
+        if sp_file:
             (sp_data,) = native_references(
                 steps[-1], [(sp_file, "SP")], alignment, ira_kmax
             )
     elif con_file:
         try:
             overlay_bundle = load_structures_and_calculate_additional_rmsd(
-                con_file, additional_con, ira_kmax, sp_file
+                con_file, additional_con, ira_kmax, sp_file or Path("sp.con")
             )
             atoms_list = overlay_bundle.atoms_list
             additional_atoms_data = overlay_bundle.additional_structures
@@ -1591,8 +1602,8 @@ plot_neb = library_plot("neb", plot_neb_from_settings)
 @click.option(
     "--sp-file",
     type=click.Path(exists=False, dir_okay=False, path_type=Path),
-    default=Path("sp.con"),
-    help="Path to explicit saddle point file (eOn sp.con).",
+    default=None,
+    help="Reference structure for comparison. Legacy eOn tables also use a local sp.con.",
 )
 @click.option(
     "--corpus",
@@ -1665,6 +1676,16 @@ plot_neb = library_plot("neb", plot_neb_from_settings)
     default=None,
     show_default=True,
     help="Smoothing term for 2D RBF.",
+)
+@click.option(
+    "--interactive-html",
+    type=click.Path(dir_okay=False, path_type=Path),
+    help="Add an offline viewer with selectable images and a rotatable geometry.",
+)
+@click.option(
+    "--contact-cutoff",
+    type=click.FloatRange(min=0, min_open=True),
+    help="Show the d-SEAMS contact graph within this radius in angstrom in the viewer.",
 )
 @click.option(
     "--landscape-mode",

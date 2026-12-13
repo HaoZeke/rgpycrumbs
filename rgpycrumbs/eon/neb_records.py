@@ -61,7 +61,9 @@ def _is_band(frames):
 def native_steps(settings):
     """Select stamped frames first, retaining explicit table input as a legacy path."""
     selected = _source(settings)
-    ids = settings.get("trajectory_id") or None
+    ids = settings.get("trajectory_id")
+    if ids is not None and not isinstance(ids, int) and not len(ids):
+        ids = None
     if selected is None:
         if ids:
             msg = "--trajectory-id needs a readcon-db corpus"
@@ -152,16 +154,29 @@ def draw_map(df, atoms, references, settings, fit_cfg):
         surface_fit=fit_cfg,
         support_radius=settings.get("support_radius"),
     )
+    output = Path(settings["output_file"]) if settings.get("output_file") else None
+    web_only = output is not None and output.suffix.lower() == ".html"
+    viewer = output if web_only else settings.get("interactive_html")
+    if viewer:
+        from chemparseplot.plot.neb_viewer import write_neb_explorer
+
+        viewer = Path(viewer)
+        viewer.parent.mkdir(exist_ok=True, parents=True)
+        write_neb_explorer(
+            viewer, data, atoms, title=settings["title"], energy_unit=unit,
+            contact_cutoff=settings.get("contact_cutoff"), cmap=settings.get("cmap_landscape"),
+        )
+        if web_only or output is None:
+            return viewer
     fig = plot_neb_map(
         data, atoms, title=settings["title"], energy_unit=unit,
         show_height=settings["landscape_mode"] == "relief",
         cmap=settings.get("cmap_landscape"),
     )
     try:
-        if not settings.get("output_file"):
+        if output is None:
             plt.show()
             return None
-        output = Path(settings["output_file"])
         output.parent.mkdir(exist_ok=True, parents=True)
         fig.savefig(output, dpi=settings["dpi"], facecolor=fig.get_facecolor())
         return output
