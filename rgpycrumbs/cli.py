@@ -323,6 +323,36 @@ def _verbose_arguments(script: Path, args: list[str]) -> list[str]:
     return preview
 
 
+def _report_references(report: Path, destination: Path | None) -> None:
+    """Emit the tool's references once, even if it runs in an isolated uv environment."""
+    from rgpycrumbs import _citations
+
+    for package in ("rgpycrumbs", "chemparseplot"):
+        note = report / f"{package}.txt"
+        if not note.is_file():
+            # A standalone script can use the launcher without importing it.
+            if package == "rgpycrumbs":
+                _citations.emit_citations(out_dir=destination)
+            continue
+        click.echo(note.read_text(encoding="utf-8"), err=True, nl=False)
+        if destination is not None:
+            filename = f"{package}_citations.bib"
+            target = destination / filename
+            target.write_bytes((report / filename).read_bytes())
+            click.echo(f"BibTeX written to {target}", err=True)
+
+
+def _citation_options(command):
+    command = click.option(
+        "--no-cite", is_flag=True, help="Suppress citation notes and BibTeX output."
+    )(command)
+    return click.option(
+        "--cite-dir",
+        type=click.Path(exists=True, writable=True, file_okay=False, path_type=Path),
+        help="Save a BibTeX file per package in this directory.",
+    )(command)
+
+
 def _dispatch(
     group: str,
     script_name: str,
@@ -331,6 +361,8 @@ def _dispatch(
     is_verbose: bool = False,
     lock_path: str | None = None,
     sbom_path: str | None = None,
+    no_cite: bool = False,
+    cite_dir: Path | None = None,
 ):
     """
     Sets up the environment and runs the target script via 'uv run'.
@@ -427,6 +459,12 @@ def _dispatch(
     force_uv = resolve_force_uv(is_dev=is_dev, config=cfg)
     use_in_env = _prefer_in_env_interpreter(is_dev, force_uv=force_uv)
     with contextlib.ExitStack() as resources:
+        report = None
+        if no_cite or any(arg in {"--help", "-h", "--version"} for arg in script_args):
+            env["NO_CITE"] = "1"
+        else:
+            report = Path(resources.enter_context(tempfile.TemporaryDirectory()))
+            env["_RG_TOOL_REFERENCES"] = str(report)
         if use_in_env:
             if not is_dev and shutil.which("uv") is None and not _in_env_stack_ready():
                 click.echo(
@@ -495,6 +533,8 @@ def _dispatch(
             sys.exit(e.returncode)
         except KeyboardInterrupt:
             sys.exit(130)
+        if report is not None:
+            _report_references(report, cite_dir)
 
 
 def _make_script_command(group_name: str, script_stem: str) -> click.Command:
@@ -510,8 +550,9 @@ def _make_script_command(group_name: str, script_stem: str) -> click.Command:
         context_settings={"ignore_unknown_options": True, "allow_extra_args": True},
         add_help_option=False,  # Pass --help to underlying script
     )
+    @_citation_options
     @click.pass_context
-    def cmd(ctx):
+    def cmd(ctx, no_cite, cite_dir):
         # Retrieve flags safely from the parent context
         is_dev = ctx.obj.get("is_dev", False) if ctx.obj else False
         is_verbose = ctx.obj.get("is_verbose", False) if ctx.obj else False
@@ -540,6 +581,8 @@ def _make_script_command(group_name: str, script_stem: str) -> click.Command:
             is_verbose=is_verbose,
             lock_path=lock_path,
             sbom_path=sbom_path,
+            no_cite=no_cite or bool(ctx.obj and ctx.obj.get("no_cite")),
+            cite_dir=cite_dir or (ctx.obj or {}).get("cite_dir"),
         )
 
     cmd.help = f"""Run the {display_name} script.
@@ -586,9 +629,10 @@ Or use --help flag which will be passed to the script:
         "Also set via RGPYCRUMBS_SBOM."
     ),
 )
+@_citation_options
 @click.version_option(package_name="rgpycrumbs")
 @click.pass_context
-def main(ctx, dev, verbose, lock_path, sbom_path):
+def main(ctx, dev, verbose, lock_path, sbom_path, no_cite, cite_dir):
     """Dispatcher for PEP 723 scripts (preferred entry; not raw uv run).
 
     Each tool is a self-contained script. Prefer::
@@ -606,6 +650,8 @@ def main(ctx, dev, verbose, lock_path, sbom_path):
     ctx.obj["is_verbose"] = verbose
     ctx.obj["lock_path"] = lock_path
     ctx.obj["sbom_path"] = sbom_path
+    ctx.obj["no_cite"] = no_cite
+    ctx.obj["cite_dir"] = cite_dir
 
 
 # --- DYNAMIC DISCOVERY ---

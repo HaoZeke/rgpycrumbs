@@ -1,3 +1,6 @@
+import atexit
+import os
+
 from rgpycrumbs._citations import (
     enable_atexit_citations as _enable_atexit_citations,
 )
@@ -30,7 +33,27 @@ def please_cite(key: str = "rgpycrumbs_software") -> None:
     _please_cite(key)
 
 
-_enable_atexit_citations()
+
+def _write_tool_references(directory: str) -> None:
+    """Let the launcher report a successful run, using the worker's own versions."""
+    from pathlib import Path
+
+    from rgpycrumbs import _citations
+
+    if _citations.is_suppressed() or not _citations.get_citations(include_always=False):
+        return
+    root = Path(directory)
+    with (root / _citations.BIBTEX_FILENAME).open("x", encoding="utf-8") as bib:
+        bib.write(citation_bibtex())
+    with (root / "rgpycrumbs.txt").open("x", encoding="utf-8") as note:
+        note.write(_citations.format_banner())
+
+
+_tool_report = os.environ.get("_RG_TOOL_REFERENCES")
+if _tool_report:
+    atexit.register(_write_tool_references, _tool_report)
+else:
+    _enable_atexit_citations()
 
 
 def __getattr__(name):

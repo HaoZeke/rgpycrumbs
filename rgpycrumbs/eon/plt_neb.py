@@ -58,6 +58,7 @@ https://realpython.com/python-script-structure/
 # - Optional CycloneDX SBOM: ``--sbom`` / RGPYCRUMBS_SBOM (PyPI pins only).
 
 import logging
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -1919,8 +1920,11 @@ plot_neb = library_plot("neb", plot_neb_from_settings)
     default=IRA_KMAX_DEFAULT,
     help="Factor on the IRA basis cutoff.",
 )
-def main(ctx, config, **params):
+@click.option("--no-cite", is_flag=True, help="Suppress citation notes for this run.")
+def main(ctx, config, no_cite, **params):
     """CLI entry: merge flags/config then run plot_neb_from_settings."""
+    if no_cite:
+        os.environ["NO_CITE"] = "1"
     return run_from_click("neb", plot_neb_from_settings, ctx, config=config, **params)
 
 
