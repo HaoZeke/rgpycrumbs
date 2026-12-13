@@ -1,5 +1,6 @@
 import atexit
 import os
+import sys
 
 from rgpycrumbs._citations import (
     enable_atexit_citations as _enable_atexit_citations,
@@ -52,7 +53,8 @@ def _write_tool_references(directory: str) -> None:
 _tool_report = os.environ.get("_RG_TOOL_REFERENCES")
 if _tool_report:
     atexit.register(_write_tool_references, _tool_report)
-else:
+elif "pytest" not in sys.modules:
+    # pytest clears PYTEST_CURRENT_TEST before interpreter shutdown.
     _enable_atexit_citations()
 
 
