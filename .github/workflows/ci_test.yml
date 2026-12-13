@@ -24,7 +24,7 @@ jobs:
       - name: Run pure tests
         run: uv run --extra test pytest -m pure
       - name: Check PEP 723 inline deps
-        run: uv run --extra test pytest --pep723-check -m pep723 --override-ini="python_files=" --ignore=rgpycrumbs/chemgp rgpycrumbs/
+        run: uv run --extra test pytest --pep723-check -m pep723 --override-ini="python_files=" rgpycrumbs/
       # Feature extras were dropped (PEP 723 / ensure_import). Install marker
       # deps with --with so uv tests still cover interpolation + align suites.
       - name: Run interpolation tests
