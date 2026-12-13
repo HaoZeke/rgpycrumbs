@@ -47,7 +47,10 @@ def read_pin(pin: Path):
         digest, name = row.split()
         if (
             not re.fullmatch(r"[a-f0-9]{64}", digest)
-            or not re.fullmatch(r"(?:[\w-]+/)*[\w.-]+\.(?:png|webp|svg|jpg)", name)
+            or not (
+                re.fullmatch(r"(?:[\w-]+/)*[\w.-]+\.(?:png|webp|svg|jpg)", name)
+                or re.fullmatch(r"interactive/[\w-]+\.html", name)
+            )
             or name in entries
         ):
             msg = f"Invalid or duplicate entry in {pin}: {row}"
@@ -60,7 +63,7 @@ def read_pin(pin: Path):
 
 
 def fetch_figures(output: Path, *, pin: Path = PIN, offline: bool = False):
-    """Install verified images in a dedicated directory, preserving relative paths."""
+    """Install verified images and standalone viewers in a dedicated directory, preserving relative paths."""
     base, entries = read_pin(pin)
     root = output.resolve()
 
