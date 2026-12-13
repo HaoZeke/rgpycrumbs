@@ -9,7 +9,7 @@
 #   "ase==3.29.0",
 #   "polars==2.0.0",
 #   "h5py==3.16.0",
-#   "readcon==0.17.2",
+#   "readcon>=0.17.1",
 #   "xyzrender==0.3.8",
 #   "resvg-py==0.5.0",
 #   "chemparseplot[plot,neb]",
