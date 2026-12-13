@@ -34,7 +34,8 @@ from pathlib import Path
 import click
 import numpy as np
 
-from rgpycrumbs.landfold._fit import fit_options, fit_report as summarize_fit
+from rgpycrumbs.landfold._fit import fit_options
+from rgpycrumbs.landfold._fit import fit_report as summarize_fit
 
 try:
     from rgpycrumbs._aux import warn_on_direct_script_import

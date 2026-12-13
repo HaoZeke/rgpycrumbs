@@ -73,7 +73,7 @@ def main(*, batch, beta, cosines, reference_ev, amu_to_electron_mass, transfer_i
     if plot is not None:
         import matplotlib.pyplot as plt  # noqa: PLC0415
         from chemparseplot.plot.spectral_instanton import (
-            plot_orbit_energy,  # noqa: PLC0415
+            plot_orbit_energy,
         )
 
         fig, ax = plt.subplots()
