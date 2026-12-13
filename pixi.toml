@@ -178,6 +178,7 @@ cmd = "python docs/generate_tutorial_figs.py && python docs/generate_singleended
 cmd = "python docs/fetch_figures.py --output docs/source/_figures"
 
 [feature.docs.tasks.docbld]
+cmd = "python docs/check_links.py docs/build"
 depends-on = ["sphinxbld"]
 
 [feature.docs.tasks.sphinxbld]

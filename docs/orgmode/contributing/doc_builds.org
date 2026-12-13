@@ -44,52 +44,41 @@ Every new tool documentation should follow this approximate structure:
   (e.g., eOn config snippets).
 - API Reference :: A link to the developer source documentation.
 
-* Verifying Changes
-While the build happens automatically, you should verify the rendered output
-to ensure your Org-mode syntax translates correctly to Sphinx.
+* Rebuild the illustrated manual
 
-** Pull Request Previews
-Every Pull Request triggers an automated build. Once completed, a bot posts a
-comment with a link to a *live preview*.
+The reader sees a local copy of each figure. The build downloads just
+the files listed in =docs/figures.pin= from a fixed revision of the
+[[https://huggingface.co/datasets/HaoZeke/plot-docs][figure collection]]. It checks every SHA-256 digest. The source of a
+figure is the plotting script and its inputs. Keep its PNG, SVG and
+PDF outputs in the collection.
 
-- Review checklist :: You must check this preview before requesting a  review.
-  Pay close attention to cross-references and table rendering.
-
-** Local Build
-If you need to verify changes locally before pushing:
-#+BEGIN_SRC shell
-pixi run docbld
-#+END_SRC
-The build fails on any Sphinx warning.
-~sphinxbld~ runs ~sphinx-build -W --keep-going~, which lists every warning before it fails.
-Outputs to ~docs/build/~, served with:
 #+begin_src bash
-python -m http.server -d docs/build
-# visit localhost:8000 in the browser
-#+end_src
-For a clean rebuild:
-#+begin_src bash
-pixi run docdel
+pixi run -e docs docbld
+uv run --no-project python docs/fetch_figures.py --output docs/source/_figures --offline
+uv run --no-project python -m http.server -d docs/build
 #+end_src
 
-* README and Branch Structure
-The ~README.md~ is generated from ~readme_src.org~ via Emacs batch export.
-~scripts/org_to_md.sh~ runs the export and loads ~scripts/org_to_md.el~.
-That file writes each list with one space after the bullet, the layout [[https://github.com/TurtleTech-ehf/snapper][snapper]] accepts.
-It also writes code blocks between backtick fences and tables as pipe tables.
+The second command checks the cached figures with the network disabled
+for the fetcher. Open [[http://localhost:8000/][the manual]] to inspect the plots. The build treats
+Sphinx warnings as errors and checks each HTML page for missing local
+links, broken images, invalid anchors and exposed Org or Sphinx markup.
 
-- Pre-commit hook :: A ~prek~ hook (~gen-readme~) regenerates ~README.md~
-  whenever ~readme_src.org~ is staged. Requires ~emacs~; skips silently if
-  unavailable.
-- CI workflow :: The ~Generate README~ workflow pushes the rendered
-  ~README.md~ and ~branding/~ assets to the orphan ~readme~ branch on every
-  push to ~main~ that touches ~readme_src.org~.
-- Authoritative copy :: The ~readme~ branch is the GitHub default and always
-  holds the latest rendered README. The copy on ~main~ is a local convenience;
-  the ~readme~ branch is the source of truth for what GitHub displays.
+To replace a plot, reproduce it with the corresponding generator. The
+tutorial generators write to =docs/generated/=. Inspect the output at
+the width of a phone and at print size. Upload the figure to the
+collection and update the revision and the matching digest in the pin
+file. Keep the descriptive alternative text next to the figure in Org.
 
-All source code and development happens on ~main~. The ~readme~ branch should
-never be edited directly.
+* README and branches
+
+Edit =readme_src.org= and export it with Emacs. Commit both files on
+the same branch. The README check compares the export to the tracked
+copy. Readers on =main= see the documentation for that branch.
+Development changes go to =develop=.
+
+#+begin_src bash
+bash scripts/org_to_md.sh readme_src.org README.md
+#+end_src
 
 * Release notes and changelog
 The changelog entries stem from newsfragments handled by
