@@ -29,6 +29,9 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
 
+from packaging.requirements import Requirement
+from packaging.specifiers import SpecifierSet
+
 if sys.version_info >= (3, 11):
     import tomllib
 else:  # pragma: no cover
@@ -51,7 +54,6 @@ PINS_ENV_LEGACY = "RGPYCRUMBS_LOCK_PINS"
 # Older SBOM-era name still read (dispatch writes all).
 SBOM_PINS_ENV = "RGPYCRUMBS_SBOM_PINS"
 
-_VERSION_OPS = re.compile(r"(==|>=|<=|~=|!=|>|<)")
 _PYLOCK_NAME = re.compile(r"^pylock(\.[^.]+)?\.toml$", re.IGNORECASE)
 
 
@@ -69,10 +71,7 @@ def normalize_pypi_name(name: str) -> str:
 
 def package_name_from_spec(pip_spec: str) -> str:
     """Return the distribution name from a pip requirement string."""
-    spec = pip_spec.strip()
-    base = spec.split("[", maxsplit=1)[0]
-    parts = _VERSION_OPS.split(base, maxsplit=1)
-    return parts[0].strip()
+    return Requirement(pip_spec).name
 
 
 def _require_tomllib() -> Any:
@@ -333,14 +332,19 @@ def pins_to_constraint_lines(pins: dict[str, str]) -> list[str]:
 
 
 def apply_pin_to_spec(pip_spec: str, pins: dict[str, str]) -> str:
-    """If *pip_spec*'s package is in *pins*, return ``name==version``."""
+    """Pin an index requirement, preserving extras, markers and explicit URLs."""
     if not pins:
         return pip_spec
-    raw_name = package_name_from_spec(pip_spec)
-    key = normalize_pypi_name(raw_name)
-    if key not in pins:
+    requirement = Requirement(pip_spec)
+    key = normalize_pypi_name(requirement.name)
+    if requirement.url or key not in pins:
         return pip_spec
-    return f"{raw_name}=={pins[key]}"
+    version = pins[key]
+    if not requirement.specifier.contains(version, prereleases=True):
+        msg = f"Lock pin {requirement.name}=={version} conflicts with {pip_spec}"
+        raise ValueError(msg)
+    requirement.specifier = SpecifierSet(f"=={version}")
+    return str(requirement)
 
 
 def pins_from_env(env: dict[str, str] | None = None) -> dict[str, str]:

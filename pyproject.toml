@@ -21,7 +21,7 @@ classifiers = [
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: Implementation :: CPython",
 ]
-dependencies = [ "click>=8.1", "numpy>=1.24", "rich>=13.0" ]
+dependencies = [ "click>=8.1", "numpy>=1.24", "packaging>=23.2", "rich>=13.0" ]
 description = "A dispatcher-based analytical and computational suite for chemical physics"
 dynamic = [ "version" ]
 keywords = [ "compchem", "analysis", "surfaces", "interpolation" ]
