@@ -80,7 +80,8 @@ def check(work: Path) -> None:
         variance = field["relative_variance"]
         assert prediction.shape == variance.shape
         assert np.isfinite(prediction).all() and np.isfinite(variance).all()
-        assert variance.min() < 0.05 < 0.95 < variance.max()
+        first_contour, last_contour = 0.05, 0.95
+        assert variance.min() < first_contour < last_contour < variance.max()
     viewer = (atlas / "index.html").read_text()
     assert "Five sites exchange places" in viewer and "Relative variance" in viewer
     references = (atlas / "references.bib").read_text()
