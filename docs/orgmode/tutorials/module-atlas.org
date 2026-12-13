@@ -1,0 +1,46 @@
+#+TITLE: Python module guide
+#+OPTIONS: toc:nil title:nil todo:nil num:nil author:nil ^:nil
+
+#+begin_export rst
+===================
+Python module guide
+===================
+#+end_export
+
+For a single figure start with the [[file:cli-command-atlas.org][command index]].
+For a notebook, import the functions that read or transform your data.
+The plot commands execute in their own environments.
+
+* Which package owns the calculation?
+
+- [[file:../explanation/public_api.org][rgpycrumbs.api]] :: Read the suite configuration with ~load_config()~ or extract package constraints with ~load_pypi_pins(path)~.
+- [[file:../tools/geom/index.org][rgpycrumbs.geom]] :: Compare structures, classify fragments and measure distances.
+- [[file:../tools/surfaces.org][rgpycrumbs.surfaces]] :: Fit energy observations on a plane, with gradients when available.
+- [[https://chemparseplot.rgoswami.me/][chemparseplot]] :: Read an ORCA scan, an eOn band or a trajectory and draw it on a Matplotlib axis.
+- [[https://landfold.rgoswami.me/][Landfold]] :: Embed the structures and project additional samples onto the same map.
+
+* Two samples and a midpoint
+
+Suppose two measurements have energies of 1 and 3. Inverse squared
+distance weighting gives each observation equal weight halfway between
+them. At a sample it returns the observed energy.
+
+#+begin_src python
+from rgpycrumbs.surfaces import get_surface_model
+
+points = [[0, 0], [1, 0]]
+fit = get_surface_model("idw")(points, [1, 3])
+print(fit([[0, 0], [0.5, 0], [1, 0]]))
+#+end_src
+
+#+begin_example
+[1. 2. 3.]
+#+end_example
+
+Coincident observations contribute their mean. A value far from both
+samples has little support. The [[file:../tools/landfold/plot_energy.org][energy map]] marks the samples
+and fades the background as the distance to the nearest point grows.
+
+#+begin_export rst
+The :doc:`API index <../autoapi/index>` gives the signatures and links to the source.
+#+end_export

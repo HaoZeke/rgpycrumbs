@@ -97,4 +97,4 @@ All new features need:
 ** See Also
 
 - [[file:best_practices.org][Best Practices]]
-- [[file:../howto/index.org][How-to Guides]]
+- [[file:../howto/dev_testing.org][Testing guide]]

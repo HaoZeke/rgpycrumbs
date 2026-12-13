@@ -18,6 +18,21 @@
     (memq (org-element-type node)
           (if (listp types) types (list types)))))
 
+;; Resolve links against Sphinx's document names, including pages from MyST.
+;; A relative .rst hyperlink points at an unpublished intermediate file.
+(defun manual-rst-link (original link description info)
+  (let ((path (org-element-property :path link)))
+    (if (and (equal (org-element-property :type link) "file")
+             (equal (file-name-extension path) "org")
+             (not (org-element-property :search-option link)))
+        (let ((doc (file-name-sans-extension path)))
+          (if (org-string-nw-p description)
+              (format ":doc:`%s <%s>`" description doc)
+            (format ":doc:`%s`" doc)))
+      (funcall original link description info))))
+
+(advice-add 'org-rst-link :around #'manual-rst-link)
+
 (setq org-export-with-section-numbers nil)
 (setq org-export-with-toc nil)
 (setq org-export-with-author nil)

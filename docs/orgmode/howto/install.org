@@ -21,7 +21,7 @@ python -m rgpycrumbs.cli eon plt-neb --help
 #+end_src
 
 The dispatcher sets ~PYTHONPATH~, defaults ~RGPYCRUMBS_AUTO_DEPS=1~, and can
-honor an optional **Python lock** the uv resolver already uses:
+honor an optional *Python lock* the uv resolver already uses:
 
 #+begin_src bash
 # Any of: uv.lock | pylock.toml | CycloneDX JSON
@@ -66,7 +66,7 @@ files.
 
 ** Optional Dependencies
 
-There are **no runtime feature extras**. Scientific backends (jax, scipy, ase,
+There are *no runtime feature extras*. Scientific backends (jax, scipy, ase,
 chemparseplot, …) resolve on demand:
 
 #+begin_src bash

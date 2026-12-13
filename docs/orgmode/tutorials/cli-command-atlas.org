@@ -1,0 +1,124 @@
+#+TITLE: Command index
+#+OPTIONS: toc:nil title:nil todo:nil num:nil author:nil ^:nil
+
+#+begin_export rst
+=============
+Command index
+=============
+#+end_export
+
+The first word selects the program or subject. The second selects a
+calculation or a plot. For instance, to inspect an eOn band, ask for
+the options that =plt-neb= accepts.
+
+#+begin_src bash
+uvx rgpycrumbs eon --help
+uvx rgpycrumbs eon plt-neb --help
+#+end_src
+
+The group lists its commands without starting a calculation. The second
+invocation runs the script's help in its own environment, so uv may
+download dependencies. In a checkout the same script also runs directly.
+
+#+begin_src bash
+uv run --script rgpycrumbs/eon/plt_neb.py --help
+#+end_src
+
+* chemgp
+
+Run the Lennard-Jones pentamer comparison or read optimiser logs and HDF5 bands.
+
+~lj-band~, ~match-atoms~, ~plot-comparison~, ~plot-gp~, ~plot-reactions~.
+
+[[file:../tools/chemgp/index.org][Worked examples for chemgp]]
+
+* eon
+
+Start with =plt-neb= for a path, =plt-saddle= for a saddle search or =ptmdisp= to find defects in a crystal.
+
+~archived-ring-residual~, ~con-splitter~, ~gen-dimer~, ~generate-nwchem-input~, ~harmonic-diffusivity~, ~harmonic-rates~, ~image-curvature-holdout~, ~image-force-clock~, ~instanton-costs~, ~instanton-rate-comparison~, ~ipi-molecular-rate~, ~ipi-orbit-observations~, ~ipi-phase-mode~, ~lattice-instanton-diffusivity~, ~lineb-alignment~, ~lineb-replay~, ~model-orbit-residual~, ~modes-tensormap~, ~molecular-instanton-rate~, ~orbit-residual~, ~pimd-centroid~, ~plt-con~, ~plt-kmc~, ~plt-min~, ~plt-neb~, ~plt-neb-stitch~, ~plt-saddle~, ~ptmdisp~, ~rate-curve-discrepancy~, ~tls-pairs~, ~to-mlflow~.
+
+[[file:../tools/eon/index.org][Worked examples for eon]]
+
+* geom
+
+Draw rings, track a centre as it crosses a bond or compare structures by fragment.
+
+~detect-fragments~, ~plt-rings~, ~plt-rings-track~, ~saddle-mode~.
+
+[[file:../tools/geom/index.org][Worked examples for geom]]
+
+* instanton
+
+Check how sampling a periodic orbit affects its residuals.
+
+~audit-orbit~.
+
+* landfold
+
+Inspect the measured cells with =plot-grid=. Use =plot-fes= for populations or =plot-energy= for a table of energies.
+
+~plot-energy~, ~plot-fes~, ~plot-grid~.
+
+[[file:../tools/landfold/index.org][Worked examples for landfold]]
+
+* orca
+
+Prepare an input file, extract a band or follow the endpoints of a periodic orbit.
+
+~band-observations~, ~generate-orca-input~, ~observed-ring-rate~, ~orbit-launches~, ~turning-endpoints~.
+
+[[file:../tools/orca/index.org][Worked examples for orca]]
+
+* plumed
+
+Reconstruct the landscape on the collective variables of a HILLS file.
+
+~direct-reconstruction~.
+
+* prefix
+
+Preview a package selection on a channel you manage with =--dry-run=.
+
+~delete-packages~.
+
+[[file:../tools/prefix/index.org][Worked examples for prefix]]
+
+* qmcpack
+
+Read the energy trace, population and timing data from a Monte Carlo calculation.
+
+~plt-energy~, ~plt-scaling~, ~plt-timers~, ~plt-timestep~, ~plt-walkers~.
+
+[[file:../tools/qmcpack/index.org][Worked examples for qmcpack]]
+
+* surrogate
+
+Compare the samples and computational cost of surrogate-assisted searches.
+
+~plt-band~, ~plt-breakdown~, ~plt-campaign~, ~plt-cases~, ~plt-components~, ~plt-dimer~, ~plt-history~, ~plt-pop~, ~plt-scaling~.
+
+[[file:../tools/surrogate/index.org][Worked examples for surrogate]]
+
+* uma
+
+Prepare a model for inference or inspect the compiled model cache.
+
+~aoti-cache~, ~prepare-aoti~.
+
+[[file:../tools/uma/index.org][Worked examples for uma]]
+
+* Choose the environment
+
+The =config show= command prints the merged settings. Put the global
+options ahead of the group name. The lock supplies constraints on
+packages the script actually needs.
+
+#+begin_src bash
+rgpycrumbs config show
+rgpycrumbs --lock uv.lock eon plt-neb --help
+rgpycrumbs --sbom dependencies.cdx.json geom plt-rings --help
+#+end_src
+
+Use =--dev= with an environment that contains the script's dependencies.
+The [[file:module-atlas.org][Python module guide]] covers direct use in notebooks.

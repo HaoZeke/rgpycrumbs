@@ -105,7 +105,7 @@ Pint object for unit-aware calculations.
 ** See Also
 
 - [[file:../howto/faq.org][FAQ]]
-- [[file:../tutorials/index.org][Tutorials]]
+- [[file:../tutorials/molecular-atlas.org][Molecular landscapes]]
 - [[file:../dev/lazy_imports.org][Lazy Import Pattern]]
 
 * auto_thin
