@@ -30,7 +30,7 @@ as a pair of independently loadable maps, ``modes.mts`` and
 #   "rgpycrumbs",
 # ]
 # [tool.uv.sources]
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "3b62b8b23d9b6d631545589c28007567d830b1e4" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "6a001fce5a7b4fb6e90021b714a47724117c932a" }
 # ///
 
 from __future__ import annotations

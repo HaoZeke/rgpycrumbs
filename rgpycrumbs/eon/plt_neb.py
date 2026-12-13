@@ -46,8 +46,8 @@ https://realpython.com/python-script-structure/
 # ]
 # [tool.uv.sources]
 # readcon-ops = { git = "https://github.com/lode-org/readcon-ops.git", rev = "d05ab65b4f15b5fe0019cb684e060a3c3e60b948" }
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "99a50671b45d648bf951bffd9885fe2f1846440a" }
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "831710256ffd9e94d643158d2c0ba745dcd005d6" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "4cc9c49a3a4c0f0abeda10e1a45f6e2cad1afde6" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "6a001fce5a7b4fb6e90021b714a47724117c932a" }
 # ///
 #
 # Dispatch model (prefer ``rgpycrumbs eon plt-neb`` / ``python -m rgpycrumbs.cli``;
