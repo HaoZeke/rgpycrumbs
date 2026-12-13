@@ -37,9 +37,12 @@ Formats (auto-detected):
 - ~pylock.toml~ / ~pylock.*.toml~ — PEP 751 (e.g. ~uv export --format pylock.toml~)
 - CycloneDX JSON — e.g. eb-stack ~--sbom-out~, ~uv export --format cyclonedx1.5~
 
-PyPI packages become ~name==version~ constraints for ~uv run --constraints~ and
-~ensure_import~. Non-PyPI CDX rows (~pkg:generic/...~) are skipped. No lock →
-floating PEP 723 / AUTO_DEPS.
+For each isolated run the dispatcher copies the script and writes the pins to
+~[tool.uv].constraint-dependencies~ in its PEP 723 header. This constrains
+transitive packages as well as direct requirements. Packages absent from
+the dependency graph stay uninstalled. The same pins reach ~ensure_import~
+and nested ~uv pip~ calls. The source script stays untouched. Non-PyPI
+CycloneDX rows such as ~pkg:generic/...~ are ignored.
 
 ** Layered TOML config
 

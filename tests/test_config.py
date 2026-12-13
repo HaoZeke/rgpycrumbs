@@ -162,7 +162,9 @@ class TestDispatchUsesConfig:
         monkeypatch.delenv(LOCK_PATH_ENV, raising=False)
         monkeypatch.delenv(SBOM_PATH_ENV, raising=False)
         monkeypatch.setenv("RGPYCRUMBS_FORCE_UV", "1")
-        monkeypatch.setattr("rgpycrumbs.cli.Path.is_file", lambda self: True)
+        from tests._script_pins import capture_constraints
+
+        resolved = capture_constraints(tmp_path, monkeypatch, mock_run)
         monkeypatch.setattr("rgpycrumbs.cli.shutil.which", lambda name: "/usr/bin/uv")
         monkeypatch.chdir(tmp_path)
 
@@ -172,4 +174,6 @@ class TestDispatchUsesConfig:
         pins = json.loads(env[PINS_ENV])
         assert pins[normalize_pypi_name("jax")] == "0.4.31"
         cmd = mock_run.call_args[0][0]
-        assert "--constraints" in cmd
+        assert cmd[:2] == ["uv", "run"]
+        assert "--constraints" not in cmd
+        assert resolved == ["jax==0.4.31"]
