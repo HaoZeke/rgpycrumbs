@@ -628,7 +628,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/yarl-1.23.0-pyh7db6752_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-3.23.0-pyhcf101f3_1.conda
       - pypi: ./
-      - pypi: git+https://github.com/TurtleTech-ehf/ookcite-ssg.git?subdirectory=packages%2Fsphinx-ookcite&rev=56359f5710e72d7351ccdc206148456702a2243b#56359f5710e72d7351ccdc206148456702a2243b
+      - pypi: git+https://github.com/TurtleTech-ehf/ookcite-ssg.git?subdirectory=packages%2Fsphinx-ookcite&rev=a6100f2156dda6b4f3b0836581afc5ed6c59cf52#a6100f2156dda6b4f3b0836581afc5ed6c59cf52
       - pypi: https://files.pythonhosted.org/packages/04/2c/7aec6e0580f666d4f61474a50c4995a98abfff27d827f0e7bc8c4fa528f5/sphinxcontrib_programoutput-0.18-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/05/1c/23b5110b7cb305f0fe3a5d6809d6804c1cb57d57b59516dbb5e24aaf95fc/cogapp-3.6.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/1b/dd/a9fe6a0a09512da23951c68bf36466aeecd89def3183dc095edbc807ddc5/pint-0.25.3-py3-none-any.whl
@@ -14593,9 +14593,9 @@ packages:
   - pytest>=9.0 ; extra == 'test'
   - tomli ; python_full_version < '3.11' and extra == 'test'
   requires_python: '>=3.10'
-- pypi: git+https://github.com/TurtleTech-ehf/ookcite-ssg.git?subdirectory=packages%2Fsphinx-ookcite&rev=56359f5710e72d7351ccdc206148456702a2243b#56359f5710e72d7351ccdc206148456702a2243b
+- pypi: git+https://github.com/TurtleTech-ehf/ookcite-ssg.git?subdirectory=packages%2Fsphinx-ookcite&rev=a6100f2156dda6b4f3b0836581afc5ed6c59cf52#a6100f2156dda6b4f3b0836581afc5ed6c59cf52
   name: sphinx-ookcite
-  version: 0.1.1.dev2+g56359f571
+  version: 0.1.1.dev5+ga6100f215
   requires_dist:
   - sphinx>=7
   requires_python: '>=3.10'
