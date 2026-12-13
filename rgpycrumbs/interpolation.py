@@ -7,30 +7,35 @@ def spline_interp(x, y, num=None, knots=3):
     Fits a B-spline representation to the data ``(x, y)`` and evaluates it on
     a uniformly spaced grid.
 
-    Args:
-        x: Independent variable values (1D array-like, strictly increasing).
-        y: Dependent variable values (same length as *x*).
-        num: Number of evaluation points on the output grid.
-            It defaults to ``(len(x) - 1) * knots + 1``.
-            The grid step is then the mean sample spacing divided by
-            *knots*, so the grid never has fewer points than the input.
-            For evenly spaced *x* the grid passes through every sample.
-            With an odd degree, such as the cubic default, each interval
-            between samples then gets the ``knots + 1`` grid points that
-            fix the spline polynomial on it.
-        knots: Degree of the spline (passed as ``k`` to
-            ``scipy.interpolate.splrep``).
-            The default of 3 is the cubic spline that SciPy recommends.
+    Parameters
+    ----------
+    x
+        Strictly increasing one-dimensional sample coordinates.
+    y
+        One value per coordinate in ``x``.
+    num
+        Number of evaluation points. The default ``(len(x) - 1) * knots + 1``
+        divides the mean spacing by the degree of the spline. For uniformly
+        spaced samples the grid includes every sample. For an odd degree,
+        such as the cubic default, each interval has the ``knots + 1`` values
+        needed to determine its polynomial.
+    knots
+        Spline degree, passed as ``k`` to ``scipy.interpolate.splrep``.
+        The default degree is three.
 
-    Returns:
-        tuple: ``(x_fine, y_fine)`` where *x_fine* is a uniform grid of length
-        *num* spanning ``[x.min(), x.max()]`` and *y_fine* is the spline
+    Returns
+    -------
+    tuple
+        ``(x_fine, y_fine)`` where ``x_fine`` is a uniform grid of length
+        ``num`` spanning ``[x.min(), x.max()]`` and ``y_fine`` is the spline
         evaluated on that grid.
 
-    Raises:
-        ValueError: If *x* and *y* are not one-dimensional and of equal
-            length, if *x* is not strictly increasing, if there are no more
-            samples than *knots*, or if *num* is below one.
+    Raises
+    ------
+    ValueError
+        If either input is not a vector, their lengths differ, ``x`` is
+        not strictly increasing, there are too few samples for the degree,
+        or ``num`` is less than one.
 
     .. versionadded:: 1.0.0
     .. versionchanged:: 1.14.0
