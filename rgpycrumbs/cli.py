@@ -200,7 +200,31 @@ def _get_scripts_in_folder(folder_name: str) -> list[str]:
             stem = stem[4:]
         scripts.append(stem)
 
-    return sorted(scripts)
+    return sorted(set(scripts))
+
+
+def _script_path(group: str, script_name: str) -> Path:
+    """Resolve the same public name as discovery, including cli_ entry points."""
+    filename = script_name.replace("-", "_") + ".py"
+    folder = PACKAGE_ROOT / group
+    prefixed = folder / ("cli_" + filename)
+    if prefixed.is_file() and _declares_script_metadata(prefixed):
+        return prefixed
+    return folder / filename
+
+
+def _expose_package(env: dict[str, str], root: Path) -> None:
+    """Expose the dispatcher without leaking the parent interpreter's packages."""
+    directory = root / "imports"
+    directory.mkdir()
+    target = directory / "rgpycrumbs"
+    try:
+        target.symlink_to(PACKAGE_ROOT, target_is_directory=True)
+    except OSError:
+        # Windows accounts can lack permission to create directory symlinks.
+        shutil.copytree(PACKAGE_ROOT, target, ignore=shutil.ignore_patterns("__pycache__"))
+    extra = env.get("PYTHONPATH", "").split(os.pathsep)
+    env["PYTHONPATH"] = os.pathsep.join([str(directory), *filter(None, extra)])
 
 
 def _load_lock_pins_or_exit(lock_path: str | Path) -> dict[str, str]:
@@ -263,9 +287,7 @@ def _dispatch(
         pins_to_constraint_lines,
     )
 
-    # Convert script-name to filename (e.g., plt-neb -> plt_neb.py)
-    filename = f"{script_name.replace('-', '_')}.py"
-    script_path = PACKAGE_ROOT / group / filename
+    script_path = _script_path(group, script_name)
 
     if not script_path.is_file():
         click.echo(f"Error: Script not found at '{script_path}'", err=True)
@@ -315,11 +337,6 @@ def _dispatch(
     except (AttributeError, ImportError):
         pass
 
-    # Add parent dir to PYTHONPATH for internal imports (e.g. rgpycrumbs._aux)
-    project_root = str(PACKAGE_ROOT.parent)
-    current_pythonpath = env.get("PYTHONPATH", "")
-    env["PYTHONPATH"] = f"{project_root}{os.pathsep}{current_pythonpath}"
-
     # CLI owns dependency resolution for dispatched scripts:
     # - uv run → PEP 723 header deps (+ optional lock/SBOM constraints)
     # - in-env  → ensure_import cache installs for heavies (jax, adjustText)
@@ -347,6 +364,8 @@ def _dispatch(
                 "packages the script's header lists)",
                 err=True,
             )
+        extra = env.get("PYTHONPATH", "").split(os.pathsep)
+        env["PYTHONPATH"] = os.pathsep.join([str(PACKAGE_ROOT.parent), *filter(None, extra)])
         command = [sys.executable, str(script_path), *script_args]
         if is_verbose or (not is_dev and _in_env_stack_ready()):
             click.echo(
@@ -379,13 +398,16 @@ def _dispatch(
             run_path = script_copy_dir / script_path.parent.name / script_path.name
             run_path.parent.mkdir()
             shutil.copy2(script_path, run_path)
+            _expose_package(env, script_copy_dir)
         command.extend(["--no-project", "--script", str(run_path), *script_args])
 
+    # Forward arguments verbatim to the script. Values may contain credentials.
+    invocation = command[: len(command) - len(script_args)]
     if is_verbose:
         click.echo(f"VERBOSE: Resolved script path -> {script_path}", err=True)
-        click.echo(f"VERBOSE: Constructed command -> {' '.join(command)}", err=True)
+        click.echo(f"VERBOSE: Constructed command -> {' '.join(invocation)}", err=True)
 
-    click.echo(f"--> Dispatching to: {' '.join(command)}", err=True)
+    click.echo(f"--> Dispatching to: {' '.join(invocation)}", err=True)
 
     try:
         subprocess.run(command, check=True, env=env)  # noqa: S603
