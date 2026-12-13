@@ -171,22 +171,21 @@ npx html-minifier-terser \
 """
 
 
-[feature.test.tasks.genfigs]
-cmd = "python docs/generate_tutorial_figs.py && python docs/generate_singleended_figs.py"
+[feature.fragments.tasks.genfigs]
+cmd = "python docs/generate_tutorial_figs.py && python docs/generate_singleended_figs.py && python docs/generate_figure_gallery.py"
+
+[feature.docs.tasks.figures]
+cmd = "python docs/fetch_figures.py --output docs/source/_figures"
 
 [feature.docs.tasks.docbld]
-depends-on = [
-  { task = "genfigs", environment = "test" },
-  "mkrst",
-  "sphinxbld",
-]
+depends-on = ["sphinxbld"]
 
 [feature.docs.tasks.sphinxbld]
 cmd = """
 RGPYCRUMBS_SUPPRESS_SCRIPT_IMPORT_WARNING=1 \
   sphinx-build -W --keep-going docs/source/ docs/build
 """
-depends-on = [ { task = "mkrst", environment = "docs" } ]
+depends-on = ["mkrst", "figures"]
 
 [feature.docs.tasks.mkrst]
 cmd = """

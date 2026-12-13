@@ -27,7 +27,7 @@ extensions = [
 ]
 
 templates_path = ["_templates"]
-exclude_patterns = []
+exclude_patterns = ["_static/tutorial/**", "_static/gallery/**"]
 
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),

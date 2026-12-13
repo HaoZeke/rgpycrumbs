@@ -50,7 +50,7 @@ rgpycrumbs eon plt-neb --plot-type profile \
 #+end_src
 
 #+begin_export rst
-.. figure:: /_static/tutorial/profile.png
+.. figure:: /_figures/rgpycrumbs/tutorial/profile.png
    :alt: Energy against path length for four snapshots of the band. The black final band peaks near 0.8 eV at the saddle point star and ends near minus 1.9 eV.
 #+end_export
 
@@ -72,7 +72,7 @@ rgpycrumbs eon plt-neb --plot-type landscape --landscape-mode path --no-project-
 #+end_src
 
 #+begin_export rst
-.. figure:: /_static/tutorial/landscape_raw.png
+.. figure:: /_figures/rgpycrumbs/tutorial/landscape_raw.png
    :alt: The final band drawn on axes of root mean square deviation from the reactant and from the product, colored by energy, over a shaded background.
 #+end_export
 
@@ -94,7 +94,7 @@ rgpycrumbs eon plt-neb --plot-type landscape --landscape-mode path --project-pat
 #+end_src
 
 #+begin_export rst
-.. figure:: /_static/tutorial/landscape_projected.png
+.. figure:: /_figures/rgpycrumbs/tutorial/landscape_projected.png
    :alt: The same band after rotation into reaction progress s along the horizontal axis and orthogonal deviation d along the vertical axis.
 #+end_export
 
@@ -114,7 +114,7 @@ rgpycrumbs eon plt-neb --plot-type landscape --landscape-mode surface \
 #+end_src
 
 #+begin_export rst
-.. figure:: /_static/tutorial/surface_projected.png
+.. figure:: /_figures/rgpycrumbs/tutorial/surface_projected.png
    :alt: A fitted energy surface on the progress and deviation axes, with dashed variance contours and the final band on top.
 #+end_export
 
@@ -155,7 +155,7 @@ rgpycrumbs eon plt-neb --plot-type profile --plot-structures crit_points --strip
 #+end_src
 
 #+begin_export rst
-.. figure:: /_static/tutorial/gallery_xyzrender.png
+.. figure:: /_figures/rgpycrumbs/tutorial/gallery_xyzrender.png
    :alt: The energy profile with ball-and-stick structures of the reactant, the highest image and the product drawn by xyzrender below it.
 #+end_export
 
@@ -171,7 +171,7 @@ rgpycrumbs eon plt-neb --plot-type profile --plot-structures crit_points --strip
 #+end_src
 
 #+begin_export rst
-.. figure:: /_static/tutorial/gallery_spheres.png
+.. figure:: /_figures/rgpycrumbs/tutorial/gallery_spheres.png
    :alt: Shaded spheres show the changing shape of the reactants and the six-membered ring.
 #+end_export
 
@@ -185,7 +185,7 @@ rgpycrumbs eon plt-neb --plot-type profile --plot-structures crit_points --strip
 #+end_src
 
 #+begin_export rst
-.. figure:: /_static/tutorial/gallery_ase.png
+.. figure:: /_figures/rgpycrumbs/tutorial/gallery_ase.png
    :alt: The energy profile with space-filling structures of the reactant, the highest image and the product drawn by ASE in a fixed side view.
 #+end_export
 
@@ -202,7 +202,7 @@ rgpycrumbs eon plt-neb --plot-type profile --plot-structures crit_points --strip
 #+end_src
 
 #+begin_export rst
-.. figure:: /_static/tutorial/gallery_solvis.png
+.. figure:: /_figures/rgpycrumbs/tutorial/gallery_solvis.png
    :alt: The energy profile with ball-and-stick structures of the reactant, the highest image and the product drawn by solvis on a transparent background.
 #+end_export
 
@@ -221,7 +221,7 @@ rgpycrumbs eon plt-neb --plot-type landscape --landscape-mode path --no-project-
 #+end_src
 
 #+begin_export rst
-.. figure:: /_static/tutorial/evolution.png
+.. figure:: /_figures/rgpycrumbs/tutorial/evolution.png
    :alt: The RMSD map of the final band with the earlier snapshots drawn as faint lines behind it.
 #+end_export
 
@@ -240,7 +240,7 @@ rgpycrumbs eon plt-neb --plot-type landscape --landscape-mode surface \
 #+end_src
 
 #+begin_export rst
-.. figure:: /_static/tutorial/surface_gallery.png
+.. figure:: /_figures/rgpycrumbs/tutorial/surface_gallery.png
    :alt: The fitted surface on the progress and deviation axes with xyzrender structures of the reactant, the saddle point and the product below the map.
 #+end_export
 

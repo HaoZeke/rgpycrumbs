@@ -25,7 +25,7 @@ rgpycrumbs eon plt-neb --plot-type profile --energy-unit kJ/mol \
 #+end_src
 
 #+begin_export rst
-.. figure:: /_static/gallery/profile_kj_tube.png
+.. figure:: /_figures/rgpycrumbs/gallery/profile_kj_tube.png
    :alt: Energy profiles of four snapshots of the band in kJ/mol, with tube drawings of the reactant, the saddle point and the product below.
 #+end_export
 
@@ -45,7 +45,7 @@ rgpycrumbs eon plt-neb --plot-type landscape --landscape-mode path --project-pat
 #+end_src
 
 #+begin_export rst
-.. figure:: /_static/gallery/landscape_path_strip.png
+.. figure:: /_figures/rgpycrumbs/gallery/landscape_path_strip.png
    :alt: The final band on the progress and deviation axes, colored by energy, with ball-and-stick drawings of the reactant, the saddle point and the product below.
 #+end_export
 
@@ -63,7 +63,7 @@ rgpycrumbs eon plt-neb --plot-type landscape --landscape-mode surface \
 #+end_src
 
 #+begin_export rst
-.. figure:: /_static/gallery/surface_grad_imq.png
+.. figure:: /_figures/rgpycrumbs/gallery/surface_grad_imq.png
    :alt: A fitted energy surface on the progress and deviation axes, with dashed variance contours and the final band on top.
 #+end_export
 
