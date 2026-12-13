@@ -23,9 +23,8 @@ to a PDF. The [[https://huggingface.co/datasets/HaoZeke/plot-docs/tree/8b9739e69
    </video>
 #+end_export
 
-[[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/molecular-landscapes.mp4?download=true][Download the film]] (80 seconds, stereo) or [[ https://odysee.com/@rgvids/molecular-landscapes][watch on Odysee]].
-The music marks three bars per
-example. The drawings follow the measurements, with no physical time
+[[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/molecular-landscapes.mp4?download=true][Download the film]] (80 seconds, stereo) or [[https://odysee.com/@rgvids/molecular-landscapes][watch on Odysee]].
+The music marks three bars per example. The drawings follow the measurements, with no physical time
 scale implied. The notes below give a text description of each scene.
 
 From the root of [[https://github.com/HaoZeke/rgpycrumbs][rgpycrumbs]], draw the first and last examples.

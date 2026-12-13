@@ -12,21 +12,21 @@
 
 ~rgpycrumbs chemgp plot-gp~ draws figures from ChemGP output in HDF5 files, through ~chemparseplot~.
 ChemGP is the Rust crate ~chemgp-core~, and its examples write these files.
-Each subcommand draws one kind of figure:
+Choose the subcommand by the quantity you want to inspect.
 
 | Subcommand | Figure |
 |------------+--------|
-| =convergence= | Force or energy against oracle calls, on a log scale |
-| =surface= | Filled contours of a two-dimensional potential energy surface, with optional paths and points |
-| =quality= | Panels of the Gaussian process mean at growing training sizes |
-| =rff= | Energy and gradient errors of random Fourier features against their dimension |
-| =nll= | Contours of the negative log-likelihood over two log hyperparameters |
-| =sensitivity= | Grid of one-dimensional Gaussian process slices with confidence bands |
-| =trust= | Trust region on a one-dimensional slice |
-| =variance= | Potential energy surface with its high-variance regions hatched |
-| =fps= | Principal component scatter of the points that farthest point sampling keeps |
-| =profile= | Nudged elastic band energy profile against image index |
-| =batch= | Every figure of one plot list |
+| convergence | Force or energy against oracle calls, on a log scale |
+| surface | Filled contours of a two-dimensional potential energy surface, with optional paths and points |
+| quality | Panels of the Gaussian process mean at growing training sizes |
+| rff | Energy and gradient errors of random Fourier features against their dimension |
+| nll | Contours of the negative log-likelihood over two log hyperparameters |
+| sensitivity | Grid of one-dimensional Gaussian process slices with confidence bands |
+| trust | Trust region on a one-dimensional slice |
+| variance | Potential energy surface with its high-variance regions hatched |
+| fps | Principal component scatter of the points that farthest point sampling keeps |
+| profile | Nudged elastic band energy profile against image index |
+| batch | Every figure of one plot list |
 
 * Common options
 
