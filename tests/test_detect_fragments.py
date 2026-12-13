@@ -3,6 +3,7 @@ from tests.conftest import skip_if_not_env
 skip_if_not_env("fragments")
 
 import pytest
+import numpy as np
 from ase.atoms import Atoms
 
 from rgpycrumbs.geom.fragments import (
@@ -48,6 +49,30 @@ def test_bond_order_calculation(nitrogen_molecule):
     assert n == 1
     assert matrix[0, 1] > 2.5
     assert len(indices) == 1
+
+
+@pytest.mark.parametrize("channels", [False, True])
+def test_bond_order_atom_axes(monkeypatch, channels, nitrogen_molecule):
+    from rgpycrumbs.geom import fragments
+
+    matrix = np.array([[0.0, 3.0], [3.0, 0.0]])
+    result = matrix[..., None] if channels else matrix
+
+    class Calculator:
+        def __init__(self, **kwargs):
+            pass
+
+        def singlepoint(self):
+            return {"bond-orders": result}
+
+    monkeypatch.setattr(fragments.tbliteinterface, "Calculator", Calculator)
+    n, labels, indices, got = find_fragments_bond_order(nitrogen_molecule, 0.5, 0, 1)
+    assert n == 1 and labels[0] == labels[1]
+    np.testing.assert_array_equal(indices, [[0, 1]])
+    np.testing.assert_array_equal(got, matrix)
+    matrix[0, 1] = np.nan
+    with pytest.raises(ValueError, match="finite"):
+        find_fragments_bond_order(nitrogen_molecule, 0.5, 0, 1)
 
 
 def test_merge_by_centroid(water_dimer):
