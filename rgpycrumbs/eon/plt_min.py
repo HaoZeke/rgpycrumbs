@@ -235,7 +235,7 @@ plot_min = library_plot("min", plot_min_from_settings)
 )
 @click.option(
     "--surface-type",
-    type=click.Choice(["grad_matern", "grad_imq", "rbf"]),
+    type=click.Choice(["grad_matern", "grad_imq", "rbf", "idw"]),
     default="grad_matern",
     help="Surface fitting method for landscape plot. Dense-fit knobs "
     "(auto_thin, max_surface_points) are set only via --config TOML, not CLI.",
