@@ -1,20 +1,14 @@
 schema_version = 1
 
 [meta]
-software = "rgpycrumbs"
-slug = "rgpycrumbs"
-env_disable = "RGPYCRUMBS_NO_CITE"
+banner_header   = "Please cite the following works for the tools used in this rgpycrumbs run:"
 bibtex_filename = "rgpycrumbs_citations.bib"
-banner_header = "Please cite the following works for the tools used in this rgpycrumbs run:"
+env_disable     = "RGPYCRUMBS_NO_CITE"
+slug            = "rgpycrumbs"
+software        = "rgpycrumbs"
 
 [[entries]]
-key = "rgpycrumbs_software"
-label = "rgpycrumbs (Zenodo)"
-own = true
 always = true
-doi = "10.5281/zenodo.18529798"
-citation = "Goswami, rgpycrumbs: chemical physics Python toolkit (Zenodo)"
-trigger = "Base rgpycrumbs library and CLI (always included)"
 bibtex = '''@software{goswami_rgpycrumbs,
   author = {Goswami, Rohit},
   title  = {rgpycrumbs: A dispatcher-based analytical and computational suite for chemical physics},
@@ -22,15 +16,15 @@ bibtex = '''@software{goswami_rgpycrumbs,
   doi    = {10.5281/zenodo.18529798},
   url    = {https://rgpycrumbs.rgoswami.me}
 }'''
+citation = "Goswami, rgpycrumbs: chemical physics Python toolkit (Zenodo)"
+doi = "10.5281/zenodo.18529798"
+key = "rgpycrumbs_software"
+label = "rgpycrumbs (Zenodo)"
+own = true
+trigger = "Base rgpycrumbs library and CLI (always included)"
 
 [[entries]]
-key = "gpridge"
-label = "GPRidge"
-own = false
 always = false
-doi = "10.48550/arXiv.2611.20591"
-citation = "Goswami et al., arXiv:2611.20591 (2026)"
-trigger = "NEB or GP-NEB optimized with GPRidge"
 bibtex = '''@misc{goswami2026gpridge,
   author = {Goswami, Rohit and Masterov, Maxim and Kamath, Satish and Peña-Torres, Alejandro and Vishart, Andreas Lynge and Bligaard, Thomas and Jónsson, Hannes},
   title = {{GPRidge: Gaussian-process Accelerated Calculations of Minimum Energy Paths and First-order Saddle Points}},
@@ -40,15 +34,15 @@ bibtex = '''@misc{goswami2026gpridge,
   year = {2026},
   doi = {10.48550/arXiv.2611.20591}
 }'''
+citation = "Goswami et al., arXiv:2611.20591 (2026)"
+doi = "10.48550/arXiv.2611.20591"
+key = "gpridge"
+label = "GPRidge"
+own = false
+trigger = "NEB or GP-NEB optimized with GPRidge"
 
 [[entries]]
-key = "gp_neb"
-label = "GP-NEB"
-own = false
 always = false
-doi = "10.1063/1.4986787"
-citation = "Koistinen et al., J. Chem. Phys. 147, 152720 (2017)"
-trigger = "Band optimized with a Gaussian process surrogate"
 bibtex = '''@article{koistinen2017gpneb,
   author = {Koistinen, Olli-Pekka and Dagbjartsdóttir, Freyja B. and Ásgeirsson, Vilhjálmur and Vehtari, Aki and Jónsson, Hannes},
   title = {{Nudged elastic band calculations accelerated with Gaussian process regression}},
@@ -59,15 +53,15 @@ bibtex = '''@article{koistinen2017gpneb,
   year = {2017},
   doi = {10.1063/1.4986787}
 }'''
+citation = "Koistinen et al., J. Chem. Phys. 147, 152720 (2017)"
+doi = "10.1063/1.4986787"
+key = "gp_neb"
+label = "GP-NEB"
+own = false
+trigger = "Band optimized with a Gaussian process surrogate"
 
 [[entries]]
-key = "metatensor"
-label = "Metatensor"
-own = false
 always = false
-doi = "10.1063/5.0304911"
-citation = "Bigi et al., J. Chem. Phys. 164, 064113 (2026)"
-trigger = "Vibrational modes exchanged as Metatensor maps"
 bibtex = '''@article{bigi2026metatensor,
   author = {Bigi, Filippo and Abbott, Joseph W. and Loche, Philip and Mazitov, Arslan and Tisi, Davide and Langer, Marcel F. and Goscinski, Alexander and Pegolo, Paolo and Chong, Sanggyu and Goswami, Rohit and Febrer, Pol and Chorna, Sofiia and Kellner, Matthias and Ceriotti, Michele and Fraux, Guillaume},
   title = {{Metatensor and Metatomic: Foundational Libraries for Interoperable Atomistic Machine Learning}},
@@ -78,15 +72,15 @@ bibtex = '''@article{bigi2026metatensor,
   year = {2026},
   doi = {10.1063/5.0304911}
 }'''
+citation = "Bigi et al., J. Chem. Phys. 164, 064113 (2026)"
+doi = "10.1063/5.0304911"
+key = "metatensor"
+label = "Metatensor"
+own = false
+trigger = "Vibrational modes exchanged as Metatensor maps"
 
 [[entries]]
-key = "inverse_distance"
-label = "Inverse distance weighting"
-own = false
 always = false
-doi = "10.1145/800186.810616"
-citation = "Shepard, Proc. ACM National Conference, 517-524 (1968)"
-trigger = "Inverse squared distance interpolation on a projection"
 bibtex = '''@inproceedings{shepard1968interpolation,
   author = {Shepard, Donald},
   title = {{A two-dimensional interpolation function for irregularly-spaced data}},
@@ -95,15 +89,15 @@ bibtex = '''@inproceedings{shepard1968interpolation,
   year = {1968},
   doi = {10.1145/800186.810616}
 }'''
+citation = "Shepard, Proc. ACM National Conference, 517-524 (1968)"
+doi = "10.1145/800186.810616"
+key = "inverse_distance"
+label = "Inverse distance weighting"
+own = false
+trigger = "Inverse squared distance interpolation on a projection"
 
 [[entries]]
-key = "rgmin"
-label = "rgmin"
-own = false
 always = false
-doi = "10.5281/zenodo.24437655"
-citation = "Goswami, rgmin (2026)"
-trigger = "Endpoint relaxation with rgmin"
 bibtex = '''@software{goswami_rgmin,
   author = {Goswami, Rohit},
   title = {{rgmin}},
@@ -111,15 +105,15 @@ bibtex = '''@software{goswami_rgmin,
   doi = {10.5281/zenodo.24437655},
   url = {https://github.com/OmniPotentRPC/rgmin}
 }'''
+citation = "Goswami, rgmin (2026)"
+doi = "10.5281/zenodo.24437655"
+key = "rgmin"
+label = "rgmin"
+own = false
+trigger = "Endpoint relaxation with rgmin"
 
 [[entries]]
-key = "rgsaddle"
-label = "rgsaddle"
-own = false
 always = false
-doi = "10.5281/zenodo.23652319"
-citation = "Goswami, rgsaddle: band and minimum-mode saddle mechanics (2026)"
-trigger = "Elastic band stepped with rgsaddle.Band"
 bibtex = '''@software{goswami_rgsaddle,
   author = {Goswami, Rohit},
   title = {{rgsaddle: band and minimum-mode saddle mechanics}},
@@ -127,18 +121,24 @@ bibtex = '''@software{goswami_rgsaddle,
   doi = {10.5281/zenodo.23652319},
   url = {https://github.com/OmniPotentRPC/rgsaddle}
 }'''
+citation = "Goswami, rgsaddle: band and minimum-mode saddle mechanics (2026)"
+doi = "10.5281/zenodo.23652319"
+key = "rgsaddle"
+label = "rgsaddle"
+own = false
+trigger = "Elastic band stepped with rgsaddle.Band"
 
 [[entries]]
-key = "rgpot"
-label = "rgpot"
-own = false
 always = false
-doi = ""
-citation = "Goswami, rgpot (2026) https://github.com/OmniPotentRPC/rgpot"
-trigger = "Forces and energies evaluated with the cluster potential in rgpot"
 bibtex = '''@software{goswami_rgpot,
   author = {Goswami, Rohit},
   title = {{rgpot}},
   year = {2026},
   url = {https://github.com/OmniPotentRPC/rgpot}
 }'''
+citation = "Goswami, rgpot (2026) https://github.com/OmniPotentRPC/rgpot"
+doi = ""
+key = "rgpot"
+label = "rgpot"
+own = false
+trigger = "Forces and energies evaluated with the cluster potential in rgpot"
