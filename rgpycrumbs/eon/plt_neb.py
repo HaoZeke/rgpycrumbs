@@ -48,7 +48,7 @@ https://realpython.com/python-script-structure/
 # ]
 # [tool.uv.sources]
 # readcon-ops = { git = "https://github.com/lode-org/readcon-ops.git", rev = "d05ab65b4f15b5fe0019cb684e060a3c3e60b948" }
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "0087baca6f20493cdbf922b761abcbd0c9b2ea49" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "e038a3eab53c0c76d271a08cb6ac36de4bfa4ad3" }
 # rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "2dd23af43128115ec9000f3aa1ccaac43eb72b91" }
 # ///
 #
@@ -1621,7 +1621,7 @@ plot_neb = library_plot("neb", plot_neb_from_settings)
 @click.option(
     "--corpus",
     type=click.Path(exists=True, file_okay=False, path_type=Path),
-    help="Read stamped NEB paths from a job readcon.db or a band.con.corpus.",
+    help="Read stamped NEB paths from a readcon-db job or band.con.corpus.",
 )
 @click.option(
     "--trajectory-id",
@@ -1640,7 +1640,7 @@ plot_neb = library_plot("neb", plot_neb_from_settings)
     type=click.Choice(["eon", "traj", "hdf5"]),
     default="eon",
     help=(
-        "'eon' reads readcon.db, stamped paths or legacy tables. 'traj' reads a trajectory "
+        "'eon' reads a job corpus, stamped paths or legacy tables. 'traj' reads a trajectory "
         "(extxyz, or a gpridge band.con / band.con.corpus), 'hdf5' for a "
         "ChemGP file or a gpridge band.h5 written with --full-h5 or by an "
         "older run."

@@ -56,7 +56,7 @@ QUANTITIES = ("mode_eigenvalue", "hbar_omega", "wavenumber")
 
 def read_modes(path: Path) -> tuple[np.ndarray, np.ndarray]:
     """Modes ``(n_atoms, 3, n_modes)`` and spectrum ``(n_modes, 3)``."""
-    from chemparseplot.parse.eon.con_io import read_con_frames  # noqa: PLC0415
+    from chemparseplot.parse.eon.con_io import read_con_frames
 
     frames = read_con_frames(path)
     if not frames:
@@ -128,7 +128,7 @@ class ModeMaps:
 
 def modes_tensormap(modes: np.ndarray, spectrum: np.ndarray) -> ModeMaps:
     """Construct two native maps with matching mode labels."""
-    from metatensor import Labels, TensorBlock, TensorMap  # noqa: PLC0415
+    from metatensor import Labels, TensorBlock, TensorMap
 
     modes = np.asarray(modes, dtype=np.float64)
     spectrum = np.asarray(spectrum, dtype=np.float64)

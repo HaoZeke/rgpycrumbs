@@ -20,12 +20,9 @@ does not invert the histogram. It loads that grid and calls
 #   "chemparseplot[neb,plot]",
 #   "rgpycrumbs",
 # ]
-# [tool.uv.sources.chemparseplot]
-# git = "https://github.com/HaoZeke/chemparseplot"
-# rev = "0087baca6f20493cdbf922b761abcbd0c9b2ea49"
-# [tool.uv.sources.rgpycrumbs]
-# git = "https://github.com/HaoZeke/rgpycrumbs"
-# rev = "5abfb5748974ea482f675284f85f0230e41cf7ac"
+# [tool.uv.sources]
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "0087baca6f20493cdbf922b761abcbd0c9b2ea49" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "5abfb5748974ea482f675284f85f0230e41cf7ac" }
 # ///
 
 from __future__ import annotations
