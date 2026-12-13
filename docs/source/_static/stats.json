@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-13T16:42:41Z",
+  "updated_utc": "2026-12-13T17:06:59Z",
   "project": {
     "name": "rgpycrumbs",
     "slug": "rgpycrumbs",
@@ -19,7 +19,7 @@
       "last_month": 817,
       "downloads": 8805,
       "status": "ok",
-      "fetched_at": "2026-12-13T16:42:41Z"
+      "fetched_at": "2026-12-13T17:06:59Z"
     }
   },
   "conda_forge": {
@@ -33,7 +33,7 @@
         "noarch"
       ],
       "status": "ok",
-      "fetched_at": "2026-12-13T16:42:41Z"
+      "fetched_at": "2026-12-13T17:06:59Z"
     }
   },
   "npm": {},
@@ -50,7 +50,7 @@
     "release_downloads": 112,
     "contributors": 2,
     "status": "ok",
-    "fetched_at": "2026-12-13T16:42:41Z"
+    "fetched_at": "2026-12-13T17:06:59Z"
   },
   "scholarly": {
     "works": [
@@ -63,7 +63,7 @@
         "openalex_citations": 0,
         "citations": 0,
         "status": "ok",
-        "fetched_at": "2026-12-13T16:42:41Z"
+        "fetched_at": "2026-12-13T17:06:59Z"
       }
     ],
     "zenodo": [
@@ -72,17 +72,17 @@
         "doi": "10.5281/zenodo.18529798",
         "label": "Zenodo Concept Archive",
         "note": "all versions",
-        "unique_downloads": 0,
-        "unique_views": 0,
-        "status": "cached",
-        "fetched_at": "2026-12-13T16:42:41Z"
+        "unique_downloads": 45,
+        "unique_views": 745,
+        "status": "ok",
+        "fetched_at": "2026-12-13T17:06:59Z"
       }
     ],
     "total_citations": 0,
-    "zenodo_downloads": 0,
-    "zenodo_views": 0,
+    "zenodo_downloads": 45,
+    "zenodo_views": 745,
     "status": "ok",
-    "fetched_at": "2026-12-13T16:42:41Z"
+    "fetched_at": "2026-12-13T17:06:59Z"
   },
   "antics": {
     "mode": "dashboard",
@@ -96,22 +96,22 @@
     "top_sources": [],
     "top_countries": [],
     "status": "ok",
-    "fetched_at": "2026-12-13T16:42:41Z"
+    "fetched_at": "2026-12-13T17:06:59Z"
   },
   "ecosystems": [],
   "totals": {
-    "all_downloads": 11244,
+    "all_downloads": 11289,
     "crates_downloads": 0,
     "pypi_downloads": 8805,
     "conda_forge_downloads": 2327,
     "github_release_downloads": 112,
-    "zenodo_downloads": 0,
+    "zenodo_downloads": 45,
     "citations": 0
   },
   "history": [
     {
       "date": "2026-12-13",
-      "all_downloads": 11244,
+      "all_downloads": 11289,
       "crates_downloads": 0,
       "pypi_downloads": 8805,
       "conda_forge_downloads": 2327,

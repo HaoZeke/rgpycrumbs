@@ -17,7 +17,7 @@ snapshot (including longitudinal history): [[https://rgpycrumbs.rgoswami.me/_sta
    .. grid-item-card:: Total Downloads
       :text-align: center
 
-      **11,244**
+      **11,289**
 
       PyPI + conda-forge + GitHub + Zenodo
 
@@ -63,7 +63,7 @@ snapshot (including longitudinal history): [[https://rgpycrumbs.rgoswami.me/_sta
 | Source | Identifier | Citations / Downloads | Views / Notes |
 |--------+------------+-----------------------+---------------|
 | rgpycrumbs (Zenodo) | [[https://doi.org/10.5281/zenodo.18529798][doi:10.5281/zenodo.18529798]] | 0 (Crossref) / 0 (OpenAlex) | paper |
-| Zenodo Concept Archive | [[https://doi.org/10.5281/zenodo.18529798][doi:10.5281/zenodo.18529798]] | 0 unique downloads | 0 unique views all versions |
+| Zenodo Concept Archive | [[https://doi.org/10.5281/zenodo.18529798][doi:10.5281/zenodo.18529798]] | 45 unique downloads | 745 unique views all versions |
 
 * Documentation Traffic
 
@@ -73,4 +73,4 @@ Documentation pages on =rgpycrumbs.rgoswami.me= use cookieless, privacy-respecti
 
 This page and =docs/source/_static/stats.json= are regenerated automatically
 each week by =.github/workflows/update_stats.yml= using =TurtleTech-ehf/meerkat=.
-Last updated: *2026-12-13T16:42:41Z*.
+Last updated: *2026-12-13T17:06:59Z*.
