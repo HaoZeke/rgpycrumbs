@@ -21,8 +21,8 @@ Two carbon-carbon bonds form along the path.
 Each dot corresponds to a molecular structure.
 
 00:00:37.500 --> 00:00:45.000
-The search climbs 1.306 eV above the start.
-The saddle lies only 0.112 eV above it.
+Above the reactant minimum, the search
+peaks at 1.306 eV. The saddle is at 0.112 eV.
 
 00:00:45.000 --> 00:00:52.500
 The solvers use 93 and 13 force calls.

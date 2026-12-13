@@ -100,7 +100,7 @@ Use ~rgpycrumbs eon plt-neb~. [[https://huggingface.co/datasets/HaoZeke/plot-doc
 
 * How high is the saddle?
 
-The highest energy on the dimer search is 1.306 eV above the start. The saddle itself is only 0.112 eV above it. The last step has negative curvature. The large peak records a step taken by the optimizer.
+The highest energy on the dimer search is 1.306 eV above the reactant minimum. The saddle itself is only 0.112 eV above it. The last step has negative curvature. The large peak records a step taken by the optimizer.
 
 #+begin_export rst
 .. figure:: /_figures/atlas/saddle-web.png
