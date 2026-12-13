@@ -14,6 +14,17 @@ def _stamped(path):
     return con_io.read_first_frame(path).metadata.get("neb_bead") is not None
 
 
+def _job_corpus():
+    """Let the parser discover jobs while keeping table-only readers usable."""
+    try:
+        from chemparseplot.parse.eon.con_io import find_job_corpus
+    except ModuleNotFoundError as error:
+        if error.name != "chemparseplot.parse.eon.con_io":
+            raise
+        return None
+    return find_job_corpus()
+
+
 def _source(settings):
     corpus = settings.get("corpus")
     source = settings["source"]
@@ -39,8 +50,10 @@ def _source(settings):
     pattern = settings["input_path_pattern"]
     default = pattern == "neb_path_*.con"
     con = settings.get("con_file")
-    if con is None and default and Path("readcon.db").is_dir():
-        return Path("readcon.db")
+    if con is None and default:
+        corpus = _job_corpus()
+        if corpus is not None:
+            return corpus
     from chemparseplot.parse.file_ import find_file_paths
 
     paths = find_file_paths(str(pattern))

@@ -13,7 +13,7 @@ generated from NEB calculations. It can plot:
 
 2.  **2D Reaction Landscapes:** Plots the path on a 2D coordinate system
     defined by the Root Mean Square Deviation (RMSD) from the reactant
-    and product structures. Stamped bands use readcon-ops with atom IDs.
+    and product structures. Stamped bands use atom IDs and preserve periodic images.
     Permutation matching uses the optional 'ira_mod' library.
     It can also interpolate and display the 2D energy/eigenvalue surface.
 
@@ -1639,7 +1639,7 @@ plot_neb = library_plot("neb", plot_neb_from_settings)
     "--alignment",
     type=click.Choice(["ids", "ira"]),
     default="ids",
-    help="For stamped bands use readcon-ops by atom id, or match permutations with IRA.",
+    help="For stamped bands use atom IDs, or match permutations with IRA.",
 )
 @click.option(
     "--source",
