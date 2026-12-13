@@ -5,7 +5,7 @@
 # Metadata first, including the heading
 #+begin_export rst
 :description: Use rgpycrumbs to fit potential energy surfaces, analyse chemical structures and run scientific Python tools for reaction paths and atomistic simulations.
-:cover: https://rgpycrumbs.rgoswami.me/_images/pycrumbs_logo.webp
+:cover: https://rgpycrumbs.rgoswami.me/_images/reaction-web.png
 
 ==============
 ``rgpycrumbs``
@@ -14,8 +14,18 @@
 :Author: `Rohit Goswami <https://rgoswami.me>`_
 #+end_export
 
-# Copied over by sphinx-build
-file:../../branding/logo/pycrumbs_logo.webp
+Follow two forming bonds in a Diels–Alder reaction. Match each structure
+to its energy on the path, or take the same data into a Python notebook.
+
+#+begin_export rst
+.. figure:: /_figures/atlas/reaction-web.png
+   :alt: Four Diels–Alder energy profiles accompany the structure of the cycloaddition and its two forming bonds.
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/reaction.pdf
+
+:doc:`Reproduce the barrier <tutorials/first-project>` ·
+:doc:`Plot the band <tutorials/neb-visualization>` ·
+:doc:`Explore ten molecular landscapes <tutorials/molecular-atlas>`
+#+end_export
 
 * Overview
 
@@ -89,6 +99,7 @@ digraph G {
 
      quickstart
      tutorials/first-project
+     tutorials/molecular-atlas
      tutorials/figure-gallery
      tutorials/neb-visualization
      tutorials/saddle-search-visualization

@@ -7,8 +7,25 @@ Quickstart
 ==========
 #+end_export
 
-This page walks through the main features of ~rgpycrumbs~ with minimal
-examples.
+The analytic Müller–Brown potential makes a useful first plot. It needs no
+simulation files. From the repository root, render the four branches that
+leave its two saddles.
+
+#+begin_src bash
+uv run --script examples/plot_atlas/render.py --scene potential
+#+end_src
+
+#+begin_export rst
+.. figure:: /_figures/atlas/potential-web.png
+   :alt: Two orange saddle points connected to three minima by four gradient descent curves.
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/potential.pdf
+
+   Open output/potential.pdf to inspect the contours and the four descent paths.
+#+end_export
+
+For a path from an actual calculation, follow the
+@@rst::doc:`Diels–Alder example <tutorials/first-project>`@@.
+The sections below cover installation, fitting surfaces and plotting jobs.
 
 #+begin_export rst
 .. mermaid::
