@@ -32,6 +32,9 @@ jobs:
       - name: Draw two rings and track a centre across their junction
         run: uv run --script scripts/check_ring_commands.py
 
+      - name: Compare an NEB atlas with the measured path
+        run: uv run --script scripts/check_neb_atlas.py
+
       - name: Test CLI registration
         run: |
           uv run --extra test python3 -c "
