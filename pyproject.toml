@@ -60,6 +60,13 @@ Documentation = "https://rgpycrumbs.rgoswami.me"
 Issues        = "https://github.com/HaoZeke/rgpycrumbs/issues"
 Source        = "https://github.com/HaoZeke/rgpycrumbs"
 
+[tool.uv]
+cache-keys = [
+  { file = "pyproject.toml" },
+  { file = ".git_archival.txt" },
+  { git = { commit = true, tags = true } },
+]
+
 [tool.hatch.version]
 source = "vcs"
 
