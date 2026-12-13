@@ -341,3 +341,146 @@ class TestParallelRMSD:
         assert rmsd[0] == 0.0
         assert np.all(rmsd >= 0.0)
         assert rmsd.shape == (6,)
+
+    def test_ira_cannot_overestimate_fixed_order_kabsch_rmsd(self):
+        """Guard against L_inf IRA permutations inflating L2 RMSD over fixed order."""
+        from ase.build import minimize_rotation_and_translation
+
+        ref = Atoms(
+            numbers=[14, 14, 14, 7, 7, 7, 7],
+            positions=[
+                [7.0, 7.0, 7.0],
+                [8.7, 7.0, 7.0],
+                [7.85, 8.5, 7.0],
+                [7.85, 6.2, 7.0],
+                [6.6, 8.2, 7.0],
+                [9.1, 8.2, 7.0],
+                [7.85, 7.5, 8.5],
+            ],
+        )
+        prod = Atoms(
+            numbers=[14, 14, 14, 7, 7, 7, 7],
+            positions=[
+                [7.1, 6.9, 7.05],
+                [8.55, 7.1, 6.95],
+                [7.9, 8.4, 7.0],
+                [7.85, 6.35, 6.9],
+                [6.7, 8.2, 7.1],
+                [10.6, 9.4, 8.0],
+                [11.4, 10.0, 8.5],
+            ],
+        )
+
+        # Compute exact fixed-order Kabsch RMSD baseline
+        kabsch_copy = prod.copy()
+        minimize_rotation_and_translation(ref, kabsch_copy)
+        fixed_rmsd = float(
+            np.sqrt(np.mean(np.sum((ref.positions - kabsch_copy.positions) ** 2, axis=1)))
+        )
+
+        # Mock an IRA call that swaps core and dissociated N atoms (bad L2 perm)
+        mock_ira_mod = MagicMock()
+        mock_ira_instance = MagicMock()
+        mock_ira_mod.IRA.return_value = mock_ira_instance
+        mock_ira_instance.match.return_value = (
+            np.eye(3),
+            np.zeros(3),
+            np.array([0, 1, 2, 5, 4, 3, 6]),
+            2.7021,
+        )
+
+        with patch("rgpycrumbs.geom.api.alignment.ira_mod", mock_ira_mod):
+            rmsd_vals = calculate_rmsd_from_ref(
+                [ref, prod], ira_instance=mock_ira_instance, ref_atom=ref, ira_kmax=14.0
+            )
+
+        assert rmsd_vals[0] == 0.0
+        assert rmsd_vals[1] <= fixed_rmsd + 1e-12
+
+    @requires_ira
+    def test_dissociated_si3n4_ira_matches_brute_force_kabsch(self):
+        """Real ira_mod on a dissociated Si3N4 -> Si3N2 + N2 pair must not exceed Kabsch."""
+        from ase.build import minimize_rotation_and_translation
+
+        ref = Atoms(
+            numbers=[14, 14, 14, 7, 7, 7, 7],
+            positions=[
+                [7.0, 7.0, 7.0],
+                [8.7, 7.0, 7.0],
+                [7.85, 8.5, 7.0],
+                [7.85, 6.2, 7.0],
+                [6.6, 8.2, 7.0],
+                [9.1, 8.2, 7.0],
+                [7.85, 7.5, 8.5],
+            ],
+            cell=[14.0, 14.0, 14.0],
+            pbc=[True, True, True],
+        )
+        prod = Atoms(
+            numbers=[14, 14, 14, 7, 7, 7, 7],
+            positions=[
+                [7.1, 6.9, 7.05],
+                [8.55, 7.1, 6.95],
+                [7.9, 8.4, 7.0],
+                [7.85, 6.35, 6.9],
+                [6.7, 8.2, 7.1],
+                [10.6, 9.4, 8.0],
+                [11.4, 10.0, 8.5],
+            ],
+            cell=[14.0, 14.0, 14.0],
+            pbc=[True, True, True],
+        )
+
+        # Fixed-order Kabsch baseline
+        cand = prod.copy()
+        minimize_rotation_and_translation(ref, cand)
+        fixed_rmsd = float(
+            np.sqrt(np.mean(np.sum((ref.positions - cand.positions) ** 2, axis=1)))
+        )
+
+        # Confirm raw ira_mod overestimates L2 RMSD on this dissociated cluster
+        ira_instance = ira_mod.IRA()
+        rot, trans, perm, _ = ira_instance.match(
+            len(ref),
+            ref.get_atomic_numbers(),
+            ref.get_positions(),
+            len(prod),
+            prod.get_atomic_numbers(),
+            prod.get_positions(),
+            14.0,
+        )
+        raw_aligned = ((prod.get_positions() @ rot.T) + trans)[perm]
+        raw_ira_rmsd = float(
+            np.sqrt(np.mean(np.sum((ref.positions - raw_aligned) ** 2, axis=1)))
+        )
+        assert raw_ira_rmsd > fixed_rmsd + 0.15
+
+        # Guarded calculate_rmsd_from_ref must eliminate the overestimate
+        rmsd_vals = calculate_rmsd_from_ref(
+            [ref, prod], ira_instance=ira_instance, ref_atom=ref, ira_kmax=14.0
+        )
+        assert rmsd_vals[0] == 0.0
+        assert rmsd_vals[1] <= fixed_rmsd + 1e-12
+        assert rmsd_vals[1] < raw_ira_rmsd - 0.15
+
+    def test_geom_ira_calculate_rmsd_applies_rotation_transpose(self):
+        """rgpycrumbs.geom.ira.calculate_rmsd must use R^T for row vectors."""
+        import importlib
+        import sys
+
+        ref = Atoms("H2O", positions=[[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 2.0, 0.0]])
+        # 90 deg rotation around z: R maps (x, y, z) -> (-y, x, z)
+        rot_90z = np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
+        # mobile has positions = ref @ R (so mobile @ R^T = ref)
+        mobile = Atoms("H2O", positions=ref.positions @ rot_90z)
+
+        mock_ira_mod = MagicMock()
+        mock_instance = MagicMock()
+        mock_instance.match.return_value = (rot_90z, np.zeros(3), np.array([0, 1, 2]), 0.0)
+        mock_ira_mod.IRA.return_value = mock_instance
+
+        with patch.dict(sys.modules, {"ira_mod": mock_ira_mod}):
+            sys.modules.pop("rgpycrumbs.geom.ira", None)
+            ira_helper = importlib.import_module("rgpycrumbs.geom.ira")
+            rmsd = ira_helper.calculate_rmsd(ref, mobile)
+            assert np.isclose(rmsd, 0.0, atol=1e-12)

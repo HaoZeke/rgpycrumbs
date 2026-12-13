@@ -79,7 +79,9 @@ def calculate_rmsd(atm1, atm2, k_factor=2.8):
     """
     ira_comp = do_ira(atm1, atm2, k_factor)
     atm2_coords_permuted = atm2.get_positions()[ira_comp.perm]
-    atm2_coords_transformed = np.dot(atm2_coords_permuted, ira_comp.rot) + ira_comp.trans
+    atm2_coords_transformed = (
+        np.dot(atm2_coords_permuted, ira_comp.rot.T) + ira_comp.trans
+    )
     n_atoms = len(atm1.get_positions())
     squared_distances = np.sum(
         (atm1.get_positions() - atm2_coords_transformed) ** 2, axis=1
