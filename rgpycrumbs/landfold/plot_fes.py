@@ -22,7 +22,7 @@ does not invert the histogram. It loads that grid and calls
 # ]
 # [tool.uv.sources]
 # chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "ea00cdbec4a2fbed93372b6a4cd5bd2e52728919" }
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "05be1ece393cd5f80e5ff72f7de1281888d2fa34" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "0eb0a3b6e061d10ccacab706ffa342a006566c54" }
 # ///
 
 from __future__ import annotations
