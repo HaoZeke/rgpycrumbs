@@ -1,5 +1,6 @@
 import jax.numpy as jnp
 
+from rgpycrumbs import please_cite
 from rgpycrumbs.surfaces._hyperparameters import (
     covariance_roundoff_factor,
     covariance_roundoff_jitter,
@@ -149,6 +150,7 @@ class BaseSurface:
         if length_scale is not None:
             length_scale = jnp.asarray(length_scale, dtype=self.x_obs.dtype)
         self._fit(smoothing, length_scale, optimize)
+        please_cite()
         self._solve()
 
     def _fit(self, smoothing, length_scale, optimize):
@@ -276,6 +278,7 @@ class BaseGradientSurface:
         if length_scale is not None:
             length_scale = jnp.asarray(length_scale, dtype=self.x.dtype)
         self._fit(smoothing, length_scale, optimize)
+        please_cite()
         self._solve()
 
     def _fit(self, smoothing, length_scale, optimize):

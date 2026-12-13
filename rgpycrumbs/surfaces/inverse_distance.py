@@ -2,6 +2,8 @@
 
 import numpy as np
 
+from rgpycrumbs import please_cite
+
 
 class InverseDistanceSurface:
     """Shepard interpolation with inverse squared Euclidean distances.
@@ -50,4 +52,5 @@ class InverseDistanceSurface:
             weights = np.square(distances, out=distances)
             weights /= weights.sum(axis=1, keepdims=True)
             out[start : start + len(block)] = weights @ self.y
+        please_cite("inverse_distance")
         return np.clip(out, self.y.min(), self.y.max(), out=out)
