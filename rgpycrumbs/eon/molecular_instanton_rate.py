@@ -216,15 +216,23 @@ def export_observed_ring(
     template = atoms.copy()
 
     def frames():
+        ids = None
         for i in range(p):
             template.positions = xyz[i].reshape(-1, 3)
             frame = readcon.ConFrame.from_ase(template)
-            ids = [a.atom_id for a in frame.atoms]
-            # CON rows are grouped by species. Observations use input atom order.
-            if sorted(ids) != list(range(len(template))):
+            source_ids = [atom.atom_id for atom in frame.atoms]
+            if sorted(source_ids) != list(range(len(template))):
                 raise ValueError("the CON frame must retain the input atom indices")
-            if not np.array_equal(frame.xyz, template.positions[ids]):
+            if not np.array_equal(frame.xyz, template.positions[source_ids]):
                 raise ValueError("the CON frame and measured atom positions disagree")
+            if ids is None:
+                # The writer groups species even if the constructor keeps ASE
+                # order. Determine that permutation once for this composition.
+                record = readcon.write_con_string([frame])
+                stored = readcon.read_con_string(record)[0]
+                ids = [atom.atom_id for atom in stored.atoms]
+                if sorted(ids) != sorted(source_ids):
+                    raise ValueError("CON serialization changed the atom identifiers")
             frame.metadata = {
                 **frame.metadata,
                 "frame_index": i,
