@@ -208,6 +208,8 @@ def seed_dimers_from_peaks(
 ) -> tuple[list[Path], list[PeakSeed]]:
     """Write one eOn dimer saddle-search seed dir per interior NEB peak.
 
+    .. versionadded:: 1.8.0
+
     Parameters
     ----------
     neb_con:
@@ -232,8 +234,6 @@ def seed_dimers_from_peaks(
     -------
     seed_dirs, summary:
         List of created seed directories and a list of :class:`PeakSeed`.
-
-    .. versionadded:: 1.8.0
     """
     neb_con = Path(neb_con)
     out_dir = Path(out_dir)

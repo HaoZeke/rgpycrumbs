@@ -61,6 +61,9 @@ DEFAULT_TARGET_COORDS = """
 def parse_target_coords(text_block: str) -> np.ndarray:
     """Parse multiline string of target coordinates.
 
+    .. versionchanged:: 1.14.0
+       Text without a valid line gives shape ``(0, 3)`` instead of ``(0,)``.
+
     Parameters
     ----------
     text_block
@@ -70,9 +73,6 @@ def parse_target_coords(text_block: str) -> np.ndarray:
     -------
     np.ndarray
         Array of shape (n, 3) with target coordinates
-
-    .. versionchanged:: 1.14.0
-       Text without a valid line gives shape ``(0, 3)`` instead of ``(0,)``.
     """
     coords = []
     lines = text_block.strip().split("\n")

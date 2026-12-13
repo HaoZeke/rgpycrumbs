@@ -31,6 +31,11 @@ def write_eon_config(
     :func:`eon_schema.config.unknown_ini_keys` (pot-specific sections such as
     ``SocketNWChemPot`` are not flagged).
 
+    .. versionadded:: 0.1.0
+
+    .. versionchanged:: 1.9.x
+        Implemented with eon-schema; added *validate*.
+
     Parameters
     ----------
     path:
@@ -45,10 +50,6 @@ def write_eon_config(
     -------
     pathlib.Path
         Path to the written ``config.ini``.
-
-    .. versionadded:: 0.1.0
-    .. versionchanged:: 1.9.x
-        Implemented with eon-schema; added *validate*.
     """
     try:
         from eon_schema.config import unknown_ini_keys, write_ini

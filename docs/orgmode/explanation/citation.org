@@ -69,4 +69,4 @@ cite:[bigiMetatensorMetatomicFoundational2026]
 
 - [[file:../tutorials/module-atlas.org][Python module guide]]
 - [[file:../tutorials/molecular-atlas.org][Molecular landscapes]]
-- [[file:dev/lazy_imports.org][Lazy Import Pattern]]
+- [[file:../dev/lazy_imports.org][Lazy Import Pattern]]
