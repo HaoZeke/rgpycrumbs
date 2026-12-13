@@ -74,7 +74,8 @@ source = "vcs"
 line-length    = 90
 target-version = "py310"
 [tool.ruff.lint]
-allowed-confusables = [ "K", "X", "Y", "A", "B" ]
+# Scientific labels use the mathematical minus and the en dash for atom pairs.
+allowed-confusables = [ "K", "X", "Y", "A", "B", "−", "–" ]
 extend-ignore = [
   "N806",   # Allow Uppercase variables in functions (for Math/Matrices)
   "FBT002", # Allow boolean positional defaults (if you prefer them)
@@ -146,6 +147,13 @@ known-first-party = [ "rgpycrumbs" ]
 ban-relative-imports = "all"
 
 [tool.ruff.lint.per-file-ignores]
+# CLI help must work without the optional numerical and rendering backends.
+"rgpycrumbs/chemgp/lj_band.py" = [ "PLC0415" ]
+"rgpycrumbs/eon/modes_tensormap.py" = [ "PLC0415" ]
+"rgpycrumbs/eon/neb_records.py" = [ "PLC0415" ]
+"rgpycrumbs/landfold/plot_*.py" = [ "PLC0415" ]
+"rgpycrumbs/plumed/direct_reconstruction.py" = [ "PLC0415" ]
+"rgpycrumbs/xts/saddle/cuh2.py" = [ "PLC0415" ]
 # Meerkat supplies the registry signature and the literal BibTeX entries.
 "rgpycrumbs/_citations.py" = [ "PLW0603" ]
 # Tests can use magic values, assertions, and local/unused relative imports

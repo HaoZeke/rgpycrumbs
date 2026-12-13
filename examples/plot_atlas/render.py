@@ -48,7 +48,7 @@ DPI = 120
 FFMPEG = ["ffmpeg", "-nostdin", "-loglevel", "error", "-y"]
 
 
-def credits(data, t, dpi, progress):
+def _credits(_data, _t, dpi, progress):
     """Credit sources of the adapted teaching data on screen as well as in print."""
     page = Page(10, "Molecular landscapes", "rgoswami.me", dpi, progress=progress)
     page.text(0.5, 0.666, "Molecular landscapes", 57, family=SERIF, ha="center")
@@ -82,7 +82,7 @@ def credits(data, t, dpi, progress):
 
 def render_clip(scene, data, dest, number):
     """Send uncompressed frames directly to the video encoder."""
-    count = (8 if scene is credits else 12) * FRAMES_PER_BEAT
+    count = (8 if scene is _credits else 12) * FRAMES_PER_BEAT
     command = [
         *FFMPEG,
         "-f",
@@ -116,10 +116,10 @@ def render_clip(scene, data, dest, number):
         str(FPS * 2),
         str(dest),
     ]
-    with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
+    with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:  # noqa: S603
         for index in range(count):
             position = index / (count - 1)
-            progress = None if scene is credits else (number + position) / len(SCENES)
+            progress = None if scene is _credits else (number + position) / len(SCENES)
             page = scene(data, position, DPI, progress)
             encoder.stdin.write(page.draw().data)
             page.fig.clear()
@@ -132,10 +132,10 @@ def render_clip(scene, data, dest, number):
 def render(job):
     """Render a scene at print resolution and optionally encode its motion."""
     number, args, folder = job
-    scene = (SCENES + (credits,))[number]
+    scene = (*SCENES, _credits)[number]
     print(f"Rendering {scene.__name__}", flush=True)
     data = Inputs(args.landfold, args.chemparseplot, args.pentamer)
-    if scene is not credits:
+    if scene is not _credits:
         target = args.output / scene.__name__
         page = scene(data, POSTERS[number], DPI, None)
         page.draw()
@@ -152,7 +152,7 @@ def assemble(folder, output):
     parts = "".join(f"file '{i:02d}.mp4'\n" for i in range(len(SCENES) + 1))
     (folder / "clips.txt").write_text(parts, encoding="utf-8")
     score(folder / "score.wav")
-    subprocess.run(
+    subprocess.run(  # noqa: S603
         [
             *FFMPEG,
             "-f",
