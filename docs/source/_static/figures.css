@@ -1,4 +1,58 @@
-/* Keep the copyable commands and their illustrations aligned at narrow widths. */
+/* System fonts cover offline reading and the characters outside the Latin face. */
+@font-face {
+    font-family: "Atkinson Hyperlegible Next";
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url("https://cdn.jsdelivr.net/fontsource/fonts/atkinson-hyperlegible-next:vf@5.3.1/latin-wght-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Atkinson Hyperlegible Next";
+    font-style: italic;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url("https://cdn.jsdelivr.net/fontsource/fonts/atkinson-hyperlegible-next:vf@5.3.1/latin-wght-italic.woff2") format("woff2");
+}
+html {
+    --sy-f-sys: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui;
+    --sy-f-text: var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+    --sy-f-heading: var(--sy-f-text);
+    --font-sans: var(--sy-f-text);
+    scroll-padding-block-start: 5rem;
+}
+body, button, input, select {
+    font-family: var(--sy-f-text);
+}
+.sy-main, article, article .sd-card, article .sd-col {
+    min-width: 0;
+}
+article.yue {
+    font-size: clamp(1.0625rem, 1rem + 0.18vw, 1.125rem);
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+article.yue h1 {
+    font-size: clamp(1.85rem, 1.35rem + 1.8vw, 2.5rem);
+    line-height: 1.18;
+}
+article.yue h2 {
+    font-size: clamp(1.48rem, 1.2rem + 1vw, 1.875rem);
+    line-height: 1.24;
+}
+article.yue p, article.yue li {
+    line-height: 1.65;
+}
+article.yue p a {
+    text-underline-offset: .16em;
+}
+article :is(pre, .highlight, .math, .table-wrapper) {
+    max-width: 100%;
+    overflow-x: auto;
+}
+article .highlight pre {
+    font-size: .9375rem;
+    line-height: 1.55;
+}
 article figure {
     max-width: 100%;
     margin: 1.6rem auto;
@@ -10,14 +64,20 @@ article video {
     max-width: 100%;
     height: auto;
     margin-inline: auto;
-    border-radius: 0.42rem;
+    border-radius: .45rem;
+}
+article video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #051b21;
 }
 article figure figcaption {
-    margin: 0.75rem auto;
+    margin: .75rem auto;
     max-width: 66ch;
     line-height: 1.55;
-    font-size: 0.94rem;
+    font-size: 1rem;
 }
+:focus-visible,
 article a:focus-visible img {
     outline: 3px solid currentColor;
     outline-offset: 3px;
@@ -28,5 +88,12 @@ article a:focus-visible img {
     }
     article .sd-card-text {
         overflow-wrap: anywhere;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
     }
 }
