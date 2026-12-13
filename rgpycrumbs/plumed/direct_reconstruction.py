@@ -3,7 +3,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["click>=8.1", "pandas", "numpy", "matplotlib>=3.8.2", "chemparseplot[plot]"]
 # [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "534228d1761cad64d51043480c5fd8ffe3fb758f" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "ea00cdbec4a2fbed93372b6a4cd5bd2e52728919" }
 # ///
 """Plot a direct sum of axis-aligned PLUMED Gaussian hills."""
 
