@@ -1623,6 +1623,7 @@ plot_neb = library_plot("neb", plot_neb_from_settings)
         [
             "grid",
             "rbf",
+            "idw",
             "grad_matern",
             "grad_imq",
             "grad_imq_ny",

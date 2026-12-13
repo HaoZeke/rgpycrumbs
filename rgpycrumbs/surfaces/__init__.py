@@ -16,6 +16,7 @@ _LAZY_IMPORTS = {
     "GradientRQ": "gradient_rq",
     "GradientSE": "gradient_se",
     "NystromGradientIMQ": "gradient_nystrom",
+    "InverseDistanceSurface": "inverse_distance",
     # standard (requires jax)
     "FastIMQ": "standard",
     "FastMatern": "standard",
@@ -62,6 +63,7 @@ __all__ = [
     "GradientMatern",
     "GradientRQ",
     "GradientSE",
+    "InverseDistanceSurface",
     "NystromGradientIMQ",
     "_imq_kernel_matrix",
     "_matern_kernel_matrix",
@@ -107,6 +109,7 @@ def get_surface_model(name):
         "imq": "FastIMQ",
         "tps": "FastTPS",
         "rbf": "FastTPS",
+        "idw": "InverseDistanceSurface",
     }
     class_name = _models.get(name, "GradientMatern")
     return __getattr__(class_name)

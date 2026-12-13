@@ -239,7 +239,7 @@ plot_saddle = library_plot("saddle", plot_saddle_from_settings)
 )
 @click.option(
     "--surface-type",
-    type=click.Choice(["grad_matern", "grad_imq", "rbf"]),
+    type=click.Choice(["grad_matern", "grad_imq", "rbf", "idw"]),
     default="grad_matern",
     help="Surface fitting method for landscape plot.",
 )
