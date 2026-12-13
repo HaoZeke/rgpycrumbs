@@ -36,7 +36,7 @@ inspects and clears the cache.
 #   "vesin>=0.6",
 # ]
 # [tool.uv.sources]
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "a93b354e5fcd079f962bb60495d15703d8d16ec2" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "05df76569fb1f017d205172fa77b1311371d66e9" }
 # ///
 
 from __future__ import annotations
