@@ -1,5 +1,13 @@
 # rgpycrumbs
 
+Where does the bicyclobutane ring open? Follow twenty images across
+a two-dimensional energy map. The diamond marks the highest image.
+The star is an independent reference structure.
+
+[![Image 8 and the mlFSM reference lie at the bend in the bicyclobutane path. The strip shows both structures alongside the reactant and product.](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/c455351b1a0e42cc9cf0674a5226416b7066dbf7/methods/bicyclobutane-web.png)](https://rgpycrumbs.rgoswami.me/bicyclobutane.html)
+
+[Turn the molecule](https://rgpycrumbs.rgoswami.me/bicyclobutane.html) · [Print the plate](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/c455351b1a0e42cc9cf0674a5226416b7066dbf7/methods/bicyclobutane.pdf) · [Run a calculation with uv](https://rgpycrumbs.rgoswami.me/tutorials/neb-corpus.html) · [Reproduce three MethodsX paths](https://rgpycrumbs.rgoswami.me/tutorials/neb-examples.html)
+
 Follow two forming bonds along a Diels–Alder reaction. The four curves come
 from successive elastic bands. Each dot on the last curve has a corresponding
 molecular structure.
@@ -180,7 +188,8 @@ It needs no surface fit.
   For a two-dimensional view, the [NEB tutorial](https://rgpycrumbs.rgoswami.me/tutorials/neb-visualization.html) compares the interpolants,
   the extent of the measurements and the evolution of the band. With
   `--surface-type idw`, the estimated energy lies between the measured
-  extremes. Use `--support-radius` to fade the surface away from the band.
+  extremes. Gaussian process maps show the full extrapolation with
+  contours of relative variance.
 
 - Splitting `.con` files (`con-splitter`)
 
