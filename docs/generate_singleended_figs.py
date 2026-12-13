@@ -3,7 +3,7 @@
 
 The input is the eOn ethane data in ``docs/orgmode/tutorials/data/ethane/``,
 which ``docs/generate_singleended_data.py`` computes. Each command below is
-printed in its tutorial page. The images go to ``docs/source/_static/tutorial/``.
+printed in its tutorial page. The images go to ``docs/generated/tutorial/``.
 
 Run as: pixi run -e fragments python docs/generate_singleended_figs.py
 """
@@ -23,7 +23,7 @@ LANDSCAPE = (
     "--plot-type landscape --surface-type grad_matern --project-path --support-radius 0.06 "
     "--plot-structures endpoints"
 )
-OUT_DIR = DOCS / "source" / "_static" / "tutorial"
+OUT_DIR = DOCS / "generated" / "tutorial"
 PAGES = {
     "saddle-search-visualization.org": [
         f"{SADDLE} --plot-type profile -o saddle_profile.png",
@@ -32,7 +32,7 @@ PAGES = {
     ],
     "minimization-visualization.org": [
         f"{MIN} --plot-type profile -o min_profile.png",
-        f"{MIN} {LANDSCAPE} -o min_landscape.png",
+        f"{MIN} {LANDSCAPE.replace('grad_matern', 'idw')} -o min_landscape.png",
         f"{MIN} --plot-type convergence -o min_convergence.png",
     ],
 }

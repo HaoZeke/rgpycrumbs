@@ -68,7 +68,7 @@ The run ends in the staggered minimum, with a torsion of 60.0 degrees and an ene
 
 #+begin_src bash
 rgpycrumbs eon plt-min --job-dir data/ethane/minimization --prefix minimization.con \
-  --label ethane --plot-type landscape --surface-type grad_matern --project-path \
+  --label ethane --plot-type landscape --surface-type idw --project-path \
   --support-radius 0.06 --plot-structures endpoints -o min_landscape.png
 #+end_src
 
@@ -81,11 +81,13 @@ The landscape places each frame by its root mean square deviation (RMSD) from th
 The =--project-path= flag turns these two distances into progress /s/ along the line from the start to the final structure and deviation /d/ from that line.
 The =--plot-structures endpoints= option draws the start and the final structure under the map.
 
-The path stays within 0.005 Å of /d/ = 0, so the minimization follows the straight line between its end points.
+In this projection the path stays within 0.005 Å of /d/ = 0.
+A nearly straight line here need not mean that the atoms moved in straight lines.
 The frames bunch up along /s/, with gaps at the large steps of iterations 3, 6 and 14.
 
-The background is a fitted surface, by default a Gaussian process (GP) with a gradient-enhanced Matérn kernel.
-The GP takes the energy of each frame, and a slope from the energy change between the neighbouring frames along the direction of the path in the map.
+The entire run spans about 0.107 eV. What would a valley deeper than that, off the path, tell us? Very little. We have no measurements there.
+With =--surface-type idw= each observed energy contributes to the colour in proportion to the inverse square of its distance from that pixel. At a sampled position the value is the mean of the observations there. This keeps the background within the observed energy range.
+The default =grad_matern= uses slope information too. With nearly coincident projections, small displacements can give steep slopes and the fit can overshoot. Inverse distance weighting gives no estimate of the variance.
 The coloured points show measured energies on the same scale as the fitted background.
 The =--support-radius 0.06= option fades the fit where the nearest sample lies more than 0.06 Å away.
 Look at the gaps around iterations 3, 6 and 14.
@@ -122,7 +124,7 @@ See @@rst::doc:`eOn plot TOML config <../tools/eon/plot_config>`@@ for these set
 | =--plot-type convergence= | Force norm and step size against iteration |
 | =--prefix= | Name of the frame file, which also sets the final structure file |
 | =--label= | Name in the landscape title, one per =--job-dir= |
-| =--surface-type= | Surface fit: =grad_matern= by default, or =grad_imq= or =rbf= |
+| =--surface-type= | Choose =idw=, =grad_imq=, =rbf= or the default =grad_matern= |
 | =--no-project-path= | The two RMSD values instead of progress and deviation |
 | =--plot-structures endpoints= | Start and final structure under the landscape |
 | =--config= | Settings from a plot TOML file |
