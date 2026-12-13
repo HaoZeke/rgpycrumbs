@@ -180,7 +180,10 @@ def draw_map(df, atoms, references, settings, fit_cfg):
 
         from rgpycrumbs._citations import is_suppressed
 
-        silent = is_suppressed() or os.getenv("CHEMPARSEPLOT_NO_CITE", "") not in {"", "0"}
+        silent = is_suppressed() or os.getenv("CHEMPARSEPLOT_NO_CITE", "") not in {
+            "",
+            "0",
+        }
         return write_neb_atlas(
             folder,
             data,
