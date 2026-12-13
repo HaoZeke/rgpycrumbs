@@ -1,0 +1,32 @@
+/* Keep the copyable commands and their illustrations aligned at narrow widths. */
+article figure {
+    max-width: 100%;
+    margin: 1.6rem auto;
+}
+article figure img,
+article img.atlas,
+article video {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+    border-radius: 0.42rem;
+}
+article figure figcaption {
+    margin: 0.75rem auto;
+    max-width: 66ch;
+    line-height: 1.55;
+    font-size: 0.94rem;
+}
+article a:focus-visible img {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+}
+@media (max-width: 42rem) {
+    article figure {
+        margin-block: 1rem;
+    }
+    article .sd-card-text {
+        overflow-wrap: anywhere;
+    }
+}

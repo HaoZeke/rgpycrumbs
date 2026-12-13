@@ -66,7 +66,7 @@ autodoc_mock_imports = [
 html_theme = "shibuya"
 html_static_path = ["_static"]
 html_extra_path = ["llms.txt", "robots.txt"]
-html_css_files = []  # sphinx-design ships its own CSS
+html_css_files = ["figures.css"]
 html_js_files = []  # Antics loads from extra-head.html
 
 html_context = {
@@ -82,7 +82,7 @@ mermaid_version = "11.4.0"
 mermaid_init_js = "mermaid.initialize({startOnLoad:true, theme:'neutral'});"
 
 html_theme_options = {
-    "og_image_url": "https://rgpycrumbs.rgoswami.me/_images/pycrumbs_logo.webp",
+    "og_image_url": "https://rgpycrumbs.rgoswami.me/_images/reaction-web.png",
     "github_url": "https://github.com/HaoZeke/rgpycrumbs",
     "accent_color": "teal",
     "dark_code": True,

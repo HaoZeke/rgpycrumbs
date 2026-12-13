@@ -1,0 +1,150 @@
+#+TITLE: Molecular landscapes
+#+OPTIONS: toc:nil title:nil todo:nil num:nil author:nil ^:nil
+
+#+begin_export rst
+====================
+Molecular landscapes
+====================
+#+end_export
+
+Start with a carbon cage. By the last example we will have gone from the
+positions of the atoms to an entire energy landscape. Each figure links
+to a PDF. The [[https://huggingface.co/datasets/HaoZeke/plot-docs/tree/12581e285b981d8212b880e43f45f2221ad99cd1/atlas][download directory]] also has the SVG and PNG files.
+
+From the root of [[https://github.com/HaoZeke/rgpycrumbs][rgpycrumbs]], draw the first and last examples.
+Their inputs come from ASE and an analytic potential.
+
+#+begin_src bash
+uv run --script examples/plot_atlas/render.py --scene cage --scene potential
+#+end_src
+
+Look in =output/= for =cage.pdf= and =potential.pdf=. For the other
+eight, the [[https://github.com/HaoZeke/rgpycrumbs/tree/main/examples/plot_atlas][rendering instructions]] show where to find the calculation
+outputs and how to reproduce the projection and pentamer comparison.
+
+* How carbon closes a cage
+
+The 60 atoms share 90 edges. The twelve pentagons and twenty hexagons close the surface, giving 60 − 90 + 32 = 2 as Euler’s formula requires.
+
+#+begin_export rst
+.. figure:: /_figures/atlas/cage-web.png
+   :alt: The 12 gold pentagons and 20 teal hexagons of a rotating carbon cage.
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/cage.pdf
+#+end_export
+
+Use ~chemparseplot.plot.rings.ring_report~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/cage.svg][Download the SVG]].
+
+* One cluster, two packings
+
+At the same length scale, the truncated octahedron has the lower Lennard-Jones energy. Both values use all 703 pairs and reduced units.
+
+#+begin_export rst
+.. figure:: /_figures/atlas/packing-web.png
+   :alt: Two packings of a 38-site Lennard-Jones cluster with energies of about −173.93 and −173.25 in reduced units.
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/packing.pdf
+#+end_export
+
+Input directory in Landfold · =examples/cosmo-lj38= [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/packing.svg][Download the SVG]].
+
+* Which basin comes first?
+
+Project ten coordination descriptors onto two coordinates. Each dot is coloured by the measured probability of reaching basin B first. Only 68 of the 3,451 probabilities lie between 0.4 and 0.6 inclusive.
+
+#+begin_export rst
+.. figure:: /_figures/atlas/committor-web.png
+   :alt: A blue island and a dense orange region separate in the projected coordinates of LJ38.
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/committor.pdf
+#+end_export
+
+Use ~landfold project~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/committor.svg][Download the SVG]].
+
+* How close can two hydrogens get?
+
+A geometry scan gives 33 energies. Reading the bond lengths in angstroms puts the lowest sample at 0.671 Å. The spacing between samples limits what we can say about the position of the minimum.
+
+#+begin_export rst
+.. figure:: /_figures/atlas/hydrogen-web.png
+   :alt: A hydrogen bond scan with a steep repulsive wall and a shallow energy minimum.
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/hydrogen.pdf
+#+end_export
+
+Use ~chemparseplot.api.extract_orca_geomscan_energy~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/hydrogen.svg][Download the SVG]].
+
+* Two bonds form
+
+Compare the two forming carbon–carbon distances with the energy as butadiene and ethene react. Each of the 22 structures has a corresponding point on the final band.
+
+#+begin_export rst
+.. figure:: /_figures/atlas/reaction-web.png
+   :alt: Four Diels–Alder energy profiles accompany the structure of the cycloaddition and its two forming bonds.
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/reaction.pdf
+#+end_export
+
+Use ~rgpycrumbs eon plt-neb~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/reaction.svg][Download the SVG]].
+
+* How high is the saddle?
+
+The highest energy on the dimer search is 1.306 eV above the start. The saddle itself is only 0.112 eV above it. The last step has negative curvature. The large peak records a step taken by the optimizer.
+
+#+begin_export rst
+.. figure:: /_figures/atlas/saddle-web.png
+   :alt: Energy and curvature over 38 steps of the ethane saddle search with a structure of ethane.
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/saddle.pdf
+#+end_export
+
+Use ~rgpycrumbs eon plt-saddle~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/saddle.svg][Download the SVG]].
+
+* The cost of a path
+
+For this pentamer the standard and Gaussian process calculations take 93 and 13 force evaluations. Checking every final image adds nine calls to each calculation. The re-evaluated barriers differ by less than 0.0005 eV.
+
+#+begin_export rst
+.. figure:: /_figures/atlas/solvers-web.png
+   :alt: Force counts beside two nearly coincident energy profiles for a five-site cluster.
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/solvers.pdf
+#+end_export
+
+Use ~rgpycrumbs chemgp lj-band~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/solvers.svg][Download the SVG]].
+
+* A population of walkers
+
+Track the local energy and the number of walkers over the same 32 steps. A trace this short is useful for inspecting the output format. A production estimate needs an equilibration check and a treatment of correlations.
+
+#+begin_export rst
+.. figure:: /_figures/atlas/diffusion-web.png
+   :alt: Aligned QMCPACK traces of local energy and the walker population over 32 recorded steps.
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/diffusion.pdf
+#+end_export
+
+Use ~chemparseplot.parse.qmcpack.scalars.parse_dmc_dat~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/diffusion.svg][Download the SVG]].
+
+* The edges meet
+
+Crossing π on either axis takes us back to −π. The flat map and the torus show the same periodic bias from 96 synthetic hills. The colour is in units of one hill height. No equilibrium estimate is implied.
+
+#+begin_export rst
+.. figure:: /_figures/atlas/hills-web.png
+   :alt: A two-angle map of Gaussian hills wrapped onto a torus, showing continuity across the boundaries.
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/hills.pdf
+#+end_export
+
+Use ~chemparseplot.parse.plumed.calculate_fes_from_hills~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/hills.svg][Download the SVG]].
+
+* Two saddles, three valleys
+
+The analytic gradient of the Müller–Brown potential locates its stationary points. Starting on either side of the unstable direction of each saddle and following the negative gradient gives four downhill branches.
+
+#+begin_export rst
+.. figure:: /_figures/atlas/potential-web.png
+   :alt: Two orange saddle points connected to three minima by four gradient descent curves.
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/potential.pdf
+#+end_export
+
+Use ~rgpycrumbs.func.muller_brown~. [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/12581e285b981d8212b880e43f45f2221ad99cd1/atlas/potential.svg][Download the SVG]].
+
+* Sources
+
+The LJ38 inputs come from M. Ceriotti, [[https://www.epfl.ch/labs/cosmo/index-html/teaching/page-110059-en-html/][EPFL COSMO exercise 5]] (2019).
+The maps, rendered structures and film are adaptations under
+[[https://creativecommons.org/licenses/by-sa/4.0/][CC BY-SA 4.0]]. The pentamer calculation uses the [[https://github.com/TheochemUI/gpridge/tree/379d3c219df951642d1b10da368e99f16028e10f/examples/lj-pentamer][GPRidge endpoints]].
+The rate of the drawings in the film has no physical time scale.
