@@ -154,3 +154,6 @@ def enable_atexit_citations() -> None:
     if not _ATEXIT_REGISTERED:
         atexit.register(emit_citations, None, None, False, True)
         _ATEXIT_REGISTERED = True
+
+
+please_cite = cite
