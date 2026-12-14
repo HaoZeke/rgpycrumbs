@@ -18,11 +18,11 @@ Machine-readable snapshot (including longitudinal history): [[https://rgpycrumbs
      - Value
      - Scope
    * - **Total Downloads**
-     - **11,289**
+     - **11,885**
      - PyPI + conda-forge + GitHub + Zenodo
    * - **GitHub Community**
      - **4 stars | 0 forks**
-     - 33 releases (v1.15.0)
+     - 35 releases (v1.16.1)
    * - **Scholarly Citations**
      - **0**
      - 1 tracked DOI(s)
@@ -35,23 +35,23 @@ Machine-readable snapshot (including longitudinal history): [[https://rgpycrumbs
    :align: center
    :width: 100%
 
-   Cumulative tracked downloads as of 2026-12-13 UTC (updated weekly via GitHub Actions).
+   Cumulative tracked downloads as of 2026-12-14 UTC (updated weekly via GitHub Actions).
 #+end_export
 
 * Package Registries & Releases
 
 | Channel | Package / Artifact | Latest | Total Downloads | Recent / Notes |
 |---------+--------------------+--------+-----------------+----------------|
-| [[https://pypi.org/project/rgpycrumbs/][PyPI]] | =rgpycrumbs= | =1.15.0= | 8,805 | 817 (30d), 63 releases |
-| [[https://anaconda.org/conda-forge/rgpycrumbs][conda-forge]] | =rgpycrumbs= | =1.15.0= | 2,327 | 7 versions (noarch) |
-| [[https://github.com/HaoZeke/rgpycrumbs/releases][GitHub Releases]] | =Release assets & installers= | =v1.15.0= | 112 | 33 tagged releases |
+| [[https://pypi.org/project/rgpycrumbs/][PyPI]] | =rgpycrumbs= | =1.16.1= | 9,353 | 1,357 (30d), 65 releases |
+| [[https://anaconda.org/conda-forge/rgpycrumbs][conda-forge]] | =rgpycrumbs= | =1.15.0= | 2,346 | 7 versions (noarch) |
+| [[https://github.com/HaoZeke/rgpycrumbs/releases][GitHub Releases]] | =Release assets & installers= | =v1.16.1= | 124 | 35 tagged releases |
 
 * Scholarly Impact & Reproducibility Archives
 
 | Source | Identifier | Citations / Downloads | Views / Notes |
 |--------+------------+-----------------------+---------------|
 | rgpycrumbs (Zenodo) | [[https://doi.org/10.5281/zenodo.18529798][doi:10.5281/zenodo.18529798]] | 0 (Crossref) / 0 (OpenAlex) | paper |
-| Zenodo Concept Archive | [[https://doi.org/10.5281/zenodo.18529798][doi:10.5281/zenodo.18529798]] | 45 unique downloads | 745 unique views all versions |
+| Zenodo Concept Archive | [[https://doi.org/10.5281/zenodo.18529798][doi:10.5281/zenodo.18529798]] | 62 unique downloads | 750 unique views all versions |
 
 * Documentation Traffic
 
@@ -60,4 +60,4 @@ Documentation pages on =rgpycrumbs.rgoswami.me= use cookieless, privacy-respecti
 * Updating These Statistics
 
 This page and =docs/source/_static/stats.json= are regenerated automatically each week by =.github/workflows/update_stats.yml= using =TurtleTech-ehf/meerkat=.
-Last updated: *2026-12-13T17:06:59Z*.
+Last updated: *2026-12-14T23:44:29Z*.
