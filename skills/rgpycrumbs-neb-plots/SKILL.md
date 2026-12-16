@@ -85,7 +85,7 @@ Either:
 2. Put the plot stack from PyPI in the running environment:
 
    ```bash
-   uv run --with "chemparseplot[neb,plot]>=1.16.0,<2" --with "readcon>=0.17.1" \
+   uv run --with "chemparseplot[neb,plot]>=1.17.0,<2" --with "readcon>=0.17.1" \
      --with matplotlib --with scipy --with jax --with "adjustText>=1.0" \
      --with cmcrameri --with ase --with polars --with h5py \
      --with "xyzrender>=0.1.3" \
