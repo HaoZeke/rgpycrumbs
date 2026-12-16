@@ -5,7 +5,7 @@
 
 Example::
 
-    rgpycrumbs descriptor plt-mep results/corpus/readcon.db -o figs/fig_mep.pdf \
+    rgpycrumbs descriptor plt-mep results/corpus/trajectories.db -o figs/fig_mep.pdf \
         --panel "xtb_hcn_soap_lbfgs_arc:xtb_hcn_cartesian_cineb_arc:HCN -> HNC (GFN2-xTB)"
 """
 

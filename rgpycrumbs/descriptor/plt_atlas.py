@@ -5,7 +5,7 @@
 
 Example::
 
-    rgpycrumbs descriptor plt-atlas results/corpus/readcon.db -o figs/fig_atlas.pdf
+    rgpycrumbs descriptor plt-atlas results/corpus/trajectories.db -o figs/fig_atlas.pdf
 """
 
 # /// script

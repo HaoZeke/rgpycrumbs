@@ -5,7 +5,7 @@
 
 Example::
 
-    rgpycrumbs descriptor pack-corpus results/paths -o results/corpus/readcon.db
+    rgpycrumbs descriptor pack-corpus results/paths -o results/corpus/trajectories.db
 """
 
 # /// script

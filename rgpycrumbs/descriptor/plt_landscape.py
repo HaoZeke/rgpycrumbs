@@ -5,7 +5,7 @@
 
 Example::
 
-    rgpycrumbs descriptor plt-landscape results/corpus/readcon.db -o figs/fig_landscape.pdf \
+    rgpycrumbs descriptor plt-landscape results/corpus/trajectories.db -o figs/fig_landscape.pdf \
         --panel "uma_17_claisen_soap_lbfgs_idpp:uma_17_claisen_cartesian_cineb_idpp:uma_17_claisen_riemannian_soap_ocineb_idpp:Claisen [3,3] (UMA-S-1.1)"
 """
 
