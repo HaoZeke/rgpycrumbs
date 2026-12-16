@@ -24,7 +24,7 @@ as a pair of independently loadable maps, ``modes.mts`` and
 # dependencies = [
 #   "click",
 #   "numpy",
-#   "chemparseplot>=1.16.0,<2",
+#   "chemparseplot>=1.17.0,<2",
 #   "readcon>=0.17.1",
 #   "metatensor-core>=0.1",
 #   "rgpycrumbs",

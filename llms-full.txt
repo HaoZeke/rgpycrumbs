@@ -600,7 +600,7 @@ cd rgpycrumbs
 cd docs/orgmode/tutorials
 export JAX_ENABLE_X64=true
 uv run --project ../../.. --with 'jax[cpu]' --with adjustText \
-  --with 'chemparseplot[neb,plot]>=1.16.0,<2' python
+  --with 'chemparseplot[neb,plot]>=1.17.0,<2' python
 ```
 
 The data paths are relative to the tutorials directory. The command
@@ -6389,11 +6389,11 @@ Machine-readable snapshot (including longitudinal history): [stats.json](https:/
      - Value
      - Scope
    * - **Total Downloads**
-     - **11,289**
+     - **11,885**
      - PyPI + conda-forge + GitHub + Zenodo
    * - **GitHub Community**
      - **4 stars | 0 forks**
-     - 33 releases (v1.15.0)
+     - 35 releases (v1.16.1)
    * - **Scholarly Citations**
      - **0**
      - 1 tracked DOI(s)
@@ -6404,22 +6404,22 @@ Machine-readable snapshot (including longitudinal history): [stats.json](https:/
 
 ![Bar chart of rgpycrumbs cumulative downloads by distribution channel](/_static/adoption_summary.svg)
 
-*Cumulative tracked downloads as of 2026-12-13 UTC (updated weekly via GitHub Actions).*
+*Cumulative tracked downloads as of 2026-12-14 UTC (updated weekly via GitHub Actions).*
 
 ### Package Registries & Releases
 
 | Channel | Package / Artifact | Latest | Total Downloads | Recent / Notes |
 |---|---|---|---|---|
-| [PyPI](https://pypi.org/project/rgpycrumbs/) | `rgpycrumbs` | `1.15.0` | 8,805 | 817 (30d), 63 releases |
-| [conda-forge](https://anaconda.org/conda-forge/rgpycrumbs) | `rgpycrumbs` | `1.15.0` | 2,327 | 7 versions (noarch) |
-| [GitHub Releases](https://github.com/HaoZeke/rgpycrumbs/releases) | `Release assets & installers` | `v1.15.0` | 112 | 33 tagged releases |
+| [PyPI](https://pypi.org/project/rgpycrumbs/) | `rgpycrumbs` | `1.16.1` | 9,353 | 1,357 (30d), 65 releases |
+| [conda-forge](https://anaconda.org/conda-forge/rgpycrumbs) | `rgpycrumbs` | `1.15.0` | 2,346 | 7 versions (noarch) |
+| [GitHub Releases](https://github.com/HaoZeke/rgpycrumbs/releases) | `Release assets & installers` | `v1.16.1` | 124 | 35 tagged releases |
 
 ### Scholarly Impact & Reproducibility Archives
 
 | Source | Identifier | Citations / Downloads | Views / Notes |
 |---|---|---|---|
 | rgpycrumbs (Zenodo) | [doi:10.5281/zenodo.18529798](https://doi.org/10.5281/zenodo.18529798) | 0 (Crossref) / 0 (OpenAlex) | paper |
-| Zenodo Concept Archive | [doi:10.5281/zenodo.18529798](https://doi.org/10.5281/zenodo.18529798) | 45 unique downloads | 745 unique views all versions |
+| Zenodo Concept Archive | [doi:10.5281/zenodo.18529798](https://doi.org/10.5281/zenodo.18529798) | 62 unique downloads | 750 unique views all versions |
 
 ### Documentation Traffic
 
@@ -6428,7 +6428,7 @@ Documentation pages on `rgpycrumbs.rgoswami.me` use cookieless, privacy-respecti
 ### Updating These Statistics
 
 This page and `docs/source/_static/stats.json` are regenerated automatically each week by `.github/workflows/update_stats.yml` using `TurtleTech-ehf/meerkat`.
-Last updated: **2026-12-13T17:06:59Z**.
+Last updated: **2026-12-14T23:44:29Z**.
 
 ## Contributing to `rgpycrumbs`
 
@@ -7804,7 +7804,7 @@ Either:
 2. Put the plot stack from PyPI in the running environment:
 
    ```bash
-   uv run --with "chemparseplot[neb,plot]>=1.16.0,<2" --with "readcon>=0.17.1" \
+   uv run --with "chemparseplot[neb,plot]>=1.17.0,<2" --with "readcon>=0.17.1" \
      --with matplotlib --with scipy --with jax --with "adjustText>=1.0" \
      --with cmcrameri --with ase --with polars --with h5py \
      --with "xyzrender>=0.1.3" \

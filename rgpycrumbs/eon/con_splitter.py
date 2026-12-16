@@ -10,7 +10,7 @@
 #   "click",
 #   "ase",
 #   "rich",
-#   "chemparseplot[neb]>=1.16.0,<2",
+#   "chemparseplot[neb]>=1.17.0,<2",
 #   "readcon>=0.17.1",
 #   "rgpycrumbs>=1.10.2",
 # ]
