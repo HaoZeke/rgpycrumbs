@@ -1,3 +1,24 @@
+rgpycrumbs 1.17.0 (2026-12-16)
+==============================
+
+Added
+-----
+
+- Add the ``rgpycrumbs descriptor`` command group with 14 PEP 723 CLI tools for
+  packing ``readcon-db`` corpora (``pack-corpus``) and rendering descriptor-space
+  figures (``plt-scaling``, ``plt-conditioning``, ``plt-neb-costs``,
+  ``plt-ablation``, ``plt-relax``, ``plt-sparse``, ``plt-profiles``,
+  ``plt-multisaddle``, ``plt-spectral``, ``plt-ladder``, ``plt-mep``,
+  ``plt-atlas``, ``plt-landscape``).
+
+Changed
+-------
+
+- Raise the shared ``chemparseplot`` dependency floor to ``>=1.17.0,<2`` across
+  PEP 723 script headers, runtime dependency resolution, ``pixi.toml``, and
+  documentation examples.
+
+
 rgpycrumbs 1.16.1 (2026-12-13)
 ==============================
 
