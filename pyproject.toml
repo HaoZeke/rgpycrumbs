@@ -151,6 +151,7 @@ ban-relative-imports = "all"
 [tool.ruff.lint.per-file-ignores]
 # CLI help must work without the optional numerical and rendering backends.
 "rgpycrumbs/chemgp/lj_band.py"               = [ "PLC0415" ]
+"rgpycrumbs/descriptor/*.py"                 = [ "PLC0415" ]
 "rgpycrumbs/eon/modes_tensormap.py"          = [ "PLC0415" ]
 "rgpycrumbs/eon/neb_records.py"              = [ "PLC0415" ]
 "rgpycrumbs/landfold/plot_*.py"              = [ "PLC0415" ]
