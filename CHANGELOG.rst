@@ -1,3 +1,22 @@
+rgpycrumbs 1.17.1 (2026-12-17)
+==============================
+
+Added
+-----
+
+- Scholarly metadata files (``codemeta.json`` and ``.zenodo.json``) and SEO discovery updates (JSON-LD, per-page metadata, local Antics badge, ``Content-Signal`` ``robots.txt``, and refreshed ``llms-full.txt``).
+
+Changed
+-------
+
+- Refresh ``pixi.lock`` for ``chemparseplot`` 1.17.0 and wire Antics ``share_token`` in public adoption stats.
+
+Fixed
+-----
+
+- Avoid banned ``readcon.db`` literal in ``rgpycrumbs descriptor`` CLI docstring examples.
+
+
 rgpycrumbs 1.17.0 (2026-12-16)
 ==============================
 
