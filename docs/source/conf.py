@@ -1,6 +1,8 @@
 import os
 import sys
 
+from docutils import nodes
+
 # -- Path setup --------------------------------------------------------------
 sys.path.insert(0, os.path.abspath("../../rgpycrumbs"))
 
@@ -88,6 +90,9 @@ html_context = {
     "source_repo": "rgpycrumbs",
     "source_version": "main",
     "source_docs_path": "/docs/source/",
+    "seo_fallback_description": (
+        "A dispatcher-based analytical and computational suite for chemical physics"
+    ),
 }
 
 # Mermaid: use default CDN; diagrams authorable via ``.. mermaid::`` (from Org RST export).
@@ -109,15 +114,63 @@ html_theme_options = {
             "title": "Ecosystem",
             "children": [
                 {
-                    "title": "chemparseplot",
-                    "url": "https://chemparseplot.rgoswami.me",
-                    "summary": "Parsing and plotting for computational chemistry",
+                    "title": "Research Portal",
+                    "url": "https://research.rgoswami.me/software/",
+                    "summary": "Software portfolio, adoption stats, and papers",
+                    "external": True,
+                },
+                {
+                    "title": "SciMap",
+                    "url": "https://scimap.rgoswami.me/",
+                    "summary": "Interactive research & software map",
                     "external": True,
                 },
                 {
                     "title": "eOn",
-                    "url": "https://eondocs.org",
-                    "summary": "Long-timescale molecular dynamics engine, primary consumer",
+                    "url": "https://eondocs.org/",
+                    "summary": "Long-timescale atomistic kinetics and saddle searches",
+                    "external": True,
+                },
+                {
+                    "title": "GPRidge",
+                    "url": "https://gpridge.rgoswami.me/",
+                    "summary": "Gaussian-process surrogate saddle-point acceleration",
+                    "external": True,
+                },
+                {
+                    "title": "rgpot",
+                    "url": "https://rgpot.rgoswami.me/",
+                    "summary": "Potential-energy library and Cap'n Proto RPC server",
+                    "external": True,
+                },
+                {
+                    "title": "rgsafemath",
+                    "url": "https://rgsafemath.rgoswami.me/",
+                    "summary": "Certified IEEE-754 kernels & Q16.112 Ozaki-II GEMM",
+                    "external": True,
+                },
+                {
+                    "title": "d-SEAMS",
+                    "url": "https://docs.dseams.info/",
+                    "summary": "Deferred structural elucidation for molecular trajectories",
+                    "external": True,
+                },
+                {
+                    "title": "chemparseplot",
+                    "url": "https://chemparseplot.rgoswami.me/",
+                    "summary": "Publication plots for NEB, surfaces, and trajectories",
+                    "external": True,
+                },
+                {
+                    "title": "anneal",
+                    "url": "https://anneal.rgoswami.me/",
+                    "summary": "Simulated annealing, nested sampling & HMC in Rust",
+                    "external": True,
+                },
+                {
+                    "title": "rsx-rs",
+                    "url": "https://rsx.rgoswami.me/",
+                    "summary": "Exact Gram and certified statistical genetics kernels",
                     "external": True,
                 },
                 {
@@ -156,3 +209,63 @@ autoapi_dirs = ["../../rgpycrumbs"]
 html_baseurl = "https://rgpycrumbs.rgoswami.me/"
 sitemap_url_scheme = "{link}"
 sitemap_locales = [None]
+sitemap_excludes = ["search.html", "genindex.html", "404.html"]
+
+
+def _seo_clip(text, limit=155):
+    """Collapse whitespace and clip to ``limit`` characters."""
+    collapsed = " ".join(text.split())
+    if len(collapsed) <= limit:
+        return collapsed
+    room = limit - 3
+    trimmed = collapsed[:room].rsplit(" ", 1)[0].rstrip(".,;:")
+    if not trimmed:
+        trimmed = collapsed[:room].rstrip()
+    clipped = trimmed + "..."
+    if len(clipped) > limit:
+        clipped = collapsed[:room].rstrip() + "..."
+    return clipped
+
+
+def _seo_explicit_description(context):
+    meta = context.get("meta") or {}
+    for key in ("description", "Description"):
+        value = meta.get(key)
+        if value:
+            return " ".join(str(value).split())
+    return ""
+
+
+def _seo_first_paragraph(doctree):
+    if doctree is None:
+        return ""
+
+    finder = getattr(doctree, "findall", None)
+    paragraphs = finder(nodes.paragraph) if finder else doctree.traverse(nodes.paragraph)
+    for node in paragraphs:
+        text = node.astext().strip()
+        if text:
+            return text
+    return ""
+
+
+def _seo_html_page_context(app, pagename, _templatename, context, doctree):
+    explicit = _seo_explicit_description(context)
+    if explicit:
+        description = _seo_clip(explicit)
+        meta = context.get("meta")
+        if isinstance(meta, dict):
+            meta["description"] = description
+    else:
+        paragraph = _seo_first_paragraph(doctree)
+        fallback = context.get("seo_fallback_description") or app.config.project
+        description = _seo_clip(paragraph or fallback)
+    context["seo_description"] = description
+    if pagename == "index":
+        context["seo_canonical_url"] = "/"
+    else:
+        context["seo_canonical_url"] = "/" + pagename + ".html"
+
+
+def setup(app):
+    app.connect("html-page-context", _seo_html_page_context)
