@@ -1,0 +1,32 @@
+{
+  "title": "rgpycrumbs",
+  "description": "rgpycrumbs is a pure-Python library and CLI toolkit for chemical physics research, with surface fitting, structure analysis, interpolation and a dispatcher for self-contained research scripts.",
+  "upload_type": "software",
+  "publication_date": "2026-12-16",
+  "version": "1.17.0",
+  "license": "MIT",
+  "keywords": [
+    "computational chemistry",
+    "surface fitting",
+    "structure analysis",
+    "interpolation",
+    "Python",
+    "compchem",
+    "analysis",
+    "surfaces"
+  ],
+  "creators": [
+    {
+      "affiliation": "TurtleTech ehf",
+      "name": "Goswami, Rohit",
+      "orcid": "0000-0002-2393-8056"
+    }
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.18529798",
+      "relation": "isVersionOf",
+      "scheme": "doi"
+    }
+  ]
+}
