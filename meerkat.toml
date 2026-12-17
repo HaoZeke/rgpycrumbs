@@ -17,11 +17,12 @@ zenodo_records = [
 ]
 
 [antics]
-domain      = "rgpycrumbs.rgoswami.me"
-embed       = false
-mode        = "dashboard"
-period      = "30d"
-share_token = ""
+dashboard_url = "https://antics.turtletech.us/share/d2cc7ed3-b2c7-4755-809a-c366bb00306a"
+domain        = "rgpycrumbs.rgoswami.me"
+embed         = false
+mode          = "share"
+period        = "30d"
+share_token   = "d2cc7ed3-b2c7-4755-809a-c366bb00306a"
 
 [output]
 author         = "Rohit Goswami"
