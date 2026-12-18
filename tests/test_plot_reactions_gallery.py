@@ -98,8 +98,18 @@ def test_gallery_computes_and_renders_only_the_saddle(tmp_path, fake_tools):
     result = CliRunner().invoke(cli, ["--config", str(profile), "--xtb", "xtb"])
     assert result.exit_code == 0, result.output
     out = tmp_path / "out"
-    # xTB runs in <case>/<state index>: the saddle (state 1) of each case.
-    assert sorted((p.parent.name, p.name) for p in calculations) == [
+    # xTB runs in a private staging sibling (.1.<random>) and atomically
+    # renames into <case>/<state index>: the saddle (state 1) of each case.
+    assert sorted((p.parent.name, p.name.split(".")[1]) for p in calculations) == [
+        ("a", "1"),
+        ("b", "1"),
+        ("c", "1"),
+    ]
+    assert sorted(
+        (p.parent.name, p.name)
+        for p in out.glob("*/*")
+        if p.is_dir() and (p / "properties.json").is_file()
+    ) == [
         ("a", "1"),
         ("b", "1"),
         ("c", "1"),
