@@ -1,21 +1,38 @@
 """Logging of eOn configuration parameters to MLflow.
 
-Performs a merge between eon-schema L0 catalog defaults and user
-``config.ini`` overrides, then logs every parameter to MLflow for full
-provenance tracking.
+Resolves the eOn INI through rgconf when it is installed, then logs every
+parameter to MLflow for full provenance tracking. eon-schema hydrate is the
+next backend, and eon-akmc ``ConfigClass`` remains a one-release fallback.
 
 .. versionadded:: 1.1.0
 .. versionchanged:: 1.9.x
-    Prefer ``eon-schema`` hydrate/catalog; eon-akmc ``ConfigClass`` is a
-    one-release fallback only.
+   Prefer ``eon-schema`` hydrate/catalog; eon-akmc ``ConfigClass`` is a
+   one-release fallback only.
+.. versionchanged:: 1.10.0
+   Try ``rgconf`` ``resolve_ini_detailed`` before ``eon-schema``.
 """
 
 from __future__ import annotations
 
 import configparser
 from pathlib import Path
+from typing import Any
 
 import mlflow
+
+# Canonical enum tokens whose eOn INI spelling is not snake_case.
+_ENUM_INI = {
+    "akmcProcessSearch": "akmc",
+    "finiteDifference": "finite_differences",
+    "hessianFrequencies": "hessian",
+    "pointEvaluation": "point",
+    "prefactorHtst": "prefactor",
+    "temperatureAcceleratedDynamics": "tad",
+}
+_OVERRIDE_STATUSES = frozenset(
+    {"explicitlySet", "layeredOverride", "mutatedMidRun", "deprecatedAlias"}
+)
+_MISSING_NATIVE = "neither rgconf._core nor librgconf_c_abi"
 
 
 def log_config_ini(
@@ -40,13 +57,159 @@ def log_config_ini(
     """
     conf_ini = Path(conf_ini)
     try:
-        _log_via_eon_schema(
-            conf_ini, w_artifact=w_artifact, track_overrides=track_overrides
-        )
+        _log_via_rgconf(conf_ini, track_overrides=track_overrides, mlflow_mod=mlflow)
     except ImportError:
-        _log_via_eon_config_fallback(
-            conf_ini, w_artifact=w_artifact, track_overrides=track_overrides
+        try:
+            _log_via_eon_schema(
+                conf_ini, w_artifact=w_artifact, track_overrides=track_overrides
+            )
+        except ImportError:
+            _log_via_eon_config_fallback(
+                conf_ini, w_artifact=w_artifact, track_overrides=track_overrides
+            )
+        return
+
+    if w_artifact and conf_ini.exists():
+        mlflow.log_artifact(str(conf_ini.absolute()), "inputs")
+
+
+def _camel_to_snake(text: str) -> str:
+    chars: list[str] = []
+    for index, char in enumerate(text):
+        if char.isupper() and index:
+            prev = text[index - 1]
+            nxt = text[index + 1] if index + 1 < len(text) else ""
+            if prev.islower() or prev.isdigit() or (prev.isupper() and nxt.islower()):
+                chars.append("_")
+        chars.append(char.lower())
+    return "".join(chars)
+
+
+def _enum_to_ini(value: str) -> str:
+    """Map a canonical enum token onto the eOn INI spelling."""
+    mapped = _ENUM_INI.get(value)
+    if mapped is not None:
+        return mapped
+    return _camel_to_snake(value)
+
+
+def _ini_binding(param: dict) -> tuple[str, str]:
+    """Primary INI ``(section, key)`` for one catalog parameter."""
+    canonical = str(param.get("key", ""))
+    for alias in param.get("aliases") or []:
+        if not isinstance(alias, dict) or alias.get("format") != "ini":
+            continue
+        section = str(alias.get("section") or "")
+        key = str(alias.get("key") or "")
+        if section and key:
+            return section, key
+    section, sep, key = canonical.partition(".")
+    if sep and key:
+        return section, key
+    name = canonical or "value"
+    return name, name
+
+
+def _has_ini_alias(param: dict) -> bool:
+    for alias in param.get("aliases") or []:
+        if (
+            isinstance(alias, dict)
+            and alias.get("format") == "ini"
+            and alias.get("section")
+            and alias.get("key")
+        ):
+            return True
+    return False
+
+
+def _render_param(param: dict, value: object) -> object:
+    if param.get("kind") == "enum" and isinstance(value, str):
+        return _enum_to_ini(value)
+    if isinstance(value, bool | int | float | str):
+        return value
+    if value is None:
+        return ""
+    if isinstance(value, list | tuple):
+        return ",".join(str(item) for item in value)
+    return str(value)
+
+
+def _detailed_slots(payload: dict) -> dict:
+    fields = payload.get("fields")
+    if isinstance(fields, dict) and "value" not in payload:
+        sample = next(iter(fields.values()), None)
+        if sample is None or (isinstance(sample, dict) and "value" in sample):
+            return fields
+    return payload
+
+
+def _section_headers(text: str) -> list[str]:
+    found: list[str] = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not (stripped.startswith("[") and stripped.endswith("]") and len(stripped) > 2):
+            continue
+        name = stripped[1:-1].strip()
+        if name and name not in found:
+            found.append(name)
+    return found
+
+
+def _log_via_rgconf(config_file: Path, *, track_overrides: bool, mlflow_mod: Any) -> None:
+    """Log hydrated INI parameters through rgconf. Raises ImportError if absent."""
+    from rgpycrumbs._aux import ensure_import
+
+    rgconf = ensure_import("rgconf")
+
+    try:
+        spec = rgconf.catalog()
+        if config_file.exists():
+            ini_text = config_file.read_text(encoding="utf-8")
+            origin = str(config_file)
+        else:
+            ini_text = ""
+            origin = "<defaults>"
+        detailed = rgconf.resolve_ini_detailed("eonLegacyIni", ini_text, origin)
+    except RuntimeError as exc:
+        if _MISSING_NATIVE in str(exc):
+            raise ImportError(str(exc)) from exc
+        raise
+
+    slots = _detailed_slots(detailed if isinstance(detailed, dict) else {})
+    params = (spec.get("params") or []) if isinstance(spec, dict) else []
+    records: dict[str, dict[str, object]] = {}
+    for param in params:
+        if not isinstance(param, dict):
+            continue
+        canonical = param.get("key")
+        if not isinstance(canonical, str) or not canonical:
+            continue
+        slot = slots.get(canonical)
+        if not isinstance(slot, dict) or "value" not in slot:
+            continue
+        section, key = _ini_binding(param)
+        full_key = f"{section}/{key}"
+        priority = 1 if _has_ini_alias(param) else 0
+        current = records.get(full_key)
+        if current is not None and int(current["priority"]) >= priority:
+            continue
+        records[full_key] = {
+            "priority": priority,
+            "value": _render_param(param, slot.get("value")),
+            "override": slot.get("status") in _OVERRIDE_STATUSES,
+        }
+
+    for full_key, record in records.items():
+        mlflow_mod.log_param(full_key, record["value"])
+        if track_overrides and record["override"]:
+            mlflow_mod.log_param(f"Overrides/{full_key}", record["value"])
+
+    if config_file.exists():
+        mlflow_mod.set_tag(
+            "config.overridden_sections",
+            ", ".join(_section_headers(ini_text)),
         )
+        mlflow_mod.set_tag("config.hydrate_backend", "rgconf")
 
 
 def _log_via_eon_schema(
@@ -90,8 +253,8 @@ def _log_via_eon_config_fallback(
     eon_config = _import_from_parent_env("eon.config")
     if eon_config is None:
         raise ImportError(
-            "log_config_ini needs eon-schema>=0.2 (preferred) or eon-akmc "
-            "(eon.config) available for fallback.\n"
+            "log_config_ini needs rgconf>=0.6 (preferred), eon-schema>=0.2, "
+            "or eon-akmc (eon.config) available for fallback.\n"
             "  pip install 'rgpycrumbs[eon]'\n"
             "  # or: pip install 'eon-schema>=0.2'"
         )

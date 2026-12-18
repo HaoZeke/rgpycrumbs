@@ -104,6 +104,10 @@ class TestDependencyMapCoverage:
         assert "chemparseplot.plot.neb" in _DEPENDENCY_MAP
         adj_spec = _DEPENDENCY_MAP["adjustText"]
         assert "adjustText" in adj_spec
+        rgconf_spec = _DEPENDENCY_MAP["rgconf"]
+        assert rgconf_spec.startswith("rgconf>="), rgconf_spec
+        rgconf_floor = tuple(int(p) for p in rgconf_spec.split(">=")[1].split("."))
+        assert rgconf_floor >= (0, 6, 0), rgconf_spec
 
 
 class TestEnsureImportSmoke:

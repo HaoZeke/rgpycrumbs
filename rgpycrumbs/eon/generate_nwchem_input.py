@@ -12,10 +12,10 @@
 #   "rich",
 #   "pychum",
 #   "rgpycrumbs>=1.10.2",
+#   "rgconf>=0.6.0",
 # ]
 # ///
 
-import configparser
 import logging
 import sys
 from pathlib import Path
@@ -31,6 +31,84 @@ logging.basicConfig(
     datefmt="[%X]",
     handlers=[RichHandler(rich_tracebacks=True, markup=True)],
 )
+
+# User-written values. Schema and profile defaults keep the script fallbacks.
+_SET_STATUSES = frozenset(
+    {"explicitlySet", "layeredOverride", "mutatedMidRun", "deprecatedAlias"}
+)
+_MISSING = object()
+
+
+def _detailed_slots(payload: dict) -> dict:
+    """Return canonical-key slots from a flat map or a profile/fields envelope."""
+    fields = payload.get("fields")
+    if isinstance(fields, dict) and "value" not in payload:
+        sample = next(iter(fields.values()), None)
+        if sample is None or (isinstance(sample, dict) and "value" in sample):
+            return fields
+    return payload
+
+
+def _slot(slots: dict, canonical: str) -> dict | None:
+    keys = [canonical]
+    if canonical.startswith("eon."):
+        keys.append("eonLegacy." + canonical[len("eon.") :])
+    for key in keys:
+        slot = slots.get(key)
+        if isinstance(slot, dict) and "value" in slot:
+            return slot
+    return None
+
+
+def _assigned(slots: dict, canonical: str):
+    slot = _slot(slots, canonical)
+    if slot is None or slot.get("status") not in _SET_STATUSES:
+        return _MISSING
+    return slot.get("value")
+
+
+def _text(slots: dict, canonical: str, fallback: str) -> str:
+    value = _assigned(slots, canonical)
+    if value is _MISSING or value is None:
+        return fallback
+    text = str(value).strip()
+    return text or fallback
+
+
+def _int(slots: dict, canonical: str, fallback: int) -> int:
+    value = _assigned(slots, canonical)
+    if value is _MISSING or value is None:
+        return fallback
+    if isinstance(value, bool) or value == "":
+        raise ValueError(f"invalid integer for {canonical}: {value!r}")
+    return int(value)
+
+
+def _bool(slots: dict, canonical: str, fallback: bool) -> bool:
+    value = _assigned(slots, canonical)
+    if value is _MISSING or value is None:
+        return fallback
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int) and value in (0, 1):
+        return bool(value)
+    text = str(value).strip().lower()
+    if text in {"1", "yes", "true", "on"}:
+        return True
+    if text in {"0", "no", "false", "off"}:
+        return False
+    raise ValueError(f"Not a boolean: {value!r}")
+
+
+def _import_rgconf():
+    """Import rgconf via ensure_import (uv / AUTO_DEPS), or directly in uv --script runs."""
+    try:
+        from rgpycrumbs._aux import ensure_import  # noqa: PLC0415
+    except ImportError:
+        import rgconf  # noqa: PLC0415
+
+        return rgconf
+    return ensure_import("rgconf")
 
 
 @click.command(context_settings={"help_option_names": ["-h", "--help"]})
@@ -60,35 +138,33 @@ def main(pos_file: Path, config: Path, output: Path):
     """Generate an NWChem input file for use with the eOn SocketNWChemPot."""
     logging.info(f"Reading settings from [cyan]{config}[/cyan]")
     try:
-        ini_parser = configparser.ConfigParser()
-        ini_parser.read(config)
-
-        settings_section = "SocketNWChemPot"
-
-        # Read all required settings, providing the same defaults as the C++ code.
-        settings_path_str = ini_parser.get(
-            settings_section, "nwchem_settings", fallback="nwchem_settings.nwi"
+        # Same defaults as the C++ socket options when the INI leaves them unset.
+        rgconf = _import_rgconf()
+        slots = _detailed_slots(
+            rgconf.resolve_ini_detailed(
+                "eonLegacyIni",
+                config.read_text(encoding="utf-8"),
+                str(config),
+            )
         )
-        settings_path = Path(settings_path_str)
+        settings_path = Path(
+            _text(slots, "eon.socketNwchem.nwchemSettings", "nwchem_settings.nwi")
+        )
         logging.info(f"Using NWChem settings file: [yellow]{settings_path}[/yellow]")
 
-        mem_in_gb = ini_parser.getint(settings_section, "mem_in_gb", fallback=2)
+        mem_in_gb = _int(slots, "eon.socketNwchem.memInGb", 2)
         logging.info(f"Setting memory to: [yellow]{mem_in_gb} GB[/yellow]")
 
-        is_unix_mode = ini_parser.getboolean(
-            settings_section, "unix_socket_mode", fallback=False
-        )
+        is_unix_mode = _bool(slots, "eon.socketNwchem.unixSocketMode", False)
 
         if is_unix_mode:
-            socket_address = ini_parser.get(
-                settings_section, "unix_socket_path", fallback="eon_nwchem"
-            )
+            socket_address = _text(slots, "eon.socketNwchem.unixSocket", "eon_nwchem")
             logging.info(
                 f"Mode: [yellow]UNIX[/yellow], Socket Name: [yellow]{socket_address}[/yellow]"
             )
         else:
-            host = ini_parser.get(settings_section, "host", fallback="127.0.0.1")
-            port = ini_parser.get(settings_section, "port", fallback="9999")
+            host = _text(slots, "eon.socketNwchem.host", "127.0.0.1")
+            port = _int(slots, "eon.socketNwchem.port", 9999)
             socket_address = f"{host}:{port}"
             logging.info(
                 f"Mode: [yellow]TCP/IP[/yellow], Address: [yellow]{socket_address}[/yellow]"

@@ -14,6 +14,7 @@
 #     "mlflow",
 #     "chemparseplot>=1.17.0,<2",
 #     "readcon>=0.17.1",
+#     "rgconf>=0.6.0",
 #   "rgpycrumbs>=1.10.2",
 # ]
 # ///
