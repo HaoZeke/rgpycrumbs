@@ -1,1 +1,0 @@
-geom: the retained xTB single point now runs in a private directory and renames it into place with its record, so an interrupted or failed run no longer leaves a directory that makes every later call fail; one left by an earlier version is kept aside as ``<name>.incomplete.*``.
