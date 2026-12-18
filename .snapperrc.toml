@@ -1,7 +1,6 @@
 # Semantic line-break settings (TurtleTech snapper).
 # https://github.com/TurtleTech-ehf/snapper
 
-max_width = 80
 ignore = [
   "docs/requirements.txt",
   "docs/source/llms.txt",
@@ -11,3 +10,4 @@ ignore = [
   "docs/source/_static/**",
   "docs/orgmode/stats.org",
 ]
+max_width = 80
