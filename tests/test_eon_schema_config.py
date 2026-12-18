@@ -80,3 +80,31 @@ def test_log_config_ini_via_eon_schema(tmp_path: Path, monkeypatch):
     assert "Overrides/Main/job" in logged
     # hydrated defaults present
     assert any(k.startswith("Main/") for k in logged)
+
+
+def test_log_config_ini_eon_schema_when_rgconf_missing(tmp_path: Path, monkeypatch):
+    """eon-schema stays the backend when rgconf cannot be imported."""
+    pytest.importorskip("mlflow")
+    import mlflow
+
+    from rgpycrumbs.eon._mlflow import log_params
+    from rgpycrumbs.eon._mlflow.log_params import log_config_ini
+
+    def _missing(*_args, **_kwargs):
+        raise ImportError("rgconf unavailable")
+
+    monkeypatch.setattr(log_params, "_log_via_rgconf", _missing)
+
+    conf = tmp_path / "config.ini"
+    conf.write_text("[Main]\njob = minimization\n")
+    logged: dict[str, object] = {}
+    tags: dict[str, object] = {}
+
+    monkeypatch.setattr(mlflow, "log_param", logged.__setitem__)
+    monkeypatch.setattr(mlflow, "set_tag", tags.__setitem__)
+    monkeypatch.setattr(mlflow, "log_artifact", lambda *_args, **_kwargs: None)
+
+    log_config_ini(conf, w_artifact=False, track_overrides=True)
+    assert logged.get("Main/job") == "minimization"
+    assert "Overrides/Main/job" in logged
+    assert tags.get("config.hydrate_backend") == "eon-schema"

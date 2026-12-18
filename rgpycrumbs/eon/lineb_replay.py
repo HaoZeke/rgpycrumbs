@@ -2,10 +2,9 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["click", "numpy", "readcon"]
+# dependencies = ["click", "numpy", "readcon", "rgconf>=0.6.0"]
 # ///
 
-import configparser
 import hashlib
 import json
 from pathlib import Path
@@ -33,6 +32,44 @@ def digest(file):
     return hashlib.sha256(file.read_bytes()).hexdigest()
 
 
+def _import_rgconf():
+    """Import rgconf via ensure_import (uv / AUTO_DEPS), or directly in uv --script runs."""
+    try:
+        from rgpycrumbs._aux import ensure_import  # noqa: PLC0415
+    except ImportError:
+        import rgconf  # noqa: PLC0415
+
+        return rgconf
+    return ensure_import("rgconf")
+
+
+def _read_config(directory: Path) -> dict:
+    rgconf = _import_rgconf()
+
+    path = directory / "config.ini"
+    resolved = rgconf.resolve_lineb_ini_fields(
+        "eonLegacyIni",
+        path.read_text(encoding="utf-8"),
+        str(path),
+    )
+    if not isinstance(resolved, dict):
+        raise ValueError("physical configuration differs")
+    return resolved
+
+
+def _physical_config(resolved: dict) -> dict:
+    physical = dict(resolved)
+    physical.pop("lineb.resultCache", None)
+    return physical
+
+
+def _initial_path_file(directory: Path, resolved: dict) -> Path:
+    initial = resolved.get("lineb.initialPath")
+    if not isinstance(initial, str) or initial == "":
+        raise KeyError("initial_path")
+    return directory / initial
+
+
 def compare(cold, warm, require_absolute, rate_inputs=()):
     import readcon  # noqa: PLC0415 - only the trajectory comparison needs CON I/O
 
@@ -53,21 +90,12 @@ def compare(cold, warm, require_absolute, rate_inputs=()):
             if name not in fields or info["max_abs"] > fields[name]["max_abs"]:
                 fields[name] = {**info, "frame": frame}
 
-    configs = []
-    for run in runs:
-        config = configparser.ConfigParser(interpolation=None)
-        with (run / "config.ini").open() as stream:
-            config.read_file(stream)
-        configs.append(config)
+    configs = [_read_config(run) for run in runs]
     inputs["config.ini"] = [digest(run / "config.ini") for run in runs]
-    for config in configs:
-        config.remove_option("Lineb", "result_cache")
-    if {s: dict(configs[0][s]) for s in configs[0]} != {
-        s: dict(configs[1][s]) for s in configs[1]
-    }:
+    if _physical_config(configs[0]) != _physical_config(configs[1]):
         raise ValueError("physical configuration differs")
     seed = [
-        digest(run / cfg["Lineb"]["initial_path"])
+        digest(_initial_path_file(run, cfg))
         for run, cfg in zip(runs, configs, strict=True)
     ]
     if seed[0] != seed[1]:

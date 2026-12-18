@@ -57,6 +57,7 @@ _DEPENDENCY_MAP: dict[str, str] = {
     "polars": "polars>=1.0",
     "eon_schema": "eon-schema>=0.2.0",
     "eon_schema.config": "eon-schema>=0.2.0",
+    "rgconf": "rgconf>=0.6.0",
     # Structure strips (chemparseplot uses Python API, not PATH binary)
     "xyzrender": "xyzrender>=0.1.3",
 }
@@ -217,8 +218,10 @@ def _resolve_pip_spec(module_name: str) -> str:
 _UNPUBLISHED_GIT = {
     "readcon-ops": (
         "0.1.1",
-        "git+https://github.com/lode-org/readcon-ops.git"
-        "@d05ab65b4f15b5fe0019cb684e060a3c3e60b948",
+        (
+            "git+https://github.com/lode-org/readcon-ops.git"
+            "@d05ab65b4f15b5fe0019cb684e060a3c3e60b948"
+        ),
     ),
 }
 
