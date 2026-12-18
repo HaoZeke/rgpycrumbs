@@ -6,6 +6,7 @@ import hashlib
 import json
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 
@@ -61,22 +62,21 @@ def single_point(
     directory = Path(directory)
     record = directory / "properties.json"
     if record.exists():
-        retained = json.loads(record.read_text())
-        if retained["settings"] != settings:
-            raise ValueError(f"Stored property calculation differs: {directory}")
-        for name, digest in retained["files"].items():
-            if sha256(directory / name) != digest:
-                raise ValueError(f"Stored property artifact changed: {directory / name}")
-        return retained
-    directory.mkdir(parents=True, exist_ok=False)
+        return _retained(directory, settings)
     binary = shutil.which(executable)
     if binary is None:
         raise FileNotFoundError(f"xTB executable not found: {executable}")
-    (directory / "geometry.xyz").write_text(geometry)
+    # The calculation runs in a private sibling and is renamed into place
+    # with its record, so an interrupted or failed run never leaves a
+    # directory that later calls would take for a finished one.
+    directory.parent.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix=f".{directory.name}.", dir=directory.parent))
+    work.chmod(0o755)
+    (work / "geometry.xyz").write_text(geometry)
     control = f"$scc\n  iterations={max_scc_iterations}\n  broydamp={broydamp}\n$write\n  wiberg=true\n"
     if density:
         control += "  density=true\n$cube\n  step=0.3\n  pthr=0.0\n"
-    (directory / "xtb.inp").write_text(control + "$end\n")
+    (work / "xtb.inp").write_text(control + "$end\n")
     command = [
         binary,
         "geometry.xyz",
@@ -94,19 +94,17 @@ def single_point(
     version = subprocess.run(  # noqa: S603
         [binary, "--version"], capture_output=True, text=True, check=True, timeout=20
     )
-    with (directory / "xtb.log").open("w") as log:
+    with (work / "xtb.log").open("w") as log:
         process = subprocess.run(  # noqa: S603
             command,
-            cwd=directory,
+            cwd=work,
             stdout=log,
             stderr=subprocess.STDOUT,
             timeout=timeout,
             check=False,
         )
     if process.returncode:
-        raise RuntimeError(
-            f"xTB exited {process.returncode}; see {directory / 'xtb.log'}"
-        )
+        raise RuntimeError(f"xTB exited {process.returncode}; see {work / 'xtb.log'}")
     names = ["geometry.xyz", "xtb.inp", "xtb.log", "wbo"] + (
         ["density.cub"] if density else []
     )
@@ -116,7 +114,29 @@ def single_point(
         "returncode": process.returncode,
         "version": version.stdout + version.stderr,
         "executable_sha256": sha256(binary),
-        "files": {name: sha256(directory / name) for name in names},
+        "files": {name: sha256(work / name) for name in names},
     }
-    record.write_text(json.dumps(result, indent=2) + "\n")
+    (work / record.name).write_text(json.dumps(result, indent=2) + "\n")
+    if directory.exists() and not record.exists():
+        # Left by an interrupted run of an earlier version, which wrote in
+        # place: keep it for inspection instead of deleting it.
+        directory.rename(directory.with_name(f"{directory.name}.incomplete{work.suffix}"))
+    try:
+        work.rename(directory)
+    except OSError:
+        if not record.exists():
+            raise
+        # A concurrent call finished the same calculation first.
+        return _retained(directory, settings)
     return result
+
+
+def _retained(directory, settings):
+    """Return a stored calculation after checking its settings and artifacts."""
+    retained = json.loads((directory / "properties.json").read_text())
+    if retained["settings"] != settings:
+        raise ValueError(f"Stored property calculation differs: {directory}")
+    for name, digest in retained["files"].items():
+        if sha256(directory / name) != digest:
+            raise ValueError(f"Stored property artifact changed: {directory / name}")
+    return retained
