@@ -105,3 +105,11 @@ def test_the_cli_writes_the_csv_and_filters(tmp_path):
     )
     assert result.exit_code == 0
     assert list(csv.DictReader(out.open())) == []
+
+
+@pytest.mark.parametrize("scale", [1e-200, 1e200])
+def test_mass_weighted_distance_scales_components_first(scale):
+    shifts = np.array([[3, 0, 0], [0, 2, 0]]) * scale
+    with np.errstate(over="raise", under="raise"):
+        length = mod._mass_weighted(shifts, np.array([1.0, 4.0]))
+    assert length / scale == pytest.approx(5, rel=1e-15)
