@@ -14,6 +14,10 @@ Fixed
   use compensated dot products. The `half-period example
   <https://rgpycrumbs.rgoswami.me/tools/eon/image_force_clock.html>`_
   checks both tangent choices against an inverted parabola.
+
+Documentation
+-------------
+
 - Calculate the `five-site band
   <https://rgpycrumbs.rgoswami.me/howto/install.html>`_ with uv and pass
   its readcon database to the plotter. The viewer links each measured
