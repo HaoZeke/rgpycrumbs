@@ -419,6 +419,17 @@ For periodic structures it uses a minimum-image translation in
 the cell. Use `--alignment ira` only when the physical question
 allows permutations of equivalent sites.
 
+#### Compare the geometries on the profile
+
+The two ends have the same energy. Have the sites returned to their
+original positions? Follow the colours from left to right. Holding
+the viewing direction and the length scale fixed makes the exchange
+visible even when the outlines of the two structures coincide.
+
+![A fifteen-image path with structures under the start, peak and end. The same five colours follow the atoms through the exchange.](/_figures/chemparseplot/structures-web.png)
+
+*Image 7 is 0.623 eV above the endpoints. Select the profile for a vector PDF. The [chemparseplot example](https://chemparseplot.rgoswami.me/howto/create_neb_figures.html) reads the same band from the database and draws all three structures in a shared principal-axis view.*
+
 #### Add the height and uncertainty
 
 ```bash
@@ -600,7 +611,7 @@ cd rgpycrumbs
 cd docs/orgmode/tutorials
 export JAX_ENABLE_X64=true
 uv run --project ../../.. --with 'jax[cpu]' --with adjustText \
-  --with 'chemparseplot[neb,plot]>=1.17.0,<2' python
+  --with 'chemparseplot[neb,plot]>=1.18.0,<2' python
 ```
 
 The data paths are relative to the tutorials directory. The command
@@ -2172,7 +2183,7 @@ pixi run -e ptm test-ptm            # ovito structure analysis
 ```
 
 The `ptm` environment installs the Python module of the Open Visualization Tool (OVITO) from `https://conda.ovito.org`.
-The version constraint in `pixi.toml` is `>=3.16.0, <4`, and `pixi.lock` pins 3.17.2 for Python 3.13.
+The version constraint in `pixi.toml` is `>=3.16.0, <4`, and `pixi.lock` pins 3.18.0 for Python 3.13.
 The comment above `ovito` in `pixi.toml` gives the basis for that constraint.
 The `ovito` package on conda-forge is a retired OVITO Basic desktop build without the Python module.
 With that package, every `ptm` test skips.
@@ -2452,6 +2463,39 @@ JSON records carry `electronic_energy_eV` and `signed_wavenumbers_cm-1`
 Stdout repeats the inverse temperatures and reference values, then
 `htst_log10_diffusivity_cm2_per_s`, `htst_difference`,
 `qq_htst_log10_diffusivity_cm2_per_s`, and `qq_htst_difference`.
+
+#### Check a rate before converting it to a diffusivity
+
+Consider a hop over a 0.02 eV barrier. A 250 cm⁻¹ vibration gives way
+to an unstable mode at the saddle, recorded as −80 cm⁻¹. The
+600 cm⁻¹ vibration has the same frequency at both ends of the
+calculation and cancels. With SciPy installed, try three temperatures.
+
+```python
+import numpy as np
+from rgpycrumbs.kinetics import harmonic_log_rates
+
+temperatures = np.array([100., 300., 600.])
+rates = harmonic_log_rates([250., 600.], [-80., 600.], 0.02, temperatures)
+for t, classic, qq in zip(temperatures, rates.classical, rates.quasi_quantum):
+    print(f"{t:3.0f} K   {np.exp(classic):.3e}   {np.exp(qq):.3e}")
+```
+
+The columns give temperature, the classical rate and the quasi-quantum
+rate, both in inverse seconds.
+
+```text
+100 K   7.359e+11   1.202e+12
+300 K   3.458e+12   3.668e+12
+600 K   5.091e+12   5.167e+12
+```
+
+The two rates draw closer as the temperature rises. The function
+returns natural logarithms. For an Arrhenius plot, divide each log
+rate by `np.log(10.)` to get a base-ten ordinate. Keeping the rates in
+log space also lets you plot a cold hop that rounds to zero on
+exponentiation. [rgsafemath](https://rgsafemath.rgoswami.me/) sums the signed mode contributions
+and evaluates the small thermal correction.
 
 #### API Reference
 
@@ -7817,7 +7861,7 @@ Either:
 2. Put the plot stack from PyPI in the running environment:
 
    ```bash
-   uv run --with "chemparseplot[neb,plot]>=1.17.0,<2" --with "readcon>=0.17.1" \
+   uv run --with "chemparseplot[neb,plot]>=1.18.0,<2" --with "readcon>=0.17.1" \
      --with matplotlib --with scipy --with jax --with "adjustText>=1.0" \
      --with cmcrameri --with ase --with polars --with h5py \
      --with "xyzrender>=0.1.3" \
