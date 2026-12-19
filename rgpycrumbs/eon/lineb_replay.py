@@ -58,16 +58,53 @@ def _read_config(directory: Path) -> dict:
 
 
 def _physical_config(resolved: dict) -> dict:
-    physical = dict(resolved)
-    physical.pop("lineb.resultCache", None)
-    return physical
+    """LI-NEB fields only. ``resolve_lineb_ini_fields`` also returns profile defaults."""
+    return {
+        key: value
+        for key, value in resolved.items()
+        if key.startswith("lineb.") and key != "lineb.resultCache"
+    }
+
+
+def _unquote(text: str) -> str:
+    text = text.strip()
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'":
+        return text[1:-1].strip()
+    return text
 
 
 def _initial_path_file(directory: Path, resolved: dict) -> Path:
     initial = resolved.get("lineb.initialPath")
-    if not isinstance(initial, str) or initial == "":
+    if not isinstance(initial, str):
         raise KeyError("initial_path")
-    return directory / initial
+    text = _unquote(initial)
+    if text == "":
+        raise KeyError("initial_path")
+    path = Path(text).expanduser()
+    if path.is_absolute():
+        return path
+    return directory / path
+
+
+def _frame_metadata(frame) -> dict:
+    raw = getattr(frame, "metadata", None)
+    if raw is None:
+        return {}
+    if isinstance(raw, dict):
+        return dict(raw)
+    if hasattr(raw, "items"):
+        return dict(raw.items())
+    raise ValueError("frame metadata is not a mapping")
+
+
+def _evaluation_counts(counts: dict, tag: str) -> dict:
+    recorded = counts.get(tag)
+    if not isinstance(recorded, dict):
+        return {}
+    evaluation_counts = recorded.get("evaluation_counts")
+    if not isinstance(evaluation_counts, dict):
+        return {}
+    return evaluation_counts
 
 
 def compare(cold, warm, require_absolute, rate_inputs=()):
@@ -148,38 +185,62 @@ def compare(cold, warm, require_absolute, rate_inputs=()):
                 )
             for name in ("xyz", "cell", "angles"):
                 record(f"{filename}.{name}", getattr(a, name), getattr(b, name), i)
-            meta = [dict(f.metadata) for f in (a, b)]
+            meta = [_frame_metadata(f) for f in (a, b)]
             for tag, m in zip(("cold", "warm"), meta, strict=True):
-                counter = m.pop("evaluation_counts")
+                counter = m.pop("evaluation_counts", None)
+                if not isinstance(counter, dict):
+                    raise ValueError(f"{filename}: {tag} evaluation_counts is missing")
                 if tag in counts and counter != counts[tag]["evaluation_counts"]:
                     raise ValueError(f"{filename}: inconsistent {tag} evaluation counts")
                 counts[tag] = {"evaluation_counts": counter}
                 if filename == "lineb-orbit.con":
-                    orbit = m["lineb_orbit"]
-                    ids = orbit["mobile_atom_ids"]
-                    if len(set(ids)) != len(ids) or np.shape(
-                        orbit["gradients_eV_per_angstrom"]
-                    ) != (len(ids), 3):
+                    orbit = m.get("lineb_orbit")
+                    ids = (
+                        orbit.get("mobile_atom_ids") if isinstance(orbit, dict) else None
+                    )
+                    grads = (
+                        orbit.get("gradients_eV_per_angstrom")
+                        if isinstance(orbit, dict)
+                        else None
+                    )
+                    ids_ok = isinstance(ids, (list, tuple))
+                    if (
+                        not ids_ok
+                        or len(set(ids)) != len(ids)
+                        or np.shape(grads) != (len(ids), 3)
+                    ):
                         raise ValueError("invalid orbit gradient shape or mobile IDs")
             record(f"{filename}.metadata", *meta, i)
     if available("native.json", require_absolute):
         native = [json.loads((r / "native.json").read_text()) for r in runs]
         for tag, n in zip(("cold", "warm"), native, strict=True):
-            if n["evaluation_counts"] != counts[tag]["evaluation_counts"]:
+            if not isinstance(n, dict):
+                raise ValueError(f"{tag}: native summary and CON counter mismatch")
+            recorded = counts.get(tag)
+            if not isinstance(recorded, dict):
+                raise ValueError(f"{tag}: native summary and CON counter mismatch")
+            recorded_counts = recorded.get("evaluation_counts")
+            if n.get("evaluation_counts") != recorded_counts:
                 raise ValueError(f"{tag}: native summary and CON counter mismatch")
             for key in ("physical_launches", "scf_convergence_reports"):
-                counts[tag][key] = n[key]
-        if native[0]["source"] != native[1]["source"]:
+                counts[tag][key] = n.get(key)
+        cold_source = native[0].get("source") if isinstance(native[0], dict) else None
+        warm_source = native[1].get("source") if isinstance(native[1], dict) else None
+        if not isinstance(cold_source, dict) or cold_source != warm_source:
             raise ValueError("native input hashes differ")
-        inputs["native_source"] = native[0]["source"]
-        if inputs["native_source"].get("level") != inputs.get("source-level.jsonl"):
+        inputs["native_source"] = cold_source
+        if cold_source.get("level") != inputs.get("source-level.jsonl"):
             raise ValueError("native source hash differs from the frozen level")
         for tag in ("cold", "warm"):
             ledger = counts[tag]
-            if (
-                ledger["physical_launches"]
-                != ledger["evaluation_counts"]["rgpot_results"]["computed"]
-            ):
+            evaluation_counts = ledger.get("evaluation_counts")
+            rgpot = (
+                evaluation_counts.get("rgpot_results")
+                if isinstance(evaluation_counts, dict)
+                else None
+            )
+            computed = rgpot.get("computed") if isinstance(rgpot, dict) else None
+            if ledger.get("physical_launches") != computed:
                 raise ValueError(f"{tag}: physical launches differ from computed results")
         if counts["warm"]["physical_launches"]:
             raise ValueError("warm replay launched physical evaluations")
@@ -196,9 +257,14 @@ def compare(cold, warm, require_absolute, rate_inputs=()):
             raise ValueError("absolute rate is missing")
         record("absolute_rate", *rates)
     for key in ("surface_calls", "potential_calls"):
+        cold_counts = _evaluation_counts(counts, "cold")
+        warm_counts = _evaluation_counts(counts, "warm")
         if (
-            counts["cold"]["evaluation_counts"][key]
-            != counts["warm"]["evaluation_counts"][key]
+            key not in cold_counts
+            or key not in warm_counts
+            or cold_counts[key] is None
+            or warm_counts[key] is None
+            or cold_counts[key] != warm_counts[key]
         ):
             raise ValueError(f"{key}: number of requested evaluations differs")
     return {

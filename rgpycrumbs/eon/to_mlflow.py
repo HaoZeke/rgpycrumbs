@@ -15,7 +15,7 @@
 #     "chemparseplot>=1.17.0,<2",
 #     "readcon>=0.17.1",
 #     "rgconf>=0.6.0",
-#   "rgpycrumbs>=1.10.2",
+#     "rgpycrumbs>=1.10.2",
 # ]
 # ///
 
@@ -166,8 +166,9 @@ def plot_structure_evolution(atoms_list, plot_every=5):
 @click.option(
     "--config-file",
     "-c",
-    type=click.Path(exists=True, path_type=Path),
-    default=Path("config.ini"),
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    default=None,
+    help="eOn config.ini. When omitted, ./config.ini is used if it exists.",
 )
 @click.option(
     "--traj-file",
@@ -188,8 +189,12 @@ def main(log_file, config_file, traj_file, experiment, track_overrides):
     with mlflow.start_run():
         log.info(f"Analyzing eOn log: [cyan]{log_file}[/cyan]")
 
-        # 1. Log Configuration (Hydrated with defaults)
-        if config_file.exists():
+        # 1. Log Configuration (Hydrated with defaults).
+        # Click rejects an explicit missing path. The default is optional:
+        # exists=True on Path("config.ini") used to fail before this check.
+        if config_file is None:
+            config_file = Path("config.ini")
+        if config_file.is_file():
             log_config_ini(config_file, track_overrides=track_overrides)
 
         # 2. Parse and log sequential metrics

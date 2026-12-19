@@ -19,6 +19,7 @@ config.ini). See :mod:`rgpycrumbs.eon.seed_dimers` for the library API.
 #   "ase",
 #   "chemparseplot>=1.17.0,<2",
 #   "readcon>=0.17.1",
+#   "eon-schema>=0.2",
 #   "rgpycrumbs>=1.10.2",
 # ]
 # ///
@@ -39,6 +40,9 @@ if warn_on_direct_script_import is not None:
 try:
     from .seed_dimers import seed_dimers_from_peaks
 except ImportError:  # pragma: no cover - direct script execution
+    # A missing scipy/chemparseplot import must not be retried as a layout miss.
+    if __package__:
+        raise
     from rgpycrumbs.eon.seed_dimers import seed_dimers_from_peaks
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -85,6 +89,7 @@ logging.basicConfig(level=logging.INFO, format="%(message)s")
     help="Max RMSD (A) for an eOn peak geometry to match a NEB peak frame.",
 )
 def main(
+    *,
     neb_con: Path,
     out_dir: Path,
     settings_name: str,

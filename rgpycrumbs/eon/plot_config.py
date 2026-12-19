@@ -150,6 +150,44 @@ _PATH_KEYS: frozenset[str] = frozenset(
 _LIST_PATH_KEYS: frozenset[str] = frozenset({"job_dir"})
 
 
+def _bool_keys() -> frozenset[str]:
+    keys = {
+        key
+        for source in (SHARED_DEFAULTS, *COMMAND_DEFAULTS.values())
+        for key, value in source.items()
+        if isinstance(value, bool)
+    }
+    keys.add("fixed_scale")
+    return frozenset(keys)
+
+
+_BOOL_KEYS: frozenset[str] = _bool_keys()
+
+
+def _unquote(text: str) -> str:
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'":
+        return text[1:-1].strip()
+    return text
+
+
+def _as_bool(value: Any) -> bool | None:
+    """Same spellings as suite config: true/yes/on/1 and false/no/off/0."""
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int) and value in (0, 1):
+        return bool(value)
+    if isinstance(value, float) and value in (0.0, 1.0):
+        return value == 1.0
+    text = _unquote(str(value).strip()).lower()
+    if text in {"1", "true", "yes", "on"}:
+        return True
+    if text in {"0", "false", "no", "off", ""}:
+        return False
+    return None
+
+
 def load_plot_config(path: str | Path) -> dict[str, Any]:
     """Load a TOML plot config file into a plain dict of sections."""
     config_path = Path(path)
@@ -164,13 +202,30 @@ def load_plot_config(path: str | Path) -> dict[str, Any]:
 def _coerce_value(key: str, value: Any) -> Any:
     if value is None:
         return None
+    if key in _BOOL_KEYS:
+        parsed = _as_bool(value)
+        if parsed is None:
+            msg = f"Invalid boolean for {key}: {value!r}"
+            raise ValueError(msg)
+        return parsed
     if key == "figsize" and isinstance(value, (list, tuple)) and len(value) == 2:
         return (float(value[0]), float(value[1]))
     if key in _LIST_PATH_KEYS:
         if isinstance(value, (str, Path)):
-            return [Path(value)]
-        return [Path(item) for item in value]
+            value = [_unquote(value.strip()) if isinstance(value, str) else value]
+        elif not isinstance(value, (list, tuple)):
+            msg = f"{key} must be a path or a list of paths"
+            raise ValueError(msg)
+        paths = []
+        for item in value:
+            if item is None:
+                continue
+            resolved = _unquote(item.strip()) if isinstance(item, str) else item
+            paths.append(Path(resolved))
+        return paths
     if key in _PATH_KEYS:
+        if isinstance(value, str):
+            value = _unquote(value.strip())
         return Path(value)
     if key == "label" and isinstance(value, str):
         return (value,)
@@ -254,14 +309,13 @@ def merge_plot_settings(
 
     if cli_overrides:
         for key, value in cli_overrides.items():
-            if value is None and key not in SHARED_KEYS:
-                # Keep explicit None only when meaningful; skip empty overrides.
+            if value is None and (
+                key not in SHARED_KEYS or key in _BOOL_KEYS or key == "max_surface_points"
+            ):
+                # None clears a color or a path. It does not turn a boolean
+                # or the surface-point cap into a later TypeError.
                 continue
-            settings[key] = (
-                _coerce_value(key, value)
-                if key in _PATH_KEYS | _LIST_PATH_KEYS | {"figsize", "label", "job_dir"}
-                else value
-            )
+            settings[key] = _coerce_value(key, value)
 
     if passthrough:
         for key, value in passthrough.items():
@@ -274,7 +328,7 @@ def merge_plot_settings(
         jd = settings["job_dir"]
         if isinstance(jd, (str, Path)):
             jd = [jd]
-        settings["job_dir"] = tuple(Path(p) for p in jd)
+        settings["job_dir"] = tuple(Path(p) for p in jd if p is not None)
 
     if "label" in settings and settings["label"] is not None:
         lab = settings["label"]
@@ -327,17 +381,24 @@ def surface_fit_config(settings: dict[str, Any]):
     onto the library plot type. Falls back to a tiny namespace if chemparseplot
     is not installed (CLI pure-config tests).
     """
-    auto_thin = bool(settings.get("auto_thin", SHARED_DEFAULTS["auto_thin"]))
-    max_surface_points = int(
-        settings.get("max_surface_points", SHARED_DEFAULTS["max_surface_points"])
-    )
+    raw_thin = settings.get("auto_thin", SHARED_DEFAULTS["auto_thin"])
+    parsed_thin = _as_bool(raw_thin) if raw_thin is not None else None
+    auto_thin = SHARED_DEFAULTS["auto_thin"] if parsed_thin is None else parsed_thin
+    raw_points = settings.get("max_surface_points", SHARED_DEFAULTS["max_surface_points"])
+    if raw_points is None:
+        raw_points = SHARED_DEFAULTS["max_surface_points"]
+    try:
+        max_surface_points = int(raw_points)
+    except (TypeError, ValueError) as exc:
+        msg = f"Invalid max_surface_points: {raw_points!r}"
+        raise ValueError(msg) from exc
     try:
         from chemparseplot.plot.neb import SurfaceFitConfig
 
         extra = {}
         if settings.get("field_noise") is not None:
             extra["smoothing"] = settings["field_noise"]
-        if settings.get("fixed_scale"):
+        if _as_bool(settings.get("fixed_scale")) is True:
             extra["optimize"] = False
         return SurfaceFitConfig(
             auto_thin=auto_thin,

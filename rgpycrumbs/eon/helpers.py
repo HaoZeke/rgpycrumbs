@@ -100,22 +100,29 @@ def load_profile_rows(path: Path, mass_weighted: bool = False):
 
     rows = []
     for i, frame in enumerate(read_con_frames(path)):
-        md = frame.metadata
-        missing = [k for k in _PROFILE_KEYS if k not in md]
+        raw_md = getattr(frame, "metadata", None)
+        md = dict(raw_md) if isinstance(raw_md, Mapping) else {}
+        missing = [k for k in _PROFILE_KEYS if k not in md or md[k] is None]
         if missing:
             msg = f"{path.name} frame {i} lacks {', '.join(missing)}"
             raise ValueError(msg)
         rc_key = "reaction_coordinate_mw" if mass_weighted else "reaction_coordinate"
-        if rc_key not in md:
+        if rc_key not in md or md[rc_key] is None:
             msg = f"{path.name} frame {i} lacks {rc_key}; eOn writes it from 3.4"
             raise ValueError(msg)
+        bead = md.get("neb_bead", i)
+        if bead is None:
+            bead = i
+        eigenvalue = md.get("lowest_eigenvalue", np.nan)
+        if eigenvalue is None:
+            eigenvalue = np.nan
         rows.append(
             [
-                float(md.get("neb_bead", i)),
+                float(bead),
                 float(md[rc_key]),
                 float(md["relative_energy"]),
                 float(md["parallel_force"]),
-                float(md.get("lowest_eigenvalue", np.nan)),
+                float(eigenvalue),
             ]
         )
     return np.asarray(rows).T
