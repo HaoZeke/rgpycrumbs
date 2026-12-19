@@ -397,3 +397,44 @@ class TestDependencyMap:
         extras = set(data["project"]["optional-dependencies"].keys())
         assert not extras & {"analysis", "surfaces", "interpolation", "all"}
         assert extras <= {"lint", "release", "test", "eon"}
+
+
+@pytest.mark.parametrize("install", [False, True])
+def test_cached_dependencies_preserve_active_metadata(monkeypatch, tmp_path, install):
+    """An optional import must not mask the environment's package or version."""
+    from importlib.metadata import version
+
+    from rgpycrumbs import _aux
+
+    active = tmp_path / "active"
+    cache = tmp_path / "deps"
+    name = "plot_dependency_probe"
+    monkeypatch.syspath_prepend(str(active))
+    monkeypatch.delenv("RGPYCRUMBS_PARENT_SITE_PACKAGES", raising=False)
+    monkeypatch.setenv("RGPKGS_AUTO_DEPS", "1" if install else "0")
+    monkeypatch.setattr(_aux, "_get_dep_cache_dir", lambda: cache)
+    monkeypatch.setitem(_aux._DEPENDENCY_MAP, name, name)
+
+    def package(root, release):
+        info = root / f"plot_binding-{release}.dist-info"
+        info.mkdir(parents=True)
+        (info / "METADATA").write_text(f"Name: plot-binding\nVersion: {release}\n")
+        (root / "plot_binding.py").write_text(f"VERSION = {release!r}\n")
+
+    def populate(spec, root):
+        assert spec == name
+        package(root, "1.0")
+        (root / f"{name}.py").write_text("import plot_binding\n")
+
+    package(active, "2.0")
+    if install:
+        monkeypatch.setattr(_aux, "_uv_install", populate)
+    else:
+        populate(name, cache)
+    try:
+        module = _aux.ensure_import(name)
+        assert module.plot_binding.VERSION == version("plot-binding") == "2.0"
+        assert Path(module.__file__).parent == cache
+    finally:
+        sys.modules.pop(name, None)
+        sys.modules.pop("plot_binding", None)
