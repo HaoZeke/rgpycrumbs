@@ -293,7 +293,7 @@ def _seo_html_page_context(app, pagename, _templatename, context, doctree):
         context["seo_canonical_url"] = "/" + pagename + ".html"
 
 
-def _keep_content_ids(app, doctree, docname):
+def _keep_content_ids(_app, doctree, _docname):
     """Keep permalinks on tables and equations inside Shibuya scroll containers."""
     for box in doctree.findall(nodes.container):
         if len(box) != 1 or not box["ids"]:
@@ -301,7 +301,7 @@ def _keep_content_ids(app, doctree, docname):
         if not {"table-wrapper", "math-wrapper"}.intersection(box["classes"]):
             continue
         child = box[0]
-        if isinstance(child, (nodes.table, nodes.math_block)):
+        if isinstance(child, nodes.table | nodes.math_block):
             box["ids"] = [key for key in box["ids"] if key not in child["ids"]]
 
 
