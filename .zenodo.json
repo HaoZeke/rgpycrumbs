@@ -3,7 +3,7 @@
   "description": "rgpycrumbs is a pure-Python library and CLI toolkit for chemical physics research, with surface fitting, structure analysis, interpolation and a dispatcher for self-contained research scripts.",
   "upload_type": "software",
   "publication_date": "2026-12-19",
-  "version": "1.18.0",
+  "version": "1.18.1",
   "license": "MIT",
   "keywords": [
     "computational chemistry",
