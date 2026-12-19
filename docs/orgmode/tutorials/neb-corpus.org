@@ -39,8 +39,8 @@ stay the same.
 
 ** Run the band
 
-From the [[https://github.com/HaoZeke/rgpycrumbs/tree/34864b887dc192d51d163f9eb8907f0c54ae7532][rgpycrumbs checkout]], use [[https://docs.astral.sh/uv/][uv]] to run the
-[[https://github.com/HaoZeke/rgpycrumbs/blob/34864b887dc192d51d163f9eb8907f0c54ae7532/examples/neb/cluster_rotation.py][five-site example]] in a new output directory. The script constructs
+From the [[https://github.com/HaoZeke/rgpycrumbs/tree/73e3ef3d9c1eb8841ff8b5451a34938e3147ecc3][rgpycrumbs checkout]], use [[https://docs.astral.sh/uv/][uv]] to run the
+[[https://github.com/HaoZeke/rgpycrumbs/blob/73e3ef3d9c1eb8841ff8b5451a34938e3147ecc3/examples/neb/cluster_rotation.py][five-site example]] in a new output directory. The script constructs
 the endpoints and declares its dependencies. It requires no input files.
 
 #+begin_src bash
