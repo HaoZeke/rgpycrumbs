@@ -64,7 +64,7 @@ away from it is a model prediction.
 Download =nebviz_results.tar.xz= from [[https://archive.materialscloud.org/records/4tqnh-hav68][R. Goswami, Materials Cloud Archive]]
 ([[https://creativecommons.org/licenses/by/4.0/][CC BY 4.0]]). This example redraws the paths with a common alignment,
 a gradient-enhanced fit and uncertainty contours. From the
-[[https://github.com/HaoZeke/rgpycrumbs/tree/26b8ad40c65648bbd1a6a97c542381429dab35ce][repository root]], run the [[https://github.com/HaoZeke/rgpycrumbs/blob/26b8ad40c65648bbd1a6a97c542381429dab35ce/examples/neb/methodsx.py][reproduction script]] with a new output directory.
+[[https://github.com/HaoZeke/rgpycrumbs/tree/73e3ef3d9c1eb8841ff8b5451a34938e3147ecc3][repository root]], run the [[https://github.com/HaoZeke/rgpycrumbs/blob/73e3ef3d9c1eb8841ff8b5451a34938e3147ecc3/examples/neb/methodsx.py][reproduction script]] with a new output directory.
 
 #+begin_src bash
 uv run --script examples/neb/methodsx.py nebviz_results.tar.xz maps

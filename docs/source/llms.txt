@@ -18,6 +18,7 @@ eOn configuration options are not listed here. The option schema is published wi
 
 - [Home](https://rgpycrumbs.rgoswami.me/): suite overview
 - [Quickstart](https://rgpycrumbs.rgoswami.me/quickstart): main features with short examples
+- [Usage statistics](https://rgpycrumbs.rgoswami.me/stats) for the manual
 
 ## Tutorials
 
