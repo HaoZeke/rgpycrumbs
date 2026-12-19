@@ -57,10 +57,10 @@ def ensure_import(module_name: str):
 
 ** Pull Request Process
 
-1. Create branch: =git checkout -b feature/name=
+1. Start from =develop= in your fork with =git switch develop=
 2. Make changes with tests
 3. Run CI checks locally
-4. Submit PR on GitHub
+4. Open a pull request against =develop=
 5. Address reviewer comments
 
 ** Adding New Features

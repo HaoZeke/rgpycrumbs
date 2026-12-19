@@ -6,7 +6,7 @@ gradient. One uses the derivative of the cubic coordinate spline. The
 other uses the improved energy-weighted image tangent and one-sided end
 chords. Both interpolate the signed force in mass-weighted arc length.
 
-** A half period with a known answer
+* A half period with a known answer
 
 Take a particle of unit mass on the inverted parabola
 ~V(x) = 1 - x²~. At energy zero it moves between ~x = -1~ and
@@ -40,7 +40,7 @@ On a curved path, compare ~angular_difference_degrees~ with
 projection of a large transverse force. The calculation uses
 [[https://rgsafemath.rgoswami.me/tutorials/getting_started_python.html][rgsafemath]] for the mass-weighted lengths, angles and dot products.
 
-** Supply a surface or a molecular path
+* Supply a surface or a molecular path
 
 For a model surface, supply a CSV with one column per coordinate, named
 gradient columns and an energy column. The optional surface command
