@@ -210,7 +210,9 @@ def _section_headers(text: str) -> list[str]:
     found: list[str] = []
     for line in text.splitlines():
         stripped = line.strip()
-        if not (stripped.startswith("[") and stripped.endswith("]") and len(stripped) > 2):
+        if not (
+            stripped.startswith("[") and stripped.endswith("]") and len(stripped) > 2
+        ):
             continue
         name = stripped[1:-1].strip()
         if name and name not in found:

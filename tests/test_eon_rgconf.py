@@ -97,7 +97,9 @@ def test_log_config_ini_rgconf_maps_canonical_keys(tmp_path: Path, monkeypatch):
     artifacts: list[object] = []
     monkeypatch.setattr(mlflow, "log_param", logged.__setitem__)
     monkeypatch.setattr(mlflow, "set_tag", tags.__setitem__)
-    monkeypatch.setattr(mlflow, "log_artifact", lambda *args, **kwargs: artifacts.append(args))
+    monkeypatch.setattr(
+        mlflow, "log_artifact", lambda *args, **kwargs: artifacts.append(args)
+    )
 
     log_config_ini(conf, w_artifact=False, track_overrides=True)
 
@@ -137,7 +139,9 @@ def test_log_config_ini_rgconf_omits_tags_without_a_file(tmp_path: Path, monkeyp
     artifacts: list[object] = []
     monkeypatch.setattr(mlflow, "log_param", logged.__setitem__)
     monkeypatch.setattr(mlflow, "set_tag", tags.__setitem__)
-    monkeypatch.setattr(mlflow, "log_artifact", lambda *args, **kwargs: artifacts.append(args))
+    monkeypatch.setattr(
+        mlflow, "log_artifact", lambda *args, **kwargs: artifacts.append(args)
+    )
 
     log_config_ini(tmp_path / "missing.ini", w_artifact=True, track_overrides=True)
     assert logged["Main/job"] == "minimization"
@@ -444,7 +448,10 @@ def test_generate_nwchem_reads_contract_slots(tmp_path: Path, monkeypatch):
                 "status": "explicitlySet",
             },
             "eon.socketNwchem.memInGb": {"value": 4, "status": "explicitlySet"},
-            "eon.socketNwchem.unixSocketMode": {"value": False, "status": "explicitlySet"},
+            "eon.socketNwchem.unixSocketMode": {
+                "value": False,
+                "status": "explicitlySet",
+            },
             "eon.socketNwchem.unixSocket": {"value": "", "status": "schemaDefault"},
             "eon.socketNwchem.host": {"value": "10.1.2.3", "status": "explicitlySet"},
             "eon.socketNwchem.port": {"value": 4242, "status": "explicitlySet"},
@@ -480,7 +487,10 @@ def test_generate_nwchem_fallbacks_and_legacy_prefix(tmp_path: Path, monkeypatch
                     "value": "",
                     "status": "defaultValue",
                 },
-                "eonLegacy.socketNwchem.memInGb": {"value": 0.0, "status": "defaultValue"},
+                "eonLegacy.socketNwchem.memInGb": {
+                    "value": 0.0,
+                    "status": "defaultValue",
+                },
                 "eonLegacy.socketNwchem.unixSocketMode": {
                     "value": True,
                     "status": "explicitlySet",
@@ -692,7 +702,9 @@ def test_lineb_real_rgconf_ignores_result_cache_only(tmp_path: Path):
     (cold / "config.ini").write_text(
         "[Lineb]\ninitial_path = seed.con\nresult_cache = write\n"
     )
-    (warm / "config.ini").write_text("[Lineb]\ninitial_path = seed.con\nresult_cache = read\n")
+    (warm / "config.ini").write_text(
+        "[Lineb]\ninitial_path = seed.con\nresult_cache = read\n"
+    )
     cold_cfg = _read_config(cold)
     warm_cfg = _read_config(warm)
     assert cold_cfg["lineb.initialPath"] == "seed.con"
