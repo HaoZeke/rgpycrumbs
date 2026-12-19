@@ -1,5 +1,7 @@
+import json
 import os
 import sys
+from pathlib import Path
 
 from docutils import nodes
 
@@ -84,7 +86,12 @@ html_extra_path = [
 html_css_files = ["figures.css"]
 html_js_files = ["reading.js"]  # Antics loads from extra-head.html
 
+_metadata = json.loads(
+    (Path(__file__).resolve().parents[2] / "codemeta.json").read_text(encoding="utf-8")
+)
 html_context = {
+    "software_version": _metadata["version"],
+    "software_date": _metadata["datePublished"],
     "source_type": "github",
     "source_user": "HaoZeke",
     "source_repo": "rgpycrumbs",
