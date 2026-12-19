@@ -33,8 +33,18 @@ logging.basicConfig(
 )
 
 # User-written values. Schema and profile defaults keep the script fallbacks.
+# rgconf 0.6.0 reports explicitlySet / layeredOverride / mutatedMidRun /
+# deprecatedAlias. userSet is the same class if a caller renames it.
+# profileDefault, defaultValue, schemaDefault, derived, and derivedFromUnset
+# are not assignments.
 _SET_STATUSES = frozenset(
-    {"explicitlySet", "layeredOverride", "mutatedMidRun", "deprecatedAlias"}
+    {
+        "explicitlySet",
+        "layeredOverride",
+        "mutatedMidRun",
+        "deprecatedAlias",
+        "userSet",
+    }
 )
 _MISSING = object()
 
@@ -75,13 +85,33 @@ def _text(slots: dict, canonical: str, fallback: str) -> str:
     return text or fallback
 
 
+def _whole_int(value: object, canonical: str) -> int:
+    """Parse an integer. A fractional Float64 is an error, not a truncation."""
+    if isinstance(value, bool) or value == "":
+        raise ValueError(f"invalid integer for {canonical}: {value!r}")
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        number = value
+    else:
+        try:
+            number = float(str(value).strip())
+        except ValueError as exc:
+            raise ValueError(f"invalid integer for {canonical}: {value!r}") from exc
+    try:
+        whole = int(number)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError(f"invalid integer for {canonical}: {value!r}") from exc
+    if number != whole:
+        raise ValueError(f"invalid integer for {canonical}: {value!r}")
+    return whole
+
+
 def _int(slots: dict, canonical: str, fallback: int) -> int:
     value = _assigned(slots, canonical)
     if value is _MISSING or value is None:
         return fallback
-    if isinstance(value, bool) or value == "":
-        raise ValueError(f"invalid integer for {canonical}: {value!r}")
-    return int(value)
+    return _whole_int(value, canonical)
 
 
 def _bool(slots: dict, canonical: str, fallback: bool) -> bool:

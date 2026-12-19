@@ -168,6 +168,235 @@ def test_log_config_ini_real_rgconf_logs_main_job(tmp_path: Path, monkeypatch):
     assert any(key.startswith("Main/") for key in logged)
 
 
+def _patch_mlflow(monkeypatch):
+    pytest.importorskip("mlflow")
+    import mlflow
+
+    logged: dict[str, object] = {}
+    monkeypatch.setattr(mlflow, "log_param", logged.__setitem__)
+    monkeypatch.setattr(mlflow, "set_tag", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(mlflow, "log_artifact", lambda *_args, **_kwargs: None)
+    return logged
+
+
+def test_log_config_ini_explicit_alias_beats_profile_default(tmp_path: Path, monkeypatch):
+    """A later section's explicit value must not be dropped for a shared alias."""
+    from rgpycrumbs.eon._mlflow.log_params import log_config_ini
+
+    logged = _patch_mlflow(monkeypatch)
+    conf = tmp_path / "config.ini"
+    conf.write_text("[Nudged Elastic Band]\nconverged_force = 0.03\nimages = 8\n")
+    fake = types.ModuleType("rgconf")
+
+    def catalog():
+        return {
+            "params": [
+                {
+                    "key": "optimizer.convergence.forceToleranceEvPerAngstrom",
+                    "kind": "float",
+                    "aliases": [
+                        {
+                            "format": "ini",
+                            "section": "Optimizer",
+                            "key": "converged_force",
+                        },
+                        {
+                            "format": "ini",
+                            "section": "Nudged Elastic Band",
+                            "key": "converged_force",
+                        },
+                    ],
+                },
+                {
+                    "key": "band.convergence.forceToleranceEvPerAngstrom",
+                    "kind": "float",
+                    "aliases": [
+                        {
+                            "format": "ini",
+                            "section": "Optimizer",
+                            "key": "converged_force",
+                        },
+                        {
+                            "format": "ini",
+                            "section": "Nudged Elastic Band",
+                            "key": "converged_force",
+                        },
+                    ],
+                },
+                {
+                    "key": "band.imageCount",
+                    "kind": "uint",
+                    "aliases": [
+                        {
+                            "format": "ini",
+                            "section": "Nudged Elastic Band",
+                            "key": "images",
+                            "transform": "total_from_intermediate_plus_2",
+                        }
+                    ],
+                },
+            ]
+        }
+
+    def resolve_ini_detailed(_profile, _text, _path):
+        return {
+            "fields": {
+                "optimizer.convergence.forceToleranceEvPerAngstrom": {
+                    "value": 0.01,
+                    "status": "profileDefault",
+                    "via": "profile:eonLegacyIni",
+                },
+                "band.convergence.forceToleranceEvPerAngstrom": {
+                    "value": 0.03,
+                    "status": "explicitlySet",
+                    "via": "[Nudged Elastic Band] converged_force",
+                },
+                "band.imageCount": {
+                    "value": 10,
+                    "status": "userSet",
+                    "via": "[Nudged Elastic Band] images",
+                },
+            }
+        }
+
+    fake.catalog = catalog
+    fake.resolve_ini_detailed = resolve_ini_detailed
+    monkeypatch.setitem(sys.modules, "rgconf", fake)
+    log_config_ini(conf, w_artifact=False, track_overrides=True)
+
+    assert logged["Optimizer/converged_force"] == 0.01
+    assert "Overrides/Optimizer/converged_force" not in logged
+    assert logged["Nudged Elastic Band/converged_force"] == 0.03
+    assert logged["Overrides/Nudged Elastic Band/converged_force"] == 0.03
+    # Canonical imageCount is intermediates + 2. The INI key stays the file's 8.
+    assert logged["Nudged Elastic Band/images"] == 8
+    assert logged["Overrides/Nudged Elastic Band/images"] == 8
+
+
+def test_log_config_ini_same_key_user_beats_derived_and_schema(
+    tmp_path: Path, monkeypatch
+):
+    from rgpycrumbs.eon._mlflow.log_params import log_config_ini
+
+    logged = _patch_mlflow(monkeypatch)
+    conf = tmp_path / "config.ini"
+    conf.write_text("[Optimizer]\nconverged_force = 0.05\n")
+    fake = types.ModuleType("rgconf")
+
+    def _param(key: str) -> dict:
+        return {
+            "key": key,
+            "kind": "float",
+            "aliases": [
+                {"format": "ini", "section": "Optimizer", "key": "converged_force"}
+            ],
+        }
+
+    fake.catalog = lambda: {
+        "params": [
+            _param("band.convergence.forceToleranceEvPerAngstrom"),
+            _param("optimizer.convergence.forceToleranceEvPerAngstrom"),
+            _param("saddleSearch.convergence.forceToleranceEvPerAngstrom"),
+        ]
+    }
+
+    def resolve_ini_detailed(_profile, _text, _path):
+        return {
+            "fields": {
+                "band.convergence.forceToleranceEvPerAngstrom": {
+                    "value": 0.03,
+                    "status": "derivedFromUnset",
+                    "via": "derived:optimizer.convergence.forceToleranceEvPerAngstrom",
+                },
+                "optimizer.convergence.forceToleranceEvPerAngstrom": {
+                    "value": 0.05,
+                    "status": "explicitlySet",
+                    "via": "[Optimizer] converged_force",
+                },
+                "saddleSearch.convergence.forceToleranceEvPerAngstrom": {
+                    "value": 0.01,
+                    "status": "schemaDefault",
+                    "via": "schema default",
+                },
+            }
+        }
+
+    fake.resolve_ini_detailed = resolve_ini_detailed
+    monkeypatch.setitem(sys.modules, "rgconf", fake)
+    log_config_ini(conf, w_artifact=False, track_overrides=True)
+    assert logged["Optimizer/converged_force"] == 0.05
+    assert logged["Overrides/Optimizer/converged_force"] == 0.05
+
+
+def test_log_config_ini_profile_image_count_stays_canonical(tmp_path: Path, monkeypatch):
+    """A profile default was not run through the +2 alias, so it is not unpacked."""
+    from rgpycrumbs.eon._mlflow.log_params import log_config_ini
+
+    logged = _patch_mlflow(monkeypatch)
+    fake = types.ModuleType("rgconf")
+    fake.catalog = lambda: {
+        "params": [
+            {
+                "key": "band.imageCount",
+                "kind": "uint",
+                "aliases": [
+                    {
+                        "format": "ini",
+                        "section": "Nudged Elastic Band",
+                        "key": "images",
+                        "transform": "total_from_intermediate_plus_2",
+                    }
+                ],
+            }
+        ]
+    }
+
+    def resolve_ini_detailed(_profile, text, path):
+        assert text == ""
+        assert path == "<defaults>"
+        return {
+            "band.imageCount": {
+                "value": 5,
+                "status": "profileDefault",
+                "via": "profile:eonLegacyIni",
+            }
+        }
+
+    fake.resolve_ini_detailed = resolve_ini_detailed
+    monkeypatch.setitem(sys.modules, "rgconf", fake)
+    log_config_ini(tmp_path / "missing.ini", w_artifact=False, track_overrides=True)
+    assert logged["Nudged Elastic Band/images"] == 5
+    assert "Overrides/Nudged Elastic Band/images" not in logged
+
+
+def test_log_config_ini_real_rgconf_neb_force_and_images(tmp_path: Path, monkeypatch):
+    _native_rgconf()
+    from rgpycrumbs.eon._mlflow.log_params import log_config_ini
+
+    logged = _patch_mlflow(monkeypatch)
+    conf = tmp_path / "config.ini"
+    conf.write_text(
+        "\n".join(
+            (
+                "[Main]",
+                "job = saddle_search",
+                "[Nudged Elastic Band]",
+                "converged_force = 0.03",
+                "images = 8",
+                "",
+            )
+        )
+    )
+    log_config_ini(conf, w_artifact=False, track_overrides=True)
+    assert logged["Nudged Elastic Band/converged_force"] == pytest.approx(0.03)
+    assert logged["Overrides/Nudged Elastic Band/converged_force"] == pytest.approx(0.03)
+    assert logged.get("Optimizer/converged_force") != pytest.approx(0.03)
+    assert "Overrides/Optimizer/converged_force" not in logged
+    assert logged["Nudged Elastic Band/images"] == 8
+    assert logged["Overrides/Nudged Elastic Band/images"] == 8
+    assert logged["Main/job"] == "saddle_search"
+
+
 def _load_nwchem(monkeypatch, rgconf_mod):
     if "pychum" not in sys.modules or not hasattr(sys.modules["pychum"], "render_nwchem"):
         pychum = types.ModuleType("pychum")
@@ -277,6 +506,73 @@ def test_generate_nwchem_fallbacks_and_legacy_prefix(tmp_path: Path, monkeypatch
         assert captured["mem_in_gb"] == 2
         assert captured["unix_mode"] is True
         assert captured["socket_address"] == "eon_sock"
+    finally:
+        sys.modules.pop("rgpycrumbs.eon.generate_nwchem_input", None)
+
+
+def test_generate_nwchem_status_and_whole_numbers(monkeypatch):
+    fake = types.ModuleType("rgconf")
+    fake.resolve_ini_detailed = lambda *_args, **_kwargs: {}
+    try:
+        gen = _load_nwchem(monkeypatch, fake)
+        key = "eon.socketNwchem.memInGb"
+        legacy = "eonLegacy.socketNwchem.memInGb"
+        assert gen._int({legacy: {"value": 4.0, "status": "userSet"}}, key, 2) == 4
+        assert (
+            gen._int({legacy: {"value": "4.0", "status": "explicitlySet"}}, key, 2) == 4
+        )
+        for status in (
+            "profileDefault",
+            "schemaDefault",
+            "defaultValue",
+            "derived",
+            "derivedFromUnset",
+        ):
+            assert gen._int({legacy: {"value": 0.0, "status": status}}, key, 2) == 2
+        with pytest.raises(ValueError, match="invalid integer"):
+            gen._int({legacy: {"value": 1.5, "status": "explicitlySet"}}, key, 2)
+        port = "eon.socketNwchem.port"
+        assert (
+            gen._int(
+                {
+                    "eonLegacy.socketNwchem.port": {
+                        "value": 4242.0,
+                        "status": "layeredOverride",
+                    }
+                },
+                port,
+                9999,
+            )
+            == 4242
+        )
+    finally:
+        sys.modules.pop("rgpycrumbs.eon.generate_nwchem_input", None)
+
+
+def test_generate_nwchem_rejects_fractional_memory(tmp_path: Path, monkeypatch):
+    from click.testing import CliRunner
+
+    fake = types.ModuleType("rgconf")
+
+    def resolve_ini_detailed(_profile, _text, _path):
+        return {
+            "eonLegacy.socketNwchem.memInGb": {"value": 1.5, "status": "explicitlySet"},
+        }
+
+    fake.resolve_ini_detailed = resolve_ini_detailed
+    try:
+        gen = _load_nwchem(monkeypatch, fake)
+        pos = tmp_path / "pos.con"
+        pos.write_text("dummy")
+        conf = tmp_path / "config.ini"
+        conf.write_text("[SocketNWChemPot]\nmem_in_gb = 1.5\n")
+        out = tmp_path / "nwchem.nwi"
+        result = CliRunner().invoke(
+            gen.main,
+            ["--pos-file", str(pos), "--config", str(conf), "--output", str(out)],
+        )
+        assert result.exit_code == 1
+        assert not out.exists()
     finally:
         sys.modules.pop("rgpycrumbs.eon.generate_nwchem_input", None)
 

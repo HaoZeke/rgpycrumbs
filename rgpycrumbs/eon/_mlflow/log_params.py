@@ -29,10 +29,20 @@ _ENUM_INI = {
     "prefactorHtst": "prefactor",
     "temperatureAcceleratedDynamics": "tad",
 }
+# rgconf 0.6.0 is_user() names, plus userSet. profileDefault, defaultValue,
+# schemaDefault, derived, and derivedFromUnset stay non-overrides.
 _OVERRIDE_STATUSES = frozenset(
-    {"explicitlySet", "layeredOverride", "mutatedMidRun", "deprecatedAlias"}
+    {
+        "explicitlySet",
+        "layeredOverride",
+        "mutatedMidRun",
+        "deprecatedAlias",
+        "userSet",
+    }
 )
 _MISSING_NATIVE = "neither rgconf._core nor librgconf_c_abi"
+# INI `images` counts intermediates. The canonical value is that count plus 2.
+_IMAGE_PLUS_TWO = "total_from_intermediate_plus_2"
 
 
 def log_config_ini(
@@ -93,16 +103,23 @@ def _enum_to_ini(value: str) -> str:
     return _camel_to_snake(value)
 
 
-def _ini_binding(param: dict) -> tuple[str, str]:
-    """Primary INI ``(section, key)`` for one catalog parameter."""
-    canonical = str(param.get("key", ""))
+def _ini_aliases(param: dict) -> list[dict[str, Any]]:
+    """INI aliases in catalog order. The first is the primary spelling."""
+    found: list[dict[str, Any]] = []
     for alias in param.get("aliases") or []:
         if not isinstance(alias, dict) or alias.get("format") != "ini":
             continue
-        section = str(alias.get("section") or "")
-        key = str(alias.get("key") or "")
-        if section and key:
-            return section, key
+        if alias.get("section") and alias.get("key"):
+            found.append(alias)
+    return found
+
+
+def _ini_binding(param: dict) -> tuple[str, str]:
+    """Primary INI ``(section, key)`` for one catalog parameter."""
+    aliases = _ini_aliases(param)
+    if aliases:
+        return str(aliases[0]["section"]), str(aliases[0]["key"])
+    canonical = str(param.get("key", ""))
     section, sep, key = canonical.partition(".")
     if sep and key:
         return section, key
@@ -110,16 +127,62 @@ def _ini_binding(param: dict) -> tuple[str, str]:
     return name, name
 
 
-def _has_ini_alias(param: dict) -> bool:
-    for alias in param.get("aliases") or []:
-        if (
-            isinstance(alias, dict)
-            and alias.get("format") == "ini"
-            and alias.get("section")
-            and alias.get("key")
-        ):
-            return True
-    return False
+def _via_pair(via: object) -> tuple[str, str] | None:
+    """``[Section] key`` from a detailed slot's ``via``, if that is the form."""
+    if not isinstance(via, str):
+        return None
+    text = via.strip()
+    if not text.startswith("[") or "]" not in text:
+        return None
+    section, _, rest = text[1:].partition("]")
+    key = rest.strip()
+    if " (" in key:
+        key = key.split(" (", 1)[0].strip()
+    section = section.strip()
+    if section and key:
+        return section, key
+    return None
+
+
+def _alias_matches(alias: dict[str, Any], pair: tuple[str, str] | None) -> bool:
+    if pair is None:
+        return False
+    return (
+        str(alias.get("section") or "").lower() == pair[0].lower()
+        and str(alias.get("key") or "").lower() == pair[1].lower()
+    )
+
+
+def _undo_image_plus_two(value: object) -> object:
+    """Invert ``total_from_intermediate_plus_2`` back to the INI count."""
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return value
+    if isinstance(value, float) and not value.is_integer():
+        return value
+    whole = int(value)
+    if whole < 2:
+        return value
+    return whole - 2
+
+
+def _ini_facing_value(
+    param: dict, slot: dict[str, Any], alias: dict[str, Any] | None
+) -> object:
+    """Render the value as the INI key would show it, not a later canonical form."""
+    rendered = _render_param(param, slot.get("value"))
+    if (
+        alias is not None
+        and slot.get("status") in _OVERRIDE_STATUSES
+        and alias.get("transform") == _IMAGE_PLUS_TWO
+        and _alias_matches(alias, _via_pair(slot.get("via")))
+    ):
+        return _undo_image_plus_two(rendered)
+    return rendered
+
+
+def _record_rank(user: bool, via_matched: bool, has_alias: bool) -> tuple[int, int, int]:
+    """User-set beats a profile or schema default; the alias in ``via`` wins ties."""
+    return (int(user), int(via_matched), int(has_alias))
 
 
 def _render_param(param: dict, value: object) -> object:
@@ -187,16 +250,31 @@ def _log_via_rgconf(config_file: Path, *, track_overrides: bool, mlflow_mod: Any
         slot = slots.get(canonical)
         if not isinstance(slot, dict) or "value" not in slot:
             continue
-        section, key = _ini_binding(param)
+        aliases = _ini_aliases(param)
+        pair = _via_pair(slot.get("via"))
+        chosen: dict[str, Any] | None = None
+        via_matched = False
+        for alias in aliases:
+            if _alias_matches(alias, pair):
+                chosen = alias
+                via_matched = True
+                break
+        if chosen is None and aliases:
+            chosen = aliases[0]
+        if chosen is not None:
+            section, key = str(chosen["section"]), str(chosen["key"])
+        else:
+            section, key = _ini_binding(param)
         full_key = f"{section}/{key}"
-        priority = 1 if _has_ini_alias(param) else 0
+        user = slot.get("status") in _OVERRIDE_STATUSES
+        rank = _record_rank(user, via_matched, bool(aliases))
         current = records.get(full_key)
-        if current is not None and int(current["priority"]) >= priority:
+        if current is not None and tuple(current["rank"]) >= rank:
             continue
         records[full_key] = {
-            "priority": priority,
-            "value": _render_param(param, slot.get("value")),
-            "override": slot.get("status") in _OVERRIDE_STATUSES,
+            "rank": rank,
+            "value": _ini_facing_value(param, slot, chosen),
+            "override": user,
         }
 
     for full_key, record in records.items():
