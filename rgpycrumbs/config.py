@@ -7,12 +7,12 @@ package-private silo. One pin/lock policy for the whole stack.
 
 Search order for config *files* (later merges override earlier):
 
-1. User global: ``$XDG_CONFIG_HOME/rgpkgs/config.toml``
-   (default ``~/.config/rgpkgs/config.toml``)
-2. Legacy user: ``~/.config/rgpycrumbs/config.toml`` (still read)
-3. Project: walk upward for ``rgpkgs.toml`` / ``.rgpkgs.toml``, then legacy
-   ``rgpycrumbs.toml`` / ``.rgpycrumbs.toml``
-4. ``RGPKGS_CONFIG`` or ``RGPYCRUMBS_CONFIG`` — explicit file (merged last)
+1. Legacy user: ``~/.config/rgpycrumbs/config.toml`` (fallback only)
+2. User global: ``$XDG_CONFIG_HOME/rgpkgs/config.toml``
+   (default ``~/.config/rgpkgs/config.toml``; overrides the legacy file)
+3. Nearest project directory: legacy ``rgpycrumbs.toml`` / ``.rgpycrumbs.toml``,
+   then ``rgpkgs.toml`` / ``.rgpkgs.toml`` (preferred name wins; siblings merge)
+4. ``RGPKGS_CONFIG`` or ``RGPYCRUMBS_CONFIG`` - explicit file (merged last)
 
 Runtime precedence for values (highest first):
 
@@ -115,6 +115,23 @@ def find_project_config(start: Path | None = None) -> Path | None:
     return None
 
 
+def _project_config_paths(start: Path | None = None) -> list[Path]:
+    """Configs in the nearest project directory, lowest precedence first.
+
+    ``find_project_config`` returns only the preferred file. Loading still
+    merges every sibling in that directory so a legacy file can supply keys
+    the preferred file does not repeat, without overriding it.
+    """
+    primary = find_project_config(start)
+    if primary is None:
+        return []
+    directory = primary.parent
+    found = [
+        directory / name for name in PROJECT_CONFIG_NAMES if _is_file(directory / name)
+    ]
+    return list(reversed(found))
+
+
 def _load_toml_file(path: Path) -> dict[str, Any]:
     if tomllib is None:  # pragma: no cover
         msg = "TOML config requires Python 3.11+ tomllib or tomli"
@@ -134,19 +151,49 @@ def _load_toml_file(path: Path) -> dict[str, Any]:
     return data
 
 
+def _unquote(text: str) -> str:
+    """Drop one pair of matching quotes left on a hand-edited scalar."""
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'":
+        return text[1:-1].strip()
+    return text
+
+
 def _as_bool(value: Any) -> bool | None:
+    """Boolean spellings shared with ``_env_flag_any``.
+
+    Only ``0``/``1`` (and ``0.0``/``1.0``) count as numeric booleans. Any
+    other number is unrecognized, the same as an env value outside the
+    documented set, so ``force_uv = 2`` does not become true.
+    """
     if value is None:
         return None
     if isinstance(value, bool):
         return value
-    if isinstance(value, (int, float)):
+    if isinstance(value, int) and value in (0, 1):
         return bool(value)
-    s = str(value).strip().lower()
+    if isinstance(value, float) and value in (0.0, 1.0):
+        return value == 1.0
+    s = _unquote(str(value).strip()).lower()
     if s in {"1", "true", "yes", "on"}:
         return True
     if s in {"0", "false", "no", "off", ""}:
         return False
     return None
+
+
+def _config_text(value: Any) -> str | None:
+    """Path scalar, or None when the value is missing, blank, or a bool."""
+    if value is None or isinstance(value, bool):
+        return None
+    text = _unquote(str(value).strip())
+    return text or None
+
+
+def _pin_text(value: Any) -> str | None:
+    if value is None or isinstance(value, bool):
+        return None
+    text = str(value).strip()
+    return text or None
 
 
 def _normalize_packages(raw: Any) -> dict[str, str]:
@@ -157,12 +204,15 @@ def _normalize_packages(raw: Any) -> dict[str, str]:
         if k is None or v is None:
             continue
         if isinstance(v, dict):
-            ver = v.get("version") or v.get("pin")
+            ver = v.get("version")
             if ver is None:
-                continue
-            out[str(k)] = str(ver)
+                ver = v.get("pin")
+            text = _pin_text(ver)
         else:
-            out[str(k)] = str(v)
+            text = _pin_text(v)
+        if text is None:
+            continue
+        out[str(k)] = text
     return out
 
 
@@ -249,16 +299,23 @@ def _merge_section(
 
     pins = data.get("pins") or {}
     if isinstance(pins, dict):
-        lock = pins.get("lock") or pins.get("sbom") or pins.get("path")
-        if lock is not None and str(lock).strip():
-            cfg.lock_path = _resolve_path(str(lock).strip(), base_dir)
+        for key in ("lock", "sbom", "path"):
+            lock = _config_text(pins.get(key)) if key in pins else None
+            if lock is not None:
+                cfg.lock_path = _resolve_path(lock, base_dir)
+                break
         packages = pins.get("packages") or {}
         for name, ver in _normalize_packages(packages).items():
             cfg.package_pins[name] = ver
 
-    # top-level convenience aliases
-    if "lock" in data and data["lock"] is not None and str(data["lock"]).strip():
-        cfg.lock_path = _resolve_path(str(data["lock"]).strip(), base_dir)
+    # top-level convenience aliases (lock wins over sbom and path)
+    for key in ("lock", "sbom", "path"):
+        if key not in data:
+            continue
+        lock = _config_text(data.get(key))
+        if lock is not None:
+            cfg.lock_path = _resolve_path(lock, base_dir)
+            break
     if "force_uv" in data:
         b = _as_bool(data.get("force_uv"))
         if b is not None:
@@ -284,8 +341,8 @@ def load_config(
     """Load and merge global + project + optional explicit config files."""
     cfg = RgpycrumbsConfig()
 
-    # Preferred global, then legacy global
-    for path in (user_config_path(), user_config_path_legacy()):
+    # Legacy global first, then the preferred rgpkgs file overrides it.
+    for path in (user_config_path_legacy(), user_config_path()):
         if _is_file(path):
             _merge_section(
                 cfg,
@@ -294,8 +351,7 @@ def load_config(
                 source=path,
             )
 
-    project_path = find_project_config(cwd)
-    if project_path is not None:
+    for project_path in _project_config_paths(cwd):
         _merge_section(
             cfg,
             _load_toml_file(project_path),

@@ -78,9 +78,9 @@ def _image_energies(frames, neb_con: Path) -> np.ndarray:
             for line in dat.read_text().splitlines()
             if line.strip() and not line.lstrip().startswith("img")
         ]
-        if len(rows) == len(frames):
+        if len(rows) == len(frames) and all(len(row) > 2 for row in rows):
             log.info("Read image energies from %s", dat.name)
-            return np.asarray([float(r[2]) for r in rows], dtype=float)
+            return np.asarray([float(row[2]) for row in rows], dtype=float)
 
     missing = [i for i, e in enumerate(energies) if e is None]
     msg = (
@@ -120,7 +120,10 @@ def _match_eon_mode(
         mode_file = pos_file.with_name(f"peak{match.group(1)}_mode.dat")
         if not mode_file.is_file():
             continue
-        cand = np.asarray(read_first_frame(pos_file).xyz, dtype=float)
+        frame = read_first_frame(pos_file)
+        if frame is None or getattr(frame, "xyz", None) is None:
+            continue
+        cand = np.asarray(frame.xyz, dtype=float)
         if cand.shape != ref.shape:
             continue
         rmsd = float(np.sqrt(np.mean(np.sum((cand - ref) ** 2, axis=1))))
@@ -202,6 +205,7 @@ def seed_dimers_from_peaks(
     out_dir,
     settings_name: str,
     socket: str,
+    *,
     peak_files_dir=None,
     prominence: float = 0.02,
     rmsd_tol: float = 0.1,
