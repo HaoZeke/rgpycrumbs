@@ -95,7 +95,12 @@ def load_profile_rows(path: Path, mass_weighted: bool = False):
             log.warning(
                 "%s has no mass-weighted coordinate; using the path one", path.name
             )
-        return np.loadtxt(path, skiprows=1).T
+        table = np.loadtxt(path, skiprows=1, ndmin=2)
+        if table.ndim != 2 or table.shape[0] == 0 or table.shape[1] < 4:
+            raise ValueError(f"{path.name} needs image, rc, energy, and force columns")
+        if not np.isfinite(table[:, :4]).all():
+            raise ValueError(f"{path.name} has a non-finite profile value")
+        return table.T
     from chemparseplot.parse.eon.con_io import read_con_frames
 
     rows = []
@@ -116,13 +121,16 @@ def load_profile_rows(path: Path, mass_weighted: bool = False):
         eigenvalue = md.get("lowest_eigenvalue", np.nan)
         if eigenvalue is None:
             eigenvalue = np.nan
-        rows.append(
-            [
-                float(bead),
-                float(md[rc_key]),
-                float(md["relative_energy"]),
-                float(md["parallel_force"]),
-                float(eigenvalue),
-            ]
-        )
+        values = [
+            float(bead),
+            float(md[rc_key]),
+            float(md["relative_energy"]),
+            float(md["parallel_force"]),
+            float(eigenvalue),
+        ]
+        if not np.isfinite(values[:4]).all() or not (
+            np.isfinite(values[4]) or np.isnan(values[4])
+        ):
+            raise ValueError(f"{path.name} frame {i} has a non-finite profile value")
+        rows.append(values)
     return np.asarray(rows).T

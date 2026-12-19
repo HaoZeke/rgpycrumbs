@@ -30,7 +30,7 @@ from typing import Any
 from urllib.parse import unquote
 
 from packaging.requirements import Requirement
-from packaging.specifiers import SpecifierSet
+from packaging.specifiers import InvalidSpecifier, SpecifierSet
 
 if sys.version_info >= (3, 11):
     import tomllib
@@ -67,6 +67,39 @@ class LockFormat(str, Enum):
 def normalize_pypi_name(name: str) -> str:
     """PEP 503-ish name normalization for pin lookups."""
     return re.sub(r"[-_.]+", "-", name).lower()
+
+
+# One requirement token. Pip treats a requirements line starting with "-" as
+# an option, and a line break (including U+2028 / vertical tab) as a new line.
+_PIN_NAME = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$")
+_PIN_VERSION = re.compile(r"^[0-9][A-Za-z0-9.!+_-]*\Z")
+
+
+def validate_pin(name: str, version: str) -> tuple[str, str]:
+    """Reject a pin pip would read as an option or as more than one line."""
+    name = str(name).strip()
+    version = str(version).strip()
+    if not _PIN_NAME.fullmatch(name) or not _PIN_VERSION.fullmatch(version):
+        raise ValueError(f"unsafe package pin {name!r}=={version!r}")
+    try:
+        SpecifierSet(f"=={version}")
+    except InvalidSpecifier as exc:
+        raise ValueError(f"unsafe package pin {name!r}=={version!r}") from exc
+    return name, version
+
+
+def checked_pins(pins: dict[str, str]) -> dict[str, str]:
+    """Normalized pins whose constraint lines are a single ``name==version``."""
+    out: dict[str, str] = {}
+    for name, version in pins.items():
+        key, ver = validate_pin(normalize_pypi_name(str(name)), str(version))
+        out[key] = ver
+    return out
+
+
+def _store_pin(pins: dict[str, str], name: object, version: object) -> None:
+    key, ver = validate_pin(normalize_pypi_name(str(name)), str(version))
+    pins[key] = ver
 
 
 def package_name_from_spec(pip_spec: str) -> str:
@@ -159,7 +192,7 @@ def pypi_pins_from_cyclonedx(doc: dict[str, Any]) -> dict[str, str]:
             parsed = _pin_from_purl(purl)
             if parsed is not None:
                 name, version = parsed
-                pins[normalize_pypi_name(name)] = version
+                _store_pin(pins, name, version)
                 continue
             if purl.startswith("pkg:") and not purl.startswith("pkg:pypi/"):
                 continue
@@ -169,7 +202,7 @@ def pypi_pins_from_cyclonedx(doc: dict[str, Any]) -> dict[str, str]:
             parsed = _pin_from_purl(bom_ref)
             if parsed is not None:
                 name, version = parsed
-                pins[normalize_pypi_name(name)] = version
+                _store_pin(pins, name, version)
                 continue
 
         ctype = (comp.get("type") or "").lower()
@@ -194,7 +227,7 @@ def pypi_pins_from_cyclonedx(doc: dict[str, Any]) -> dict[str, str]:
                         marked_pypi = True
                         break
             if ctype == "pypi" or marked_pypi:
-                pins[normalize_pypi_name(str(name))] = str(version)
+                _store_pin(pins, name, version)
 
     return pins
 
@@ -217,7 +250,7 @@ def pypi_pins_from_pylock(doc: dict[str, Any]) -> dict[str, str]:
         version = pkg.get("version")
         if not name or version is None or version == "":
             continue
-        pins[normalize_pypi_name(str(name))] = str(version)
+        _store_pin(pins, name, version)
     return pins
 
 
@@ -235,7 +268,7 @@ def pypi_pins_from_uv_lock(doc: dict[str, Any]) -> dict[str, str]:
         if not name or version is None or version == "":
             continue
         # Skip virtual path sources without a real version? uv always has version.
-        pins[normalize_pypi_name(str(name))] = str(version)
+        _store_pin(pins, name, version)
     return pins
 
 
@@ -328,7 +361,8 @@ def load_pypi_pins(path: str | Path) -> dict[str, str]:
 
 def pins_to_constraint_lines(pins: dict[str, str]) -> list[str]:
     """Render pin map as pip/uv constraint lines (``name==version``)."""
-    return [f"{name}=={pins[name]}" for name in sorted(pins)]
+    safe = checked_pins(pins)
+    return [f"{name}=={safe[name]}" for name in sorted(safe)]
 
 
 def apply_pin_to_spec(pip_spec: str, pins: dict[str, str]) -> str:
@@ -339,7 +373,8 @@ def apply_pin_to_spec(pip_spec: str, pins: dict[str, str]) -> str:
     key = normalize_pypi_name(requirement.name)
     if requirement.url or key not in pins:
         return pip_spec
-    version = pins[key]
+    version = str(pins[key])
+    validate_pin(key, version)
     if not requirement.specifier.contains(version, prereleases=True):
         msg = f"Lock pin {requirement.name}=={version} conflicts with {pip_spec}"
         raise ValueError(msg)
@@ -365,9 +400,5 @@ def pins_from_env(env: dict[str, str] | None = None) -> dict[str, str]:
         return {}
     if not isinstance(data, dict):
         return {}
-    out: dict[str, str] = {}
-    for k, v in data.items():
-        if k is None or v is None:
-            continue
-        out[normalize_pypi_name(str(k))] = str(v)
-    return out
+    items = {str(k): str(v) for k, v in data.items() if k is not None and v is not None}
+    return checked_pins(items)

@@ -44,6 +44,16 @@ log = logging.getLogger("rich")
 # --- Constants ---
 BASE_URL = "https://prefix.dev"
 PLATFORMS = ["linux-64", "osx-64", "osx-arm64", "win-64", "linux-aarch64", "noarch"]
+_SEGMENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,200}$")
+
+
+def _segment(value, label):
+    """One URL path segment. Rejects ``..`` and extra slashes."""
+    text = str(value)
+    if _SEGMENT.fullmatch(text) is None:
+        raise ValueError(f"invalid prefix.dev {label}: {text!r}")
+    return text
+
 
 # --- Core Logic ---
 
@@ -53,6 +63,7 @@ def get_packages_to_delete(channel, package_name, version_regex):
     Fetches repodata.json for all platforms and finds packages matching the name and version.
     Returns a list of tuples: (platform, filename).
     """
+    channel = _segment(channel, "channel")
     packages_to_delete = []
     log.info(f"Fetching package lists for channel [bold cyan]{channel}[/bold cyan]...")
 
@@ -87,7 +98,7 @@ def get_packages_to_delete(channel, package_name, version_regex):
 
                 found_count = 0
                 for filename in all_packages.keys():
-                    if full_pattern.match(filename):
+                    if full_pattern.match(filename) and _SEGMENT.fullmatch(filename):
                         packages_to_delete.append((platform, filename))
                         found_count += 1
 
@@ -102,6 +113,11 @@ def get_packages_to_delete(channel, package_name, version_regex):
 
 def delete_package(session, channel, platform, filename, dry_run=False):
     """Sends a DELETE request for a single package file."""
+    channel = _segment(channel, "channel")
+    platform = _segment(platform, "platform")
+    filename = _segment(filename, "filename")
+    if platform not in PLATFORMS:
+        raise ValueError(f"invalid prefix.dev platform: {platform!r}")
     delete_url = f"{BASE_URL}/api/v1/delete/{channel}/{platform}/{filename}"
 
     if dry_run:

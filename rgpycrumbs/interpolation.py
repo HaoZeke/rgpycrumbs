@@ -33,9 +33,9 @@ def spline_interp(x, y, num=None, knots=3):
     Raises
     ------
     ValueError
-        If either input is not a vector, their lengths differ, ``x`` is
-        not strictly increasing, there are too few samples for the degree,
-        or ``num`` is less than one.
+        If either input is not a vector, their lengths differ, a value is
+        not finite, ``x`` is not strictly increasing, there are too few
+        samples for the degree, or ``num`` is less than one.
 
     .. versionadded:: 1.0.0
     .. versionchanged:: 1.14.0
@@ -56,6 +56,8 @@ def spline_interp(x, y, num=None, knots=3):
         raise ValueError(
             f"a degree {knots} spline needs more than {knots} samples, got {x.size}"
         )
+    if not np.isfinite(x).all() or not np.isfinite(y).all():
+        raise ValueError("x and y must be finite")
     if np.any(np.diff(x) <= 0):
         raise ValueError("x must be strictly increasing")
     if num is None:

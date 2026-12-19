@@ -339,8 +339,8 @@ def _log_via_eon_config_fallback(
 
     econf = eon_config.ConfigClass()
 
-    hydrated_parser = configparser.ConfigParser()
-    user_parser = configparser.ConfigParser()
+    hydrated_parser = configparser.ConfigParser(interpolation=None)
+    user_parser = configparser.ConfigParser(interpolation=None)
 
     for section in econf.format:
         if not hydrated_parser.has_section(section.name):
@@ -375,7 +375,7 @@ def _log_via_eon_config_fallback(
                         mlflow.log_param(f"Overrides/{full_key}", val)
 
             except (ValueError, configparser.Error):
-                raw_val = hydrated_parser.get(section_name, key_name)
+                raw_val = hydrated_parser.get(section_name, key_name, raw=True)
                 mlflow.log_param(full_key, raw_val)
                 if track_overrides:
                     if user_parser.has_option(section_name, key_name):

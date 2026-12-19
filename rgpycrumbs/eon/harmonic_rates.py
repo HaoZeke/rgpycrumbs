@@ -21,7 +21,7 @@ from pathlib import Path
 import click
 import numpy as np
 
-from rgpycrumbs.kinetics import harmonic_log_rates
+from rgpycrumbs.kinetics import harmonic_log_rates, require_finite_columns
 
 
 @click.command()
@@ -39,6 +39,9 @@ def main(reactant, saddle, reference, plot):
     """
     minimum, transition = (json.loads(p.read_text()) for p in (reactant, saddle))
     points = np.genfromtxt(reference, delimiter=",", names=True, ndmin=1)
+    require_finite_columns(
+        points, ("temperature_K", "htst", "qq_htst"), label=reference.name
+    )
     temperatures = points["temperature_K"]
     rates = harmonic_log_rates(
         minimum["signed_wavenumbers_cm-1"],

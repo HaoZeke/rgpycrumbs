@@ -1,5 +1,6 @@
 import ast
 import contextlib
+import errno
 import importlib.util
 import logging
 import os
@@ -247,8 +248,18 @@ def _apply_script_pins(script: Path, constraints: list[str]) -> None:
     content = block["content"]
     if re.search(r"(?m)^#\s*(?:tool\.uv\.)?constraint-dependencies\s*=", content):
         raise click.ClickException(f"{script.name} defines its own uv constraints")
+    from rgpycrumbs.locks import validate_pin
+
     if any("\r" in line or "\n" in line for line in constraints):
         raise click.ClickException("A package pin must fit on one line")
+    for line in constraints:
+        name, sep, version = line.partition("==")
+        if sep != "==":
+            raise click.ClickException("A package pin must be name==version")
+        try:
+            validate_pin(name, version)
+        except ValueError as exc:
+            raise click.ClickException(str(exc)) from exc
     setting = "# constraint-dependencies = " + json.dumps(constraints) + "\n"
     section = re.search(r"(?m)^#\s*\[tool\.uv\][ \t]*(?:#.*)?\n", content)
     if section is None:
@@ -323,6 +334,18 @@ def _verbose_arguments(script: Path, args: list[str]) -> list[str]:
     return preview
 
 
+def _write_bytes_nofollow(path: Path, data: bytes) -> None:
+    """Write ``path`` without following a symlink planted at that name."""
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    elif path.is_symlink():
+        raise OSError(errno.ELOOP, "refusing to follow symlink", str(path))
+    fd = os.open(path, flags, 0o644)
+    with os.fdopen(fd, "wb") as handle:
+        handle.write(data)
+
+
 def _report_references(report: Path, destination: Path | None) -> None:
     """Emit the tool's references once, even if it runs in an isolated uv environment."""
     from rgpycrumbs import _citations
@@ -340,7 +363,14 @@ def _report_references(report: Path, destination: Path | None) -> None:
         if destination is not None:
             filename = f"{package}_citations.bib"
             target = destination / filename
-            target.write_bytes((report / filename).read_bytes())
+            try:
+                _write_bytes_nofollow(target, (report / filename).read_bytes())
+            except OSError as exc:
+                if exc.errno != errno.ELOOP:
+                    raise
+                raise click.ClickException(
+                    f"refusing to follow symlink {target}"
+                ) from exc
             click.echo(f"BibTeX written to {target}", err=True)
 
 
@@ -389,7 +419,7 @@ def _dispatch(
     from rgpycrumbs.locks import (
         PINS_ENV,
         SBOM_PINS_ENV,
-        normalize_pypi_name,
+        checked_pins,
         pins_to_constraint_lines,
     )
 
@@ -453,7 +483,12 @@ def _dispatch(
         # ensure_import expects normalized keys; write all known env aliases
         from rgpycrumbs.locks import PINS_ENV_LEGACY
 
-        pin_json = json.dumps({normalize_pypi_name(k): v for k, v in pins.items()})
+        try:
+            pins = checked_pins(pins)
+        except ValueError as exc:
+            click.echo(f"Error: invalid package pin: {exc}", err=True)
+            sys.exit(1)
+        pin_json = json.dumps(pins)
         env[PINS_ENV] = pin_json
         env[PINS_ENV_LEGACY] = pin_json
         env[SBOM_PINS_ENV] = pin_json
