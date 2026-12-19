@@ -76,7 +76,7 @@ cog.outl("#+begin_comment")
 ]]]
 #+end_comment
 The ~ptm~ environment installs the Python module of the Open Visualization Tool (OVITO) from ~https://conda.ovito.org~.
-The version constraint in ~pixi.toml~ is ~>=3.16.0, <4~, and ~pixi.lock~ pins 3.17.2 for Python 3.13.
+The version constraint in ~pixi.toml~ is ~>=3.16.0, <4~, and ~pixi.lock~ pins 3.18.0 for Python 3.13.
 #+begin_comment
 [[[end]]]
 #+end_comment
