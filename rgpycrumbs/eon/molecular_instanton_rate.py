@@ -2,9 +2,14 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["rgpycrumbs", "ase", "click", "numpy", "readcon>=0.18", "scipy"]
-# [tool.uv.sources]
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "d840f58c829ff02d886018df998284912c1a7abc" }
+# dependencies = [
+#   "rgpycrumbs>=1.18.1,<2",
+#   "ase",
+#   "click",
+#   "numpy",
+#   "readcon>=0.18",
+#   "scipy",
+# ]
 # ///
 
 import json

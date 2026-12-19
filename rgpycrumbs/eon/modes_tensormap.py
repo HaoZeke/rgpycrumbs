@@ -27,10 +27,8 @@ as a pair of independently loadable maps, ``modes.mts`` and
 #   "chemparseplot>=1.18.0,<2",
 #   "readcon>=0.17.1",
 #   "metatensor-core>=0.1",
-#   "rgpycrumbs",
+#   "rgpycrumbs>=1.18.1,<2",
 # ]
-# [tool.uv.sources]
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "d840f58c829ff02d886018df998284912c1a7abc" }
 # ///
 
 from __future__ import annotations

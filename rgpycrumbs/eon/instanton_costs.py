@@ -6,10 +6,8 @@
 #   "click",
 #   "matplotlib>=3.7",
 #   "numpy",
-#   "chemparseplot[plot]",
+#   "chemparseplot[plot]>=1.18.0,<2",
 # ]
-# [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "f6d2c84a50f1d9d51227e01d39948d1b9237ee98" }
 # ///
 
 import csv

@@ -4,10 +4,8 @@
 # dependencies = [
 #   "click",
 #   "matplotlib>=3.8.2",
-#   "chemparseplot[plot]",
+#   "chemparseplot[plot]>=1.18.0,<2",
 # ]
-# [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "f6d2c84a50f1d9d51227e01d39948d1b9237ee98" }
 # ///
 """Render measured Landfold cells and their marginal probabilities."""
 

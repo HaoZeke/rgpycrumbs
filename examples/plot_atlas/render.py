@@ -3,16 +3,13 @@
 # requires-python = ">=3.11"
 # dependencies = [
 #   "ase>=3.23,<4",
-#   "chemparseplot[plot,neb]",
+#   "chemparseplot[plot,neb]>=1.18.0,<2",
 #   "matplotlib>=3.10,<3.11",
 #   "numpy>=2,<3",
 #   "pydseamslib>=2.16,<3",
-#   "rgpycrumbs",
+#   "rgpycrumbs>=1.18.1,<2",
 #   "scipy>=1.13,<2",
 # ]
-# [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "f6d2c84a50f1d9d51227e01d39948d1b9237ee98" }
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "6edf418d0f29ff8dab1df718397cbc1de560ccd0" }
 # ///
 """Render individual plates and an optional 80 second film about molecular landscapes."""
 
