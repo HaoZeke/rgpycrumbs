@@ -1,3 +1,39 @@
+rgpycrumbs 1.18.0 (2026-12-19)
+==============================
+
+Security
+--------
+
+- Validate command paths and numeric inputs and protect lock and cache writes.
+
+
+Added
+-----
+
+- Browse the searchable OokCite references, view usage and citation statistics, and choose the reading layout from the manual footer.
+- Keep harmonic rates, finite-bead partition functions and nudged force projections in a numerically stable range with ``rgsafemath``. The `worked example <https://rgpycrumbs.rgoswami.me/tools/eon/harmonic_diffusivity.html>`_ compares a classical and a quasi-quantum rate at three temperatures.
+
+
+Developer
+---------
+
+- Exercise both Solvis rendering modes with an offscreen display and include the MLflow client in the configuration tests.
+
+
+Changed
+-------
+
+- Read and write eOn configuration through ``rgconf``. Resolve aliases, retain image counts across a round trip and preserve fractional memory limits.
+- Use chemparseplot 1.18 or newer in the uv launchers and Pixi environments. The `band tutorial <https://rgpycrumbs.rgoswami.me/tutorials/neb-corpus.html>`_ follows five atom identities from a readcon-db trajectory through the two-dimensional map, the full fitted surface and the energy profile.
+
+
+Fixed
+-----
+
+- Keep the active Python environment ahead of the optional dependency cache. A cached copy of a plotting package can no longer replace the version selected by the launcher.
+- Scale the aligned Cartesian displacement before computing the RMSD so that small differences survive and large coordinates do not overflow when squared.
+
+
 1.17.2 (2026-12-17)
 ===================
 
