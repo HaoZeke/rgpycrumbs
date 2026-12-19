@@ -21,7 +21,13 @@ classifiers = [
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: Implementation :: CPython",
 ]
-dependencies = [ "click>=8.1", "numpy>=1.24", "packaging>=23.2", "rgsafemath>=0.7", "rich>=13.0" ]
+dependencies = [
+  "click>=8.1",
+  "numpy>=1.24",
+  "packaging>=23.2",
+  "rgsafemath>=0.7",
+  "rich>=13.0",
+]
 description = "A dispatcher-based analytical and computational suite for chemical physics"
 dynamic = [ "version" ]
 keywords = [ "compchem", "analysis", "surfaces", "interpolation" ]
@@ -38,10 +44,7 @@ requires-python = ">=3.10"
 # eOn job-config authorship (write_eon_config, seed_dimers) uses eon-schema.
 # MLflow hydrate prefers rgconf, then eon-schema. Not eon-akmc.
 # Plotting still chemparseplot.
-eon = [
-  "eon-schema>=0.2.0; python_version >= '3.11'",
-  "rgconf>=0.6.0",
-]
+eon     = [ "eon-schema>=0.2.0; python_version >= '3.11'", "rgconf>=0.6.0" ]
 lint    = [ "pyright>=1.1.414", "ruff>=0.15.2" ]
 release = [ "build>=0.10", "towncrier>=24.8.0", "twine>=4.0", "wheel>=0.40" ]
 
