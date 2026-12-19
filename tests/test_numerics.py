@@ -84,3 +84,19 @@ def test_endpoint_force_scale_leaves_tangential_drive_unchanged(strength):
             3.0 * math.sqrt(2), rel=1e-15
         )
         assert endpoint["norm"] == pytest.approx(math.sqrt(34.0), rel=1e-15)
+
+
+@pytest.mark.align
+@pytest.mark.parametrize("scale", [1e-200, 1e200])
+def test_ira_rmsd_scales_residuals_before_squaring(monkeypatch, scale):
+    from ase import Atoms
+
+    from rgpycrumbs.geom import ira
+
+    reference = Atoms("H2", positions=np.zeros((2, 3)))
+    moving = Atoms("H2", positions=[[3 * scale, 0, 0], [0, 4 * scale, 0]])
+    transform = ira.IRAComp(np.eye(3), np.zeros(3), np.array([1, 0]), 4 * scale)
+    monkeypatch.setattr(ira, "do_ira", lambda *_args: transform)
+    with np.errstate(over="raise", under="raise"):
+        rmsd = ira.calculate_rmsd(reference, moving)
+    assert rmsd / scale == pytest.approx(5 / math.sqrt(2), rel=2e-15, abs=0)
