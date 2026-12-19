@@ -3,6 +3,9 @@
 
 from pathlib import Path
 
+from packaging.requirements import Requirement
+from packaging.utils import canonicalize_name
+
 try:
     import tomllib
 except ImportError:
@@ -37,3 +40,20 @@ def capture_constraints(tmp_path, monkeypatch, mock_run):
 
     mock_run.side_effect = capture
     return resolved
+
+
+def assert_published_plotter(block):
+    """Require the shared PyPI range and the plotting extra in a script header."""
+    from rgpycrumbs._aux import _DEPENDENCY_MAP
+
+    lines = (line.removeprefix("# ") for line in block.splitlines())
+    header = tomllib.loads("\n".join(lines))
+    shared = Requirement(_DEPENDENCY_MAP["chemparseplot"])
+    deps = map(Requirement, header["dependencies"])
+    (plotter,) = [req for req in deps if canonicalize_name(req.name) == shared.name]
+    assert plotter.url is None
+    assert plotter.marker is None
+    assert "plot" in plotter.extras
+    assert plotter.specifier == shared.specifier
+    sources = header.get("tool", {}).get("uv", {}).get("sources", {})
+    assert shared.name not in {canonicalize_name(key) for key in sources}
