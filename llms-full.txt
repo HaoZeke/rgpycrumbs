@@ -371,8 +371,8 @@ stay the same.
 
 #### Run the band
 
-From the [rgpycrumbs checkout](https://github.com/HaoZeke/rgpycrumbs/tree/34864b887dc192d51d163f9eb8907f0c54ae7532), use [uv](https://docs.astral.sh/uv/) to run the
-[five-site example](https://github.com/HaoZeke/rgpycrumbs/blob/34864b887dc192d51d163f9eb8907f0c54ae7532/examples/neb/cluster_rotation.py) in a new output directory. The script constructs
+From the [rgpycrumbs checkout](https://github.com/HaoZeke/rgpycrumbs/tree/73e3ef3d9c1eb8841ff8b5451a34938e3147ecc3), use [uv](https://docs.astral.sh/uv/) to run the
+[five-site example](https://github.com/HaoZeke/rgpycrumbs/blob/73e3ef3d9c1eb8841ff8b5451a34938e3147ecc3/examples/neb/cluster_rotation.py) in a new output directory. The script constructs
 the endpoints and declares its dependencies. It requires no input files.
 
 ```bash
@@ -571,7 +571,7 @@ away from it is a model prediction.
 Download `nebviz_results.tar.xz` from [R. Goswami, Materials Cloud Archive](https://archive.materialscloud.org/records/4tqnh-hav68)
 ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). This example redraws the paths with a common alignment,
 a gradient-enhanced fit and uncertainty contours. From the
-[repository root](https://github.com/HaoZeke/rgpycrumbs/tree/26b8ad40c65648bbd1a6a97c542381429dab35ce), run the [reproduction script](https://github.com/HaoZeke/rgpycrumbs/blob/26b8ad40c65648bbd1a6a97c542381429dab35ce/examples/neb/methodsx.py) with a new output directory.
+[repository root](https://github.com/HaoZeke/rgpycrumbs/tree/73e3ef3d9c1eb8841ff8b5451a34938e3147ecc3), run the [reproduction script](https://github.com/HaoZeke/rgpycrumbs/blob/73e3ef3d9c1eb8841ff8b5451a34938e3147ecc3/examples/neb/methodsx.py) with a new output directory.
 
 ```bash
 uv run --script examples/neb/methodsx.py nebviz_results.tar.xz maps
@@ -1656,31 +1656,59 @@ Source: https://rgpycrumbs.rgoswami.me/howto/install
 
 ### Installation Guide
 
-#### Quick Install
+#### Draw a reaction path with uv
+
+With [uv](https://docs.astral.sh/uv/) installed, open the [example checkout](https://github.com/HaoZeke/rgpycrumbs/tree/73e3ef3d9c1eb8841ff8b5451a34938e3147ecc3) at its root.
+Use two fresh directories. The calculation writes the coordinates
+and forces to `cluster/readcon.db`. The plotter reads those records
+and writes the figures and a standalone viewer to `atlas`.
 
 ```bash
-pip install rgpycrumbs
+uv run --script examples/neb/cluster_rotation.py cluster
+uvx --from 'rgpycrumbs>=1.18.1,<2' rgpycrumbs eon plt-neb \
+  --corpus cluster/readcon.db --surface-type grad_imq \
+  --field-noise 0.00001 --fixed-scale --rbf-smoothing .075 \
+  --color-by-id --title 'Five sites exchange places' \
+  --contact-cutoff 1.32 --atlas-dir atlas
 ```
 
-#### Preferred CLI entry
+Open `atlas/index.html` and select image 7. The diamond on the map
+and the centre structure in the strip describe the same geometry.
+Click **Height** to compare the energy measured on the band with the
+fitted surface. The dashed lines show where the fit is uncertain.
 
-Use the dispatcher — not raw `uv run path/to/script.py` as the primary path:
+![A fifteen-image path crosses the ridge between two minima. Three structures show the orientations at the endpoints and at image 7.](/_figures/rgpycrumbs/cluster-rotation/plan-web.png)
+
+*The calculation gives a barrier of 0.623232 eV. Open the [five-site tutorial](https://rgpycrumbs.rgoswami.me/tutorials/neb-corpus) to follow the contacts.*
+
+Both commands use published Python packages for the plotting stack.
+The launcher also fetches a fixed revision of
+[readcon-ops](https://github.com/lode-org/readcon-ops) for the alignment. The first run needs Git and a
+network connection. The saved viewer works offline.
+
+#### Install the dispatcher
+
+For repeated use, install the command with `uv tool install rgpycrumbs`.
+For Python imports in an activated environment, use `pip install rgpycrumbs`.
+Both entry points list the same plotting options.
 
 ```bash
 rgpycrumbs eon plt-neb --help
 python -m rgpycrumbs.cli eon plt-neb --help
 ```
 
-The dispatcher sets `PYTHONPATH`, defaults `RGPYCRUMBS_AUTO_DEPS=1`, and can
-honor an optional **Python lock** the uv resolver already uses:
+#### Reuse an environment lock
+
+The dispatcher passes the package to the child interpreter and
+enables automatic dependency resolution. Use `--lock` to constrain
+an isolated run. For example, with a compatible `uv.lock` in the
+working directory, run the following command.
 
 ```bash
-# Any of: uv.lock | pylock.toml | CycloneDX JSON
-export RGPKGS_LOCK=/path/to/uv.lock
-# or: RGPKGS_LOCK=pylock.toml
-# or: RGPYCRUMBS_SBOM=stack.cdx.json   # alias for --sbom
-rgpycrumbs --lock "$RGPKGS_LOCK" eon plt-neb ...
+RGPYCRUMBS_FORCE_UV=1 rgpycrumbs --lock uv.lock eon plt-neb --help
 ```
+
+Set `RGPKGS_LOCK` or `RGPYCRUMBS_SBOM` to reuse a file across commands.
 
 Formats (auto-detected):
 
@@ -2547,7 +2575,9 @@ matrix component across the retained images. The output contains the
 original coordinates and a matrix for each image, including the exact
 measured matrices at the retained knots. At each held-out image the report
 gives the largest component error, the Frobenius error and its ratio to the
-measured Frobenius norm. The calculation uses only archived data.
+measured Frobenius norm. For a zero measured matrix the relative error
+is JSON `null`. The absolute error still has units of eV/Å².
+The calculation uses only archived data.
 
 ```shell
 rgpycrumbs eon image-curvature-holdout --help
@@ -2562,6 +2592,40 @@ and gradients and compares two projections of the inverted potential
 gradient. One uses the derivative of the cubic coordinate spline. The
 other uses the improved energy-weighted image tangent and one-sided end
 chords. Both interpolate the signed force in mass-weighted arc length.
+
+### A half period with a known answer
+
+Take a particle of unit mass on the inverted parabola
+`V(x) = 1 - x²`. At energy zero it moves between `x = -1` and
+`x = 1` in imaginary time. Supply the potential gradient in
+`gradient_x`. The force would have the opposite sign.
+
+```bash
+cat > parabola.csv <<'CSV'
+image,energy,x,gradient_x
+0,0,-1,2
+1,0.75,-0.5,1
+2,1,0,0
+3,0.75,0.5,-1
+4,0,1,-2
+CSV
+rgpycrumbs eon image-force-clock parabola.csv --target-energy 0
+```
+
+Both choices of tangent point along the positive x axis. Each
+`half_period` should be about 2.22144147 in the chosen time units.
+The factor of two under the square root comes from the kinetic energy.
+
+$$
+\int_{-1}^{1} \frac{dx}{\sqrt{2(1-x^2)}} = \frac{\pi}{\sqrt{2}}.
+$$
+
+On a curved path, compare `angular_difference_degrees` with
+`projected_forces`. A small change in tangent can change the
+projection of a large transverse force. The calculation uses
+[rgsafemath](https://rgsafemath.rgoswami.me/tutorials/getting_started_python.html) for the mass-weighted lengths, angles and dot products.
+
+### Supply a surface or a molecular path
 
 For a model surface, supply a CSV with one column per coordinate, named
 gradient columns and an energy column. The optional surface command
@@ -3025,6 +3089,28 @@ this tangent and its orthogonal complement. Multiplication by the square root
 of the masses returns both projections to Cartesian force units. Their maxima
 and RMS values use the same moving beads. The normal fraction is the sum of
 squared normal components divided by the total, both in the inverse mass metric.
+
+For an example with a known answer, use four points on the unit
+circle and equal coordinate masses. The tangent points a quarter
+turn ahead of each radius. Give the residual three units along
+the tangent and four along the radius.
+
+```python
+import numpy as np
+from rgpycrumbs.eon.orbit_residual import decompose_fourier_residual
+
+q = np.array([[1., 0.], [0., 1.], [-1., 0.], [0., -1.]])
+tangent = np.roll(q, -1, axis=0)
+force = 3 * tangent + 4 * q
+report = decompose_fourier_residual(q, force, [1., 1.])
+print(report["normal_fraction_squared_inverse_mass_norm"])
+```
+
+The normal component accounts for 16/25, or 64%, of the squared
+norm. Multiply the force by `1e200` or `1e-200`. The component
+maxima change in proportion. The fraction stays at 0.64 because
+the calculation takes the ratio of the two scaled norms and
+squares the result.
 
 The `zero_velocity_beads` list identifies samples where the tangent is
 undefined to Fourier roundoff, including turning points sampled exactly.
@@ -5314,9 +5400,10 @@ Source: https://rgpycrumbs.rgoswami.me/tools/surrogate/
    chemparseplot, matplotlib and numpy. The same description sits in
    `<file>.provenance.json`.
 
-   The scripts pin chemparseplot to a commit in their inline metadata until
-   the release carrying `chemparseplot.plot.surrogate` exists; the pin is then
-   replaced by a version range.
+   The commands use `chemparseplot[plot]` from PyPI. Each script
+   declares the same release range as the dispatcher. For a figure
+   that must use a specific release, pass the environment
+   [lock file](https://rgpycrumbs.rgoswami.me/howto/install) to `rgpycrumbs --lock`.
 
 #### Strong scaling
 
@@ -6812,7 +6899,7 @@ set -euo pipefail
 git switch develop
 uv sync --extra test --extra release
 uv run --extra test pytest -m pure
-uv run --extra test pytest --pep723-check -m pep723 --override-ini="python_files=" --ignore=rgpycrumbs/chemgp rgpycrumbs/
+uv run --extra test pytest --pep723-check -m pep723 --override-ini="python_files=" rgpycrumbs/
 uvx prek run -a -vvv
 pixi run -e docs docbld
 
@@ -7088,10 +7175,10 @@ def ensure_import(module_name: str):
 
 #### Pull Request Process
 
-1. Create branch: `git checkout -b feature/name`
+1. Start from `develop` in your fork with `git switch develop`
 2. Make changes with tests
 3. Run CI checks locally
-4. Submit PR on GitHub
+4. Open a pull request against `develop`
 5. Address reviewer comments
 
 #### Adding New Features
