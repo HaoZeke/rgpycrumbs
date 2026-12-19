@@ -11,6 +11,7 @@ Added
 -----
 
 - Browse the searchable OokCite references, view usage and citation statistics, and choose the reading layout from the manual footer.
+- Download the `five-site example <https://huggingface.co/datasets/HaoZeke/plot-docs/tree/fdbe161d8b71d537e093465251c7ced1abb15a3e/rgpycrumbs/cluster-rotation>`_ with its measurements, predictive field, relative variance, offline viewer and citation file.
 - Keep harmonic rates, finite-bead partition functions and nudged force projections in a numerically stable range with ``rgsafemath``. The `worked example <https://rgpycrumbs.rgoswami.me/tools/eon/harmonic_diffusivity.html>`_ compares a classical and a quasi-quantum rate at three temperatures.
 
 
