@@ -37,6 +37,42 @@ The surface behind the band comes from the images of every iteration.
 The default =--surface-type rbf= fits a thin-plate spline to their energies.
 The =grad_= types, such as =grad_matern= and =grad_imq=, fit a Gaussian process (GP) to the energies and to gradients made from the force along the band.
 
+* Which bond is shorter at the barrier?
+
+Take the Diels–Alder reaction. The two new C–C bonds are nearly
+the same length in the product. At the highest image on the band,
+C2–C6 is 0.60 Å shorter than C1–C5. Select image 14 in the map
+and turn the molecule to see where the carbons sit.
+
+#+begin_export rst
+.. figure:: /_figures/chemparseplot/diels-alder/plan-web.png
+   :alt: A curved path crosses the Diels–Alder energy surface. The diamond at image 14 lines up with the middle of three molecular views.
+   :target: https://rgpycrumbs.rgoswami.me/diels-alder.html
+
+   The diamond lies 0.788 eV above the reactant. It marks a
+   measured energy on the band. The red area to its left is
+   the prediction of the Gaussian process away from the band.
+   The dashed contours show where the variance increases.
+#+end_export
+
+[[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/1ce3d5f2f6c937fc7a7cd9814471619f28945c2d/chemparseplot/diels-alder/plan.pdf][Plan view (PDF)]] · [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/1ce3d5f2f6c937fc7a7cd9814471619f28945c2d/chemparseplot/diels-alder/height.pdf][Height view (PDF)]] · [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/1ce3d5f2f6c937fc7a7cd9814471619f28945c2d/chemparseplot/diels-alder/forming-bonds.pdf][Bond lengths (PDF)]] · [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/1ce3d5f2f6c937fc7a7cd9814471619f28945c2d/chemparseplot/diels-alder/forming-bonds.csv][Measurements (CSV)]]
+
+From the root of [[https://github.com/HaoZeke/rgpycrumbs/tree/c560e53a1b591058969cfce05354862e1c4ddb6f][the example checkout]], choose an unused directory
+for =diels=. The script stores four bands of 22 images each in
+readcon-db and measures both distances along the final band.
+
+#+begin_src bash
+uv run --script examples/neb/diels_alder.py diels
+uvx --from 'rgpycrumbs==1.18.2' rgpycrumbs eon plt-neb \
+  --corpus diels/readcon.db --surface-type grad_imq \
+  --field-noise 0.001 --fixed-scale --title 'Diels–Alder cycloaddition' \
+  --atlas-dir diels/atlas
+#+end_src
+
+Open =diels/atlas/index.html= alongside =diels/forming-bonds.pdf=.
+The [[https://chemparseplot.rgoswami.me/howto/create_neb_figures.html][chemparseplot guide]] shows how to recover both distances from
+the stored coordinates and plot them above the structures.
+
 * Paired files from older eOn runs
 
 In a folder of eOn NEB output, with the =neb_*.dat= and =neb_path_*.con= files of each saved iteration:

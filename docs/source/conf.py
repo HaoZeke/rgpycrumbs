@@ -82,6 +82,7 @@ html_extra_path = [
     "llms.txt",
     "../../llms-full.txt",
     "robots.txt",
+    "_figures/interactive/diels-alder.html",
     "_figures/interactive/pentamer.html",
     "_figures/interactive/bicyclobutane.html",
     "_figures/interactive/grignard.html",
