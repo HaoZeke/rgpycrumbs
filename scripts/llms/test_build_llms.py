@@ -313,6 +313,58 @@ class SiteMapTest(unittest.TestCase):
                 self.assertEqual(build_llms.page_name(rest), name)
 
 
+class ReferenceExportTest(unittest.TestCase):
+    def setUp(self):
+        self.repo = Repo()
+        self.addCleanup(self.repo.close)
+        root = self.repo.root
+        self.ctx = build_llms.Context(
+            root=root,
+            docs_root=root / "docs",
+            source=root / "docs/guide.org",
+            raw_base="https://source.example/",
+            tree_base="https://tree.example/",
+            page_template="https://docs.example/{page}",
+        )
+
+    def test_software_and_paper_links(self):
+        text = """.. ookcite-cite::
+   :cff: ../../CITATION.cff
+
+.. ookcite-collection:: paths
+   :title: Reaction paths
+
+.. ookcite-bib:: paths
+   :collapsed: true"""
+        lines = build_llms.rst_to_md(text.splitlines(), self.ctx)
+        self.assertIn("[Software citation](https://source.example/CITATION.cff)", lines)
+        self.assertIn("[Search Reaction paths](https://docs.example/guide)", lines)
+        self.assertIn(
+            "[Download the paths bibliography (BibTeX)](https://docs.example/_static/ookcite/paths.bib)",
+            lines,
+        )
+
+    def test_adoption_table_preserves_columns(self):
+        text = """.. list-table:: Counts
+   :header-rows: 1
+
+   * - Package
+     - Downloads
+   * - One | Two
+     - **42**"""
+        lines = build_llms.rst_to_md(text.splitlines(), self.ctx)
+        self.assertIn("**Counts**", lines)
+        self.assertIn("| Package | Downloads |", lines)
+        self.assertIn("|---|---|", lines)
+        self.assertIn(r"| One \| Two | **42** |", lines)
+
+    def test_command_options_are_discoverable(self):
+        lines = build_llms.rst_to_md(
+            [".. click:: example:main", "   :prog: demo draw"], self.ctx
+        )
+        self.assertIn("demo draw --help", lines)
+
+
 class OrgDetailTest(unittest.TestCase):
     """Org and ox-rst constructs the rgpycrumbs manual uses."""
 

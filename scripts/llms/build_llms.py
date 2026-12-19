@@ -567,8 +567,53 @@ def blockquote(label: str, body: list[str]) -> list[str]:
     return [f"> {line}" if line else ">" for line in lines]
 
 
+def citation_links(
+    name: str, arg: str, options: dict[str, str], ctx: Context
+) -> list[str]:
+    """Keep the software record and the interactive and downloadable references."""
+    if name == "ookcite-cite":
+        if options.get("cff"):
+            record = ctx.file_url(ctx.root / Path(options["cff"]).name)
+            if record:
+                return [f"[Software citation]({record})"]
+        return [options.get("heading") or "Software citation"]
+    if name == "ookcite-bib":
+        path = f"_static/ookcite/{arg}.bib"
+        url = format_page_url(ctx.page_template, path) if ctx.page_template else path
+        return [f"[Download the {arg} bibliography (BibTeX)]({url})"]
+    title = options.get("title") or arg
+    page = ctx.current_page()
+    url = ctx.page_url.get(page)
+    if not url and ctx.page_template:
+        url = format_page_url(ctx.page_template, page)
+    return [f"[Search {title}]({url})" if url else title]
+
+
+def list_table(body: list[str], ctx: Context) -> list[list[str]]:
+    """Read the single-paragraph cells of a reStructuredText list table."""
+    rows: list[list[str]] = []
+    for line in body:
+        if line.startswith("* - "):
+            rows.append([])
+        elif not rows or not line.startswith("  - "):
+            return []
+        rows[-1].append(rst_inline(line[4:], ctx).replace("|", "\\|"))
+    if rows and any(len(row) != len(rows[0]) for row in rows):
+        return []
+    return rows
+
+
 def rst_directive(node: RstNode, ctx: Context, page_title: str) -> list[str]:
     name, arg, opts, body = node.name, node.arg, node.options, node.lines
+    if name in {"ookcite-cite", "ookcite-collection", "ookcite-bib"}:
+        return citation_links(name, arg, opts, ctx)
+    if name == "list-table" and opts.get("header-rows") == "1":
+        rows = list_table(body, ctx)
+        if rows:
+            title = [f"**{arg}**", ""] if arg else []
+            return [*title, *markdown_table(rows)]
+    if name == "click" and opts.get("prog"):
+        return fence("shell", [opts["prog"] + " --help"])
     if name in DROPPED_DIRECTIVES:
         return []
     if name == "math":
@@ -820,6 +865,10 @@ def org_table(lines: list[str], ctx: Context) -> list[str]:
         if any(cells) and all(re.fullmatch(r"<[lrc]?\d*>", c) or not c for c in cells):
             continue
         rows.append([org_inline(c, ctx).replace("|", "\\|") for c in cells])
+    return markdown_table(rows)
+
+
+def markdown_table(rows: list[list[str]]) -> list[str]:
     if not rows:
         return []
     width = max(len(r) for r in rows)
