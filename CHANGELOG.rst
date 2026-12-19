@@ -1,3 +1,25 @@
+rgpycrumbs 1.18.2 (2026-12-19)
+==============================
+
+Fixed
+-----
+
+- Resolve the plotting commands from published Python packages. The
+  QMCPACK and surrogate scripts use the same chemparseplot requirement
+  as the dispatcher. The NEB, minimisation and saddle renderers request
+  the XYZRender interface used by the structure strip. Scripts that
+  need readcon-ops still specify its exact source revision.
+- Scale displacements before taking norms of path tangents, orbit
+  diameters, atomic separations and normal modes. The force projections
+  use compensated dot products. The `half-period example
+  <https://rgpycrumbs.rgoswami.me/tools/eon/image_force_clock.html>`_
+  checks both tangent choices against an inverted parabola.
+- Calculate the `five-site band
+  <https://rgpycrumbs.rgoswami.me/howto/install.html>`_ with uv and pass
+  its readcon database to the plotter. The viewer links each measured
+  energy to its geometry. The print files show the same path in the
+  endpoint plane and at its measured height.
+
 rgpycrumbs 1.18.1 (2026-12-19)
 ==============================
 
