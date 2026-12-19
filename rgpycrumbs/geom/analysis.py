@@ -1,4 +1,5 @@
 import numpy as np
+from rgsafemath import blue_norm2
 
 
 def analyze_structure(
@@ -117,7 +118,7 @@ def analyze_structure(
             for j in range(i + 1, num_fragments):  # Iterate only over i < j
                 frag_j_positions = positions[fragments[j]]
                 centroid_j = np.mean(frag_j_positions, axis=0)
-                centroid_dist = np.linalg.norm(centroid_i - centroid_j)
+                centroid_dist = blue_norm2(centroid_i - centroid_j)
                 centroid_distances[i, j] = centroid_distances[j, i] = centroid_dist
 
                 # Find closest pair of atoms and calculate corrected distance

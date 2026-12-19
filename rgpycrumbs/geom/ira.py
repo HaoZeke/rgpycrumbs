@@ -1,11 +1,12 @@
-# This is a separate module because building ira_mod [1] needs a Makefile and a
-# PYTHONPATH export.. after that's cleared up this will probably be a dependency
-# [1]: https://github.com/mammasmias/IterativeRotationsAssignments
+"""Structure comparisons with Iterative Rotations and Assignments."""
+
 import dataclasses
 from collections import Counter
 
-import ira_mod
 import numpy as np
+from rgsafemath import blue_norm2
+
+from rgpycrumbs.api import ensure_import
 
 
 @dataclasses.dataclass
@@ -39,7 +40,7 @@ def _perform_ira_match(atm1, atm2, k_factor=2.8):
         errmsg = "Atomistic structures must have the same atom types."
         raise IncomparableStructuresError(errmsg)
 
-    ira = ira_mod.IRA()
+    ira = ensure_import("ira_mod").IRA()
     return ira.match(
         len(atm1),
         atm1.get_atomic_numbers(),
@@ -82,9 +83,5 @@ def calculate_rmsd(atm1, atm2, k_factor=2.8):
     atm2_coords_transformed = (
         np.dot(atm2_coords_permuted, ira_comp.rot.T) + ira_comp.trans
     )
-    n_atoms = len(atm1.get_positions())
-    squared_distances = np.sum(
-        (atm1.get_positions() - atm2_coords_transformed) ** 2, axis=1
-    )
-    rmsd = np.sqrt(np.sum(squared_distances) / n_atoms)
-    return rmsd
+    residual = atm1.get_positions() - atm2_coords_transformed
+    return float(blue_norm2(residual) / np.sqrt(len(residual)))
