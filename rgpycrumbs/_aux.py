@@ -312,11 +312,13 @@ def ensure_import(module_name: str):
     if mod is not None:
         return mod
 
-    # Step 3: check uv cache
+    # Step 3: keep the cache behind the active environment. A cached
+    # dependency can include a second copy of the caller's distribution.
+    # Its metadata must agree with the module Python actually imports.
     cache_dir = _get_dep_cache_dir()
     cache_str = str(cache_dir)
     if cache_dir.is_dir() and cache_str not in sys.path:
-        sys.path.insert(0, cache_str)
+        sys.path.append(cache_str)
         try:
             return importlib.import_module(module_name)
         except ImportError:
@@ -332,8 +334,9 @@ def ensure_import(module_name: str):
             # Fall through to the actionable ImportError below.
             pass
         else:
+            importlib.invalidate_caches()
             if cache_str not in sys.path:
-                sys.path.insert(0, cache_str)
+                sys.path.append(cache_str)
             try:
                 return importlib.import_module(module_name)
             except ImportError:
