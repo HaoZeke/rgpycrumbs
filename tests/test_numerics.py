@@ -100,3 +100,53 @@ def test_ira_rmsd_scales_residuals_before_squaring(monkeypatch, scale):
     with np.errstate(over="raise", under="raise"):
         rmsd = ira.calculate_rmsd(reference, moving)
     assert rmsd / scale == pytest.approx(5 / math.sqrt(2), rel=2e-15, abs=0)
+
+
+@pytest.mark.interpolation
+def test_image_tangents_keep_both_ends_of_the_exponent_range():
+    from rgpycrumbs.eon.image_force_clock import _normalize
+
+    rows = np.array([[3e-200, 4e-200], [-4e200, 3e200]])
+    with np.errstate(over="raise", under="raise"):
+        unit = _normalize(rows)
+    np.testing.assert_allclose(unit, [[0.6, 0.8], [-0.8, 0.6]], rtol=2e-15, atol=0)
+    with pytest.raises(ValueError, match="vanishing tangent"):
+        _normalize(np.vstack([rows, [0, 0]]))
+
+
+@pytest.mark.interpolation
+@pytest.mark.parametrize("scale", [1e-200, 1e200])
+def test_orbit_diameter_weighs_whole_molecules(scale):
+    from rgpycrumbs.eon.orbit_residual import orbit_extent
+
+    positions = np.zeros((3, 2, 3))
+    positions[1, 0, 0] = 3 * scale
+    positions[1, 1, 1] = 2 * scale
+    with np.errstate(over="raise", under="raise"):
+        extent = orbit_extent(positions, [1, 4])
+    assert extent["distinct_geometries"] == 2
+    assert extent["max_atom_excursion_angstrom"] / scale == pytest.approx(3, rel=1e-15)
+    assert extent["mass_weighted_diameter_angstrom_sqrt_u"] / scale == pytest.approx(
+        5, rel=1e-15
+    )
+
+
+@pytest.mark.interpolation
+@pytest.mark.parametrize("scale", [1e-200, 1e200])
+def test_residual_projection_is_independent_of_force_units(scale):
+    from rgpycrumbs.eon.orbit_residual import decompose_fourier_residual
+
+    positions = np.array([[1, 0], [0, 1], [-1, 0], [0, -1]], dtype=float)
+    tangent = np.roll(positions, -1, axis=0)
+    forces = (3 * tangent + 4 * positions) * scale
+    with np.errstate(over="raise", under="raise"):
+        report = decompose_fourier_residual(positions, forces, [1, 1])
+    assert report["normal_fraction_squared_inverse_mass_norm"] == pytest.approx(
+        16 / 25, rel=2e-15
+    )
+    for label, component in (("tangential", 3), ("normal", 4)):
+        stats = report[label]
+        assert stats["max_eV_per_angstrom"] / scale == pytest.approx(component, rel=2e-15)
+        assert stats["rms_eV_per_angstrom"] / scale == pytest.approx(
+            component / math.sqrt(2), rel=2e-15
+        )
