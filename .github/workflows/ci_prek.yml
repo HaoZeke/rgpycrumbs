@@ -25,6 +25,8 @@ jobs:
         fi
     - name: Version copies match the tag
       run: python3 scripts/check_version.py
+    - name: Check the documentation and citation metadata
+      run: python3 scripts/sync_release_metadata.py
     - name: Install uv
       uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
     - name: Run precommit

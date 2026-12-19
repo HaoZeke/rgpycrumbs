@@ -10,6 +10,7 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 scripts/check_version.py "${GITHUB_REF_NAME}"
+      - run: python3 scripts/sync_release_metadata.py
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
       - run: uv build
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
