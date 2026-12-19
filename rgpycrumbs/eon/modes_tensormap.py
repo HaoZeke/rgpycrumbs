@@ -24,13 +24,13 @@ as a pair of independently loadable maps, ``modes.mts`` and
 # dependencies = [
 #   "click",
 #   "numpy",
-#   "chemparseplot>=1.17.0,<2",
+#   "chemparseplot>=1.18.0,<2",
 #   "readcon>=0.17.1",
 #   "metatensor-core>=0.1",
 #   "rgpycrumbs",
 # ]
 # [tool.uv.sources]
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "0eb0a3b6e061d10ccacab706ffa342a006566c54" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "d840f58c829ff02d886018df998284912c1a7abc" }
 # ///
 
 from __future__ import annotations

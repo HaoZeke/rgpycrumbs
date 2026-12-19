@@ -9,7 +9,7 @@
 #   "chemparseplot[plot]",
 # ]
 # [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "ea00cdbec4a2fbed93372b6a4cd5bd2e52728919" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "f6d2c84a50f1d9d51227e01d39948d1b9237ee98" }
 # ///
 
 import csv

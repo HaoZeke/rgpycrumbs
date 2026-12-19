@@ -14,7 +14,7 @@ Example::
 #   "click>=8.1",
 #   "readcon>=0.17.1",
 #   "readcon-db>=0.3.1",
-#   "chemparseplot>=1.17.0,<2",
+#   "chemparseplot>=1.18.0,<2",
 # ]
 # ///
 

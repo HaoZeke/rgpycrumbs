@@ -23,6 +23,6 @@ jobs:
           RGPKGS_AUTO_DEPS: "0"
         run: |
           uv run --project ../../.. --extra test --with 'jax[cpu]' --with adjustText \
-            --with 'chemparseplot[neb,plot]>=1.17.0,<2' \
+            --with 'chemparseplot[neb,plot]>=1.18.0,<2' \
             python ../../../scripts/run_org_doctests.py *.org
           test -s profile.png

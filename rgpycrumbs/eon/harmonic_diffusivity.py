@@ -13,7 +13,7 @@ Prefer the dispatcher::
 #   "click", "numpy", "scipy",
 # ]
 # [tool.uv.sources]
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "0eb0a3b6e061d10ccacab706ffa342a006566c54" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "d840f58c829ff02d886018df998284912c1a7abc" }
 # ///
 
 import json

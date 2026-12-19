@@ -11,7 +11,7 @@
 #   "scipy>=1.13,<2",
 # ]
 # [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "29b24cbb09327387be02b1d7dbf812995cbdf90a" }
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "f6d2c84a50f1d9d51227e01d39948d1b9237ee98" }
 # rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "6edf418d0f29ff8dab1df718397cbc1de560ccd0" }
 # ///
 """Render individual plates and an optional 80 second film about molecular landscapes."""
