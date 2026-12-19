@@ -65,7 +65,6 @@ _HAS_OVITO = has_module_spec("ovito")
 _HAS_OVITO_RENDER = _HAS_OVITO and any(
     os.environ.get(var) for var in ("DISPLAY", "WAYLAND_DISPLAY", "QT_QPA_PLATFORM")
 )
-_HAS_XVFB = shutil.which("Xvfb") is not None
 
 try:
     import pyvista
@@ -2620,16 +2619,18 @@ class TestAuxDeep:
 
 
 @pytest.mark.fragments
-@pytest.mark.skipif(not _HAS_XVFB, reason="Xvfb not available")
 @pytest.mark.skipif(not _HAS_PYVISTA, reason="pyvista not installed")
 @pytest.mark.skipif(not _HAS_PLT_NEB, reason="chemparseplot not installed")
 class TestSolvisRendering:
     """Test solvis backend in fragments env (has pyvista)."""
 
-    def test_render_c2h6(self, tmp_path):
+    @pytest.fixture(autouse=True)
+    def _offscreen(self, monkeypatch):
         import pyvista as pv
 
-        pv.start_xvfb()
+        monkeypatch.setattr(pv, "OFF_SCREEN", True)
+
+    def test_render_c2h6(self, tmp_path):
         from chemparseplot.plot.neb import _render_atoms
 
         c2h6 = molecule("C2H6")
@@ -2638,9 +2639,6 @@ class TestSolvisRendering:
         assert img.shape[0] > 0
 
     def test_render_in_strip(self, tmp_path):
-        import pyvista as pv
-
-        pv.start_xvfb()
         from chemparseplot.plot.neb import plot_structure_strip
 
         atoms = [molecule("C2H6"), molecule("CH4")]
