@@ -25,6 +25,7 @@ class Document(HTMLParser):
     def __init__(self, path):
         super().__init__()
         self.ids = set()
+        self.names = set()
         self.links = set()
         self.issues = []
         self.depth = 0
@@ -35,10 +36,12 @@ class Document(HTMLParser):
         values = dict(attrs)
         if tag in LITERAL:
             self.depth += 1
-        if values.get("id"):
-            self.ids.add(values["id"])
+        if key := values.get("id"):
+            if key in self.ids:
+                self.issues.append(f"line {self.getpos()[0]}: duplicate id {key!r}")
+            self.ids.add(key)
         if tag == "a" and values.get("name"):
-            self.ids.add(values["name"])
+            self.names.add(values["name"])
         for attr in ("href", "src", "poster"):
             if values.get(attr):
                 self.links.add(values[attr])
@@ -83,7 +86,10 @@ def check_links(root):
             if not target.is_relative_to(root) or not target.is_file():
                 errors.add(f"{name}: missing file for {href}")
             elif (
-                fragment and target in documents and fragment not in documents[target].ids
+                fragment
+                and target in documents
+                and fragment not in documents[target].ids
+                and fragment not in documents[target].names
             ):
                 errors.add(f"{name}: missing anchor for {href}")
     if errors:
