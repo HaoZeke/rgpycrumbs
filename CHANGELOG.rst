@@ -1,3 +1,22 @@
+rgpycrumbs 1.18.1 (2026-12-19)
+==============================
+
+Fixed
+-----
+
+- Scale the matched displacements with ``rgsafemath.blue_norm2`` before
+  dividing by the square root of the atom count. This keeps the RMSD
+  representable for displacements as small as 1e-200 or as large as 1e200.
+  Fragment centroid distances use the same norm.
+- Load the IRA bindings on demand, including from the parent environment
+  of a uv script. The `alignment guide <https://rgpycrumbs.rgoswami.me/tools/geom/alignment.html>`_
+  illustrates how a rigid rotation and a change of atom order affect the
+  RMSD and the Hausdorff distance.
+- Give tables and equations unique permalinks. Preserve the citation links
+  and usage tables in the text manual and open the five-site viewer from
+  the published atlas.
+
+
 rgpycrumbs 1.18.0 (2026-12-19)
 ==============================
 
