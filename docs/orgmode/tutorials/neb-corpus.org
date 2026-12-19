@@ -93,6 +93,24 @@ For periodic structures it uses a minimum-image translation in
 the cell. Use ~--alignment ira~ only when the physical question
 allows permutations of equivalent sites.
 
+** Compare the geometries on the profile
+
+The two ends have the same energy. Have the sites returned to their
+original positions? Follow the colours from left to right. Holding
+the viewing direction and the length scale fixed makes the exchange
+visible even when the outlines of the two structures coincide.
+
+#+begin_export rst
+.. figure:: /_figures/chemparseplot/structures-web.png
+   :alt: A fifteen-image path with structures under the start, peak and end. The same five colours follow the atoms through the exchange.
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/675fce6779e9d17c4240e8474b756605ccd952fd/chemparseplot/structures.pdf
+
+   Image 7 is 0.623 eV above the endpoints. Select the profile for a
+   vector PDF. The `chemparseplot example <https://chemparseplot.rgoswami.me/howto/create_neb_figures.html>`_
+   reads the same band from the database and draws all three structures
+   in a shared principal-axis view.
+#+end_export
+
 ** Add the height and uncertainty
 
 #+begin_src bash
