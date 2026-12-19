@@ -8,6 +8,7 @@
 #   "click",
 #   "defusedxml",
 #   "numpy",
+#   "rgsafemath>=0.7",
 #   "readcon",
 #   "scipy",
 # ]
@@ -21,6 +22,7 @@ from pathlib import Path
 
 import click
 import numpy as np
+from rgsafemath import blue_norm2
 
 from rgpycrumbs._aux import sha256_file
 
@@ -355,7 +357,7 @@ def reconstruct(
             "comparison_minus_native_energy_eV_max": de.max(),
             "comparison_minus_native_energy_eV_mean": de.mean(),
             "gradient_difference_max_eV_per_angstrom": np.abs(dg).max(),
-            "gradient_difference_rms_eV_per_angstrom": np.sqrt(np.mean(dg**2)),
+            "gradient_difference_rms_eV_per_angstrom": blue_norm2(dg) / np.sqrt(dg.size),
             "finite_bead_tunneling_energy_eV": reference
             + tunneling_energy_shift
             + de.mean(),

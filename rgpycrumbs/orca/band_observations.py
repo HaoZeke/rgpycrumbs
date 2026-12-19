@@ -2,7 +2,7 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["ase", "click", "numpy", "readcon"]
+# dependencies = ["ase", "click", "numpy", "rgsafemath>=0.9", "readcon"]
 # ///
 
 import hashlib
@@ -16,6 +16,7 @@ import click
 import numpy as np
 import readcon
 from ase.io.orca import read_geom_orcainp
+from rgsafemath import blue_norm2_rows
 
 
 def archive_records(path):
@@ -69,7 +70,7 @@ def measured_width(seed_path, identities, measurements, target, fraction):
                 "energy_minus_target_eV": float(energies[k] - target),
             }
         )
-    arc = np.r_[0, np.cumsum(np.linalg.norm(np.diff(source, axis=0) * masses, axis=1))]
+    arc = np.r_[0, np.cumsum(blue_norm2_rows(np.diff(source, axis=0) * masses))]
     uniform = np.stack(
         [np.interp(np.linspace(0, arc[-1], len(frames)), arc, c) for c in source.T],
         axis=1,

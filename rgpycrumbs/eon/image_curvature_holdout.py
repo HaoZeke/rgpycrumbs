@@ -2,7 +2,7 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["click", "numpy", "scipy"]
+# dependencies = ["click", "numpy", "rgsafemath>=0.9", "scipy"]
 # ///
 
 import hashlib
@@ -11,6 +11,7 @@ from pathlib import Path
 
 import click
 import numpy as np
+from rgsafemath import blue_norm2_rows
 from scipy.interpolate import CubicSpline
 
 
@@ -49,7 +50,7 @@ def main(blocks, seed, output, keep):
             "retain four or more distinct ascending knots including both ends"
         )
     metric = np.sqrt(np.repeat(masses, 3))
-    lengths = np.linalg.norm(np.diff(points, axis=0) * metric, axis=1)
+    lengths = blue_norm2_rows(np.diff(points, axis=0) * metric)
     if not np.isfinite(lengths).all() or np.any(lengths <= 0):
         raise click.ClickException("expected finite positive mass-weighted chord lengths")
     knots = np.r_[0.0, np.cumsum(lengths)]
@@ -60,8 +61,8 @@ def main(blocks, seed, output, keep):
     if not len(missing):
         raise click.ClickException("hold out at least one image")
     estimate = fitted[missing] - hessians[missing]
-    error = np.linalg.norm(estimate, axis=(1, 2))
-    norm = np.linalg.norm(hessians[missing], axis=(1, 2))
+    error = blue_norm2_rows(estimate.reshape(len(missing), -1))
+    norm = blue_norm2_rows(hessians[missing].reshape(len(missing), -1))
     errors = [
         {
             "image": int(i),

@@ -2,7 +2,7 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["click", "numpy", "scipy"]
+# dependencies = ["click", "numpy", "rgsafemath>=0.9", "scipy"]
 # ///
 
 import hashlib
@@ -14,6 +14,7 @@ from pathlib import Path
 
 import click
 import numpy as np
+from rgsafemath import angle_rad, blue_norm2, blue_norm2_rows, dot2
 from scipy.integrate import quad
 from scipy.interpolate import CubicSpline
 from scipy.optimize import brentq, minimize_scalar
@@ -39,7 +40,7 @@ def uphill_tangents(chords, energy):
 
 
 def _normalize(rows):
-    norms = np.linalg.norm(rows, axis=1)
+    norms = blue_norm2_rows(rows)
     if np.any(norms <= 0):
         raise ValueError("the path contains a vanishing tangent")
     return rows / norms[:, None]
@@ -70,12 +71,12 @@ def compare_tangents(
         )
     weighted = q * np.sqrt(masses)
     chords = np.diff(weighted, axis=0)
-    x = np.r_[0, np.cumsum(np.linalg.norm(chords, axis=1))]
+    x = np.r_[0, np.cumsum(blue_norm2_rows(chords))]
     bc = "natural" if len(q) == 3 else "not-a-knot"
     curve = CubicSpline(x, weighted, bc_type=bc)
 
     def metric(xx):
-        return np.linalg.norm(curve(xx, 1))
+        return blue_norm2(curve(xx, 1))
 
     s = np.r_[0, np.cumsum([quad(metric, a, b)[0] for a, b in pairwise(x)])]
     spline = _normalize(curve(x, 1))
@@ -85,7 +86,7 @@ def compare_tangents(
         "images": len(q),
         "path_arc_length": float(s[-1]),
         "angular_difference_degrees": np.degrees(
-            np.arccos(np.clip((spline * uphill).sum(axis=1), -1, 1))
+            [angle_rad(a, b) for a, b in zip(spline, uphill, strict=True)]
         ).tolist(),
     }
 
@@ -117,7 +118,9 @@ def compare_tangents(
         ("cubic_coordinate_derivative", spline),
         ("higher_energy_chord", uphill),
     ):
-        signed = (grad / np.sqrt(masses) * tangents).sum(axis=1)
+        signed = np.array(
+            [dot2(g, t) for g, t in zip(grad / np.sqrt(masses), tangents, strict=True)]
+        )
         if not (signed[0] > 0 and signed[-1] < 0):
             raise ValueError(f"{name} does not point inward at both ends")
         primitive = CubicSpline(s, signed, bc_type=bc).antiderivative()

@@ -2,7 +2,15 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["rgpycrumbs>=1.18.1,<2", "ase", "click", "numpy", "readcon", "scipy"]
+# dependencies = [
+#   "rgpycrumbs>=1.18.1,<2",
+#   "ase",
+#   "click",
+#   "numpy",
+#   "rgsafemath>=0.9",
+#   "readcon",
+#   "scipy",
+# ]
 # ///
 
 import json
@@ -13,6 +21,7 @@ from pathlib import Path
 
 import click
 import numpy as np
+from rgsafemath import blue_norm2, blue_norm2_rows, dot2, repro_sum
 from scipy import constants
 from scipy.interpolate import CubicSpline
 from scipy.optimize import minimize_scalar
@@ -259,7 +268,7 @@ def main(case, reactant_spectrum, reactant_geometry):
     root = np.sqrt(masses)[:, None]
     weighted = xyz * root
     images = (np.stack([f.xyz for f in band]) * root).reshape(len(band), d)
-    knots = np.r_[0, np.cumsum(np.linalg.norm(np.diff(images, axis=0), axis=1))]
+    knots = np.r_[0, np.cumsum(blue_norm2_rows(np.diff(images, axis=0)))]
     parameters, fit_error = path_parameters(knots, images, weighted.reshape(n, d))
     energies, h, turning = image_observations(
         inputs["engrad-launches.tgz"],
@@ -285,10 +294,12 @@ def main(case, reactant_spectrum, reactant_geometry):
     central = (np.roll(weighted, -1, axis=0) - np.roll(weighted, 1, axis=0)) / 2
     adjacent_det = projected_logdet(hessian, np.column_stack([previous.ravel(), *rigid]))
     central_det = projected_logdet(hessian, np.column_stack([central.ravel(), *rigid]))
-    action = beta_n * (np.sum(energies - ref) + 0.5 * spring * np.sum(previous**2))
+    action = beta_n * (
+        repro_sum(energies - ref) + 0.5 * spring * dot2(previous, previous)
+    )
     flux = (
         -0.5 * np.log(2 * np.pi * beta_n * hbar**2)
-        + np.log(np.linalg.norm(previous))
+        + np.log(blue_norm2(previous))
         - (n * d - 6) * np.log(beta_n * hbar)
         - adjacent_det / 2
         - action
@@ -332,7 +343,8 @@ def main(case, reactant_spectrum, reactant_geometry):
                 "adjacent_projected_log_abs_determinant": adjacent_det,
                 "centered_projected_log_abs_determinant": central_det,
                 "centered_minus_adjacent_log10_rate": (
-                    np.log(np.linalg.norm(central) / np.linalg.norm(previous))
+                    np.log(blue_norm2(central))
+                    - np.log(blue_norm2(previous))
                     - (central_det - adjacent_det) / 2
                 )
                 / np.log(10),

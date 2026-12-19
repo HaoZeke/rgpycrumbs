@@ -8,6 +8,7 @@
 #   "click",
 #   "ipi>=3",
 #   "numpy",
+#   "rgsafemath>=0.9",
 #   "readcon",
 #   "scipy",
 # ]
@@ -24,6 +25,7 @@ import readcon
 from ase.data import atomic_numbers
 from ase.io import read
 from ipi.utils.units import unit_to_user
+from rgsafemath import blue_norm2, blue_norm2_rows
 
 from rgpycrumbs.eon.orbit_residual import euclidean_force_residual
 
@@ -73,7 +75,7 @@ def force_balance(xyz, gradient, masses, mobile, temp):
         )
         metrics[label] = {
             "max_eV_per_angstrom": float(abs(r).max()),
-            "rms_eV_per_angstrom": float(np.sqrt(np.mean(r * r))),
+            "rms_eV_per_angstrom": float(blue_norm2(r) / np.sqrt(r.size)),
         }
     return metrics
 
@@ -204,14 +206,14 @@ def main(band, ledger, write_observations, native_directory, initial_xyz):
         }
         i, j = np.triu_indices(len(symbols), 1)
         if len(i):
-            distances = np.linalg.norm(xyz[:, i] - xyz[:, j], axis=2) - np.linalg.norm(
-                start[:, i] - start[:, j], axis=2
+            distances = blue_norm2_rows(xyz[:, i] - xyz[:, j]) - blue_norm2_rows(
+                start[:, i] - start[:, j]
             )
             bead, pair = np.unravel_index(abs(distances).argmax(), distances.shape)
             initial["pair_distance_changes"] = {
                 "pairs_per_bead": len(i),
                 "stored_beads": len(frames),
-                "rms_angstrom": float(np.sqrt(np.mean(distances**2))),
+                "rms_angstrom": float(blue_norm2(distances) / np.sqrt(distances.size)),
                 "max_angstrom": float(abs(distances[bead, pair])),
                 "max_bead": int(bead),
                 "max_atom_ids": [identity[i[pair]][0], identity[j[pair]][0]],

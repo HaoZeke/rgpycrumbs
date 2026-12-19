@@ -21,6 +21,7 @@ robust to partial aKMC directories (missing states are skipped).
 #   "click",
 #   "matplotlib",
 #   "numpy",
+#   "rgsafemath>=0.9",
 #   "scipy",
 #   "rich",
 #   "ase",
@@ -38,6 +39,7 @@ from pathlib import Path
 
 import click
 import numpy as np
+from rgsafemath import blue_norm2, blue_norm2_rows
 
 try:
     from rgpycrumbs._aux import warn_on_direct_script_import
@@ -187,7 +189,7 @@ def count_ejected_n2(
     n_pos = positions[n_idx]
     # Greedy nearest-neighbour pairing of N atoms.
     diff = n_pos[:, None, :] - n_pos[None, :, :]
-    dist = np.sqrt((diff**2).sum(axis=-1))
+    dist = blue_norm2_rows(diff)
     np.fill_diagonal(dist, np.inf)
 
     pairs: list[tuple[int, int]] = []
@@ -204,7 +206,7 @@ def count_ejected_n2(
     ejected = 0
     for i, j in pairs:
         midpoint = 0.5 * (n_pos[i] + n_pos[j])
-        if np.linalg.norm(midpoint - core_com) > core_threshold:
+        if blue_norm2(midpoint - core_com) > core_threshold:
             ejected += 1
     return ejected
 
