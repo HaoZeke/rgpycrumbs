@@ -2,7 +2,7 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["click", "numpy"]
+# dependencies = ["click", "numpy", "rgsafemath>=0.7"]
 # ///
 
 import hashlib
@@ -11,6 +11,7 @@ from pathlib import Path
 
 import click
 import numpy as np
+from rgsafemath import blue_norm2, dot2
 
 
 def action_drive(
@@ -35,7 +36,7 @@ def action_drive(
         rotation = left @ right
         q[i], forces[i] = q[i] @ rotation, forces[i] @ rotation
     chords = np.diff(q.reshape(len(q), -1), axis=0)
-    length = np.linalg.norm(chords, axis=1)
+    length = np.fromiter(map(blue_norm2, chords), dtype=float, count=len(chords))
     if np.any(length <= 0) or width <= 0:
         raise ValueError("chords and momentum width must be positive")
     unit = chords / length[:, None]
@@ -61,32 +62,33 @@ def action_drive(
             small, large = sorted((abs(backward), abs(forward)))
             left, right = (small, large) if gap[i + 1] >= gap[i - 1] else (large, small)
             tangent = left * chords[i - 1] + right * chords[i]
-        norm = np.linalg.norm(tangent)
+        norm = blue_norm2(tangent)
         if not norm:
             raise ValueError("undefined interior energy-weighted tangent")
-        vector = full_drive - np.dot(full_drive, tangent) * tangent / norm**2
+        direction = tangent / norm
+        vector = full_drive - dot2(full_drive, direction) * direction
         rotations = np.array([np.cross(axis, q[i]).ravel() for axis in np.eye(3)])
         _, singular, basis = np.linalg.svd(rotations, full_matrices=False)
         basis = basis[singular > singular[0] * max(rotations.shape) * np.finfo(float).eps]
         rigid = basis.T @ (basis @ vector)
         surface = surface_drive[i - 1]
-        surface_perp = surface - np.dot(surface, tangent) * tangent / norm**2
+        surface_perp = surface - dot2(surface, direction) * direction
         surface_rigid = basis.T @ (basis @ surface_perp)
         chord_rigid = rigid - surface_rigid
         decomposed.append(
             {
                 "image": i,
-                "perpendicular": float(np.linalg.norm(vector)),
-                "rotation": float(np.linalg.norm(rigid)),
-                "remainder": float(np.linalg.norm(vector - rigid)),
-                "surface_rotation_before_nudging": float(np.linalg.norm(basis @ surface)),
-                "surface_rotation_after_nudging": float(np.linalg.norm(surface_rigid)),
-                "chord_rotation_after_nudging": float(np.linalg.norm(chord_rigid)),
-                "surface_chord_rotation_dot": float(surface_rigid @ chord_rigid),
+                "perpendicular": float(blue_norm2(vector)),
+                "rotation": float(blue_norm2(rigid)),
+                "remainder": float(blue_norm2(vector - rigid)),
+                "surface_rotation_before_nudging": float(blue_norm2(basis @ surface)),
+                "surface_rotation_after_nudging": float(blue_norm2(surface_rigid)),
+                "chord_rotation_after_nudging": float(blue_norm2(chord_rigid)),
+                "surface_chord_rotation_dot": dot2(surface_rigid, chord_rigid),
             }
         )
     result = {
-        "action": float(weights @ length),
+        "action": dot2(weights, length),
         "maximum": max(decomposed, key=lambda row: row["perpendicular"]),
         "interior": decomposed,
     }
@@ -94,22 +96,22 @@ def action_drive(
         ends = []
         for end, neighbor in ((0, 1), (len(q) - 1, len(q) - 2)):
             force = forces[end].ravel()
-            magnitude = np.linalg.norm(force)
+            magnitude = blue_norm2(force)
             if not magnitude:
                 raise ValueError(
                     "a zero endpoint force does not define an equipotential normal"
                 )
             normal = force / magnitude
             chord = spring * (q[neighbor] - q[end]).ravel()
-            tangent_drive = chord - (normal @ chord) * normal
+            tangent_drive = chord - dot2(normal, chord) * normal
             normal_drive = endpoint_kappa * gap[end]
             ends.append(
                 {
                     "image": end,
                     "energy_minus_target_eV": float(gap[end]),
-                    "equipotential_tangent": float(np.linalg.norm(tangent_drive)),
+                    "equipotential_tangent": float(blue_norm2(tangent_drive)),
                     "signed_equipotential_normal": float(normal_drive),
-                    "norm": float(np.linalg.norm(tangent_drive + normal_drive * normal)),
+                    "norm": float(blue_norm2(tangent_drive + normal_drive * normal)),
                 }
             )
         result["endpoints"] = ends

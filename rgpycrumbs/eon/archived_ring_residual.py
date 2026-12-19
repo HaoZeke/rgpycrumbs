@@ -2,7 +2,7 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["rgpycrumbs", "click", "numpy", "scipy"]
+# dependencies = ["rgpycrumbs", "click", "numpy", "rgsafemath>=0.7", "scipy"]
 # [tool.uv.sources]
 # rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "0eb0a3b6e061d10ccacab706ffa342a006566c54" }
 # ///
@@ -12,6 +12,7 @@ from pathlib import Path
 
 import click
 import numpy as np
+from rgsafemath import blue_norm2, dot2
 from scipy import constants
 
 from rgpycrumbs.eon.orbit_residual import euclidean_force_residual
@@ -103,20 +104,20 @@ def archived_ring_report(level, beads, masses, journals):
     worst = np.unravel_index(np.argmax(abs(force)), force.shape)
     turning = force[0] / np.sqrt(masses)[:, None]
     slope = gradients[0] / np.sqrt(masses)[:, None]
-    norm = np.linalg.norm(slope)
+    norm = blue_norm2(slope)
     parallel_ratio = perpendicular_ratio = None
     if norm > 0:
         unit = slope / norm
-        parallel = np.sum(turning * unit)
+        parallel = dot2(turning, unit)
         parallel_ratio = float(parallel / norm)
-        perpendicular_ratio = float(np.linalg.norm(turning - parallel * unit) / norm)
+        perpendicular_ratio = float(blue_norm2(turning - parallel * unit) / norm)
     return {
         "temperature_K": temperature,
         "beads": len(beads),
         "period_seconds": seconds,
         "period_source": source,
         "max_force_eV_per_angstrom": float(abs(force).max()),
-        "rms_force_eV_per_angstrom": float(np.sqrt(np.mean(force**2))),
+        "rms_force_eV_per_angstrom": float(blue_norm2(force) / np.sqrt(force.size)),
         "max_force_bead": int(worst[0]),
         "max_force_atom": int(worst[1]),
         "turning_bead_perpendicular_over_gradient": perpendicular_ratio,

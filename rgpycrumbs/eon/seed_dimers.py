@@ -32,6 +32,7 @@ from chemparseplot.parse.eon.con_io import (
     write_atoms_as_con,
     write_con_frames,
 )
+from rgsafemath import blue_norm2
 from scipy.signal import find_peaks
 
 log = logging.getLogger(__name__)
@@ -97,7 +98,7 @@ def _neb_tangent(frames, idx: int) -> np.ndarray:
     fwd = np.asarray(frames[hi].xyz, dtype=float)
     bwd = np.asarray(frames[lo].xyz, dtype=float)
     tangent = fwd - bwd
-    norm = np.linalg.norm(tangent)
+    norm = blue_norm2(tangent)
     if norm > 0:
         tangent = tangent / norm
     return tangent
@@ -126,7 +127,7 @@ def _match_eon_mode(
         cand = np.asarray(frame.xyz, dtype=float)
         if cand.shape != ref.shape:
             continue
-        rmsd = float(np.sqrt(np.mean(np.sum((cand - ref) ** 2, axis=1))))
+        rmsd = float(blue_norm2(cand - ref) / np.sqrt(len(ref)))
         if best is None or rmsd < best[0]:
             best = (rmsd, mode_file)
 
@@ -139,7 +140,7 @@ def _match_eon_mode(
             "eOn mode %s shape %s != %s; ignoring", best[1], mode.shape, ref.shape
         )
         return None
-    norm = np.linalg.norm(mode)
+    norm = blue_norm2(mode)
     if norm > 0:
         mode = mode / norm
     return mode
