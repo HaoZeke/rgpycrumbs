@@ -11,6 +11,15 @@ from unittest.mock import patch
 import click
 import pytest
 from click.testing import CliRunner
+from packaging.requirements import Requirement
+
+from rgpycrumbs._aux import _DEPENDENCY_MAP
+from rgpycrumbs.cli import _PEP_723_BLOCK
+
+try:
+    import tomllib
+except ImportError:
+    import tomli as tomllib
 
 pytestmark = [
     pytest.mark.pure,
@@ -44,11 +53,17 @@ DISPLAYS = [stem.replace("_", "-") for stem in STEMS]
 def test_pep723_requires_the_descriptor_release():
     scripts = [path for path in DESCRIPTOR.glob("*.py") if path.name != "__init__.py"]
     assert len(scripts) == len(SPECS)
+    expected = Requirement(_DEPENDENCY_MAP["chemparseplot.plot.descriptor"])
+    assert {bound.operator for bound in expected.specifier} == {">=", "<"}
     for path in scripts:
         text = path.read_text(encoding="utf-8")
-        assert "# /// script" in text
-        assert "chemparseplot>=1.17.0,<2" in text
-        assert "chemparseplot>=1.16.0" not in text
+        (block,) = (m for m in _PEP_723_BLOCK.finditer(text) if m["type"] == "script")
+        meta = tomllib.loads(
+            "".join(line[2:] for line in block["content"].splitlines(True))
+        )
+        deps = (Requirement(spec) for spec in meta["dependencies"])
+        (found,) = (dep for dep in deps if dep.name == expected.name)
+        assert found == Requirement(f"{expected.name}{expected.specifier}"), path
 
 
 def test_descriptor_group_lists_every_script():
