@@ -27,6 +27,39 @@ Stdout repeats the inverse temperatures and reference values, then
 ~htst_log10_diffusivity_cm2_per_s~, ~htst_difference~,
 ~qq_htst_log10_diffusivity_cm2_per_s~, and ~qq_htst_difference~.
 
+** Check a rate before converting it to a diffusivity
+
+Consider a hop over a 0.02 eV barrier. A 250 cm⁻¹ vibration gives way
+to an unstable mode at the saddle, recorded as −80 cm⁻¹. The
+600 cm⁻¹ vibration has the same frequency at both ends of the
+calculation and cancels. With SciPy installed, try three temperatures.
+
+#+begin_src python
+import numpy as np
+from rgpycrumbs.kinetics import harmonic_log_rates
+
+temperatures = np.array([100., 300., 600.])
+rates = harmonic_log_rates([250., 600.], [-80., 600.], 0.02, temperatures)
+for t, classic, qq in zip(temperatures, rates.classical, rates.quasi_quantum):
+    print(f"{t:3.0f} K   {np.exp(classic):.3e}   {np.exp(qq):.3e}")
+#+end_src
+
+The columns give temperature, the classical rate and the quasi-quantum
+rate, both in inverse seconds.
+
+#+begin_example
+100 K   7.359e+11   1.202e+12
+300 K   3.458e+12   3.668e+12
+600 K   5.091e+12   5.167e+12
+#+end_example
+
+The two rates draw closer as the temperature rises. The function
+returns natural logarithms. For an Arrhenius plot, divide each log
+rate by ~np.log(10.)~ to get a base-ten ordinate. Keeping the rates in
+log space also lets you plot a cold hop that rounds to zero on
+exponentiation. [[https://rgsafemath.rgoswami.me/][rgsafemath]] sums the signed mode contributions
+and evaluates the small thermal correction.
+
 ** API Reference
 For developer details and source code see
 @@rst::mod:`rgpycrumbs.eon.harmonic_diffusivity`@@.
