@@ -2275,10 +2275,8 @@ Source: https://rgpycrumbs.rgoswami.me/tools/eon/con_splitter
 
 ### Trajectory Splitting
 
-```rst
-.. click:: rgpycrumbs.eon.con_splitter:con_splitter
-   :prog: rgpycrumbs eon con-splitter
-   :nested: full
+```shell
+rgpycrumbs eon con-splitter --help
 ```
 
 ### Usage
@@ -2420,10 +2418,8 @@ Source: https://rgpycrumbs.rgoswami.me/tools/eon/generate_nwchem_input
 
   This tool generates a complete NWChem input file (`.nwi`) compatible with eOn's `SocketNWChemPot`. It merges atom types from a geometry file (e.g., `.con`) with settings defined in an `eonclient` configuration file.
 
-```rst
-.. click:: rgpycrumbs.eon.generate_nwchem_input:main
-   :prog: rgpycrumbs eon generate-nwchem-input
-   :nested: full
+```shell
+rgpycrumbs eon generate-nwchem-input --help
 ```
 
 #### Usage
@@ -2452,10 +2448,8 @@ compare them with a user-supplied reference series. The geometric prefactor
 is ``D = n λ² Γ / (2 d)`` with an explicit positive hop length ``λ``
 (angstrom), path multiplicity ``n``, and lattice dimension ``d``.
 
-```rst
-.. click:: rgpycrumbs.eon.harmonic_diffusivity:main
-   :prog: rgpycrumbs eon harmonic-diffusivity
-   :nested: full
+```shell
+rgpycrumbs eon harmonic-diffusivity --help
 ```
 
 #### Usage
@@ -2555,10 +2549,8 @@ measured matrices at the retained knots. At each held-out image the report
 gives the largest component error, the Frobenius error and its ratio to the
 measured Frobenius norm. The calculation uses only archived data.
 
-```rst
-.. click:: rgpycrumbs.eon.image_curvature_holdout:main
-   :prog: rgpycrumbs eon image-curvature-holdout
-   :nested: full
+```shell
+rgpycrumbs eon image-curvature-holdout --help
 ```
 
 ## Compare image force tangents
@@ -2601,10 +2593,8 @@ command is supplied, the result includes the measured energy excess at the
 return turn, the maximum energy along the path, and the number of extra
 surface evaluations.
 
-```rst
-.. click:: rgpycrumbs.eon.image_force_clock:main
-   :prog: rgpycrumbs eon image-force-clock
-   :nested: full
+```shell
+rgpycrumbs eon image-force-clock --help
 ```
 
 ## Molecular LI action forces under rigid alignment
@@ -2643,10 +2633,8 @@ the report also gives the spring component tangent to each turning
 surface, the signed energy-restraint component along its normal, and
 their combined norm.
 
-```rst
-.. click:: rgpycrumbs.eon.lineb_alignment:main
-   :prog: rgpycrumbs eon lineb-alignment
-   :nested: full
+```shell
+rgpycrumbs eon lineb-alignment --help
 ```
 
 ## i-PI molecular instanton rate
@@ -2892,16 +2880,12 @@ read-only mode, selects the trajectory, and reads each stored CON frame with
 readcon. Atom and bead identifiers and the recorded temperature have the same
 meaning for both input formats.
 
-```rst
-.. click:: rgpycrumbs.eon.molecular_instanton_rate:main
-   :prog: rgpycrumbs eon molecular-instanton-rate
-   :nested: full
+```shell
+rgpycrumbs eon molecular-instanton-rate --help
 ```
 
-```rst
-.. click:: rgpycrumbs.eon.instanton_rate_comparison:main
-   :prog: rgpycrumbs eon instanton-rate-comparison
-   :nested: full
+```shell
+rgpycrumbs eon instanton-rate-comparison --help
 ```
 
 ### Evaluation costs
@@ -2988,10 +2972,8 @@ and the reported temperature.
 rgpycrumbs eon orbit-residual lineb-orbit.con --compare-discretizations
 ```
 
-```rst
-.. click:: rgpycrumbs.eon.orbit_residual:main
-   :prog: rgpycrumbs eon orbit-residual
-   :nested: full
+```shell
+rgpycrumbs eon orbit-residual --help
 ```
 
 With `--compare-discretizations` and `--tolerance`, each discretization
@@ -3024,10 +3006,8 @@ dividing both vectors by the square roots of the atomic masses. The two ratios
 use the norm of that weighted gradient. They are JSON `null` when its norm is
 zero. Matching and force analysis require no potential calls.
 
-```rst
-.. click:: rgpycrumbs.eon.archived_ring_residual:main
-   :prog: rgpycrumbs eon archived-ring-residual
-   :nested: full
+```shell
+rgpycrumbs eon archived-ring-residual --help
 ```
 
 ### Tangential and normal forces
@@ -3107,10 +3087,8 @@ per sampled step. The positions are the centroid over the P beads; the readcon
 `spreads` section holds each atom's root-mean-square displacement from the
 centroid along x, y and z in Angstrom. Needs `readcon>=0.16.0`.
 
-```rst
-.. click:: rgpycrumbs.eon.pimd_centroid:main
-   :prog: rgpycrumbs eon pimd-centroid
-   :nested: full
+```shell
+rgpycrumbs eon pimd-centroid --help
 ```
 
 #### Inputs
@@ -3781,10 +3759,8 @@ structure (e.g., FCC) using Polyhedral Template Matching (PTM). It prints the
 zero-based indices of the selected defects and their neighbours, for
 example to specify the atoms displaced in an eOn calculation.
 
-```rst
-.. click:: rgpycrumbs.eon.ptmdisp:main
-   :prog: rgpycrumbs eon ptmdisp
-   :nested: full
+```shell
+rgpycrumbs eon ptmdisp --help
 ```
 
 #### Vacancy filter
@@ -3929,10 +3905,8 @@ Source: https://rgpycrumbs.rgoswami.me/tools/chemgp/plt_gp
 
 ### Command reference
 
-```rst
-.. click:: rgpycrumbs.chemgp.plot_gp:cli
-   :prog: rgpycrumbs chemgp plot-gp
-   :nested: full
+```shell
+rgpycrumbs chemgp plot-gp --help
 ```
 
 ### Overview
@@ -4566,10 +4540,8 @@ The LJ38 data are adapted from Michele Ceriotti,
 
 #### Grid options
 
-```rst
-.. click:: rgpycrumbs.landfold.plot_grid:main
-   :prog: rgpycrumbs landfold plot-grid
-   :nested: full
+```shell
+rgpycrumbs landfold plot-grid --help
 ```
 
 ## Energy along a path
@@ -4689,10 +4661,8 @@ fig = plot_energy(path, method="idw", clabel="Energy (eV)")
 fig.savefig("energy.pdf", bbox_inches="tight")
 ```
 
-```rst
-.. click:: rgpycrumbs.landfold.plot_energy:main
-   :prog: rgpycrumbs landfold plot-energy
-   :nested: full
+```shell
+rgpycrumbs landfold plot-energy --help
 ```
 
 ## Interpolating occupied cells
@@ -4760,10 +4730,8 @@ The same function accepts the `landfold.fes.v1` result from
 `landfold fes` first. The CSV lists `x y F rho` with x changing
 fastest. Use `--csv-metadata` to record the thermal scale and bin counts.
 
-```rst
-.. click:: rgpycrumbs.landfold.plot_fes:main
-   :prog: rgpycrumbs landfold plot-fes
-   :nested: full
+```shell
+rgpycrumbs landfold plot-fes --help
 ```
 
 ## ORCA Tools
@@ -4793,10 +4761,8 @@ Source: https://rgpycrumbs.rgoswami.me/tools/orca/generate_orca_input
 
 #### Usage
 
-```rst
-.. click:: rgpycrumbs.orca.generate_orca_input:main
-   :prog: rgpycrumbs orca generate-orca-input
-   :nested: full
+```shell
+rgpycrumbs orca generate-orca-input --help
 ```
 
 #### Reference
@@ -4869,10 +4835,8 @@ return leg. The changed launch count is a prediction about a cold run
 under that assumption. Analysis of the archived data makes no additional
 surface requests.
 
-```rst
-.. click:: rgpycrumbs.orca.orbit_launches:main
-   :prog: rgpycrumbs orca orbit-launches
-   :nested: full
+```shell
+rgpycrumbs orca orbit-launches --help
 ```
 
 ## Measured gradients on an LI image band
@@ -5001,10 +4965,8 @@ Source: https://rgpycrumbs.rgoswami.me/tools/geom/detect_fragments
 
 ### Fragment Detection
 
-```rst
-.. click:: rgpycrumbs.geom.detect_fragments:main
-   :prog: rgpycrumbs geom detect-fragments
-   :nested: full
+```shell
+rgpycrumbs geom detect-fragments --help
 ```
 
 #### Usage
@@ -5170,10 +5132,8 @@ cache miss compiles it first. The structure is read with readcon (`.con`) or
 ASE (anything else); `atoms.info` supplies charge and spin unless the options
 do.
 
-```rst
-.. click:: rgpycrumbs.uma.prepare_aoti:main
-   :prog: rgpycrumbs uma prepare-aoti
-   :nested: full
+```shell
+rgpycrumbs uma prepare-aoti --help
 ```
 
 #### Usage
@@ -5228,10 +5188,8 @@ Source: https://rgpycrumbs.rgoswami.me/tools/uma/aoti_cache
 Lists, inspects and clears the packages `prepare-aoti` wrote. It needs click
 and no torch: it reads the sidecars and the metadata embedded in each `.pt2` directly.
 
-```rst
-.. click:: rgpycrumbs.uma.aoti_cache:main
-   :prog: rgpycrumbs uma aoti-cache
-   :nested: full
+```shell
+rgpycrumbs uma aoti-cache --help
 ```
 
 #### Usage
@@ -5820,10 +5778,8 @@ Source: https://rgpycrumbs.rgoswami.me/tools/prefix/delete_packages
 
 ### Removing packages from custom `prefix.dev` channels
 
-```rst
-.. click:: rgpycrumbs.prefix.delete_packages:main
-   :prog: rgpycrumbs prefix delete-packages
-   :nested: full
+```shell
+rgpycrumbs prefix delete-packages --help
 ```
 
 #### Usage
@@ -6432,27 +6388,14 @@ Machine-readable snapshot (including longitudinal history): [stats.json](https:/
 
 > **Note:** **Privacy guarantee**: `rgpycrumbs` contains **zero** runtime telemetry and never phones home. All figures below come exclusively from public package registries (PyPI, conda-forge), GitHub, Zenodo, and cookieless Antics documentation aggregates.
 
-```rst
-.. list-table:: Adoption Summary
-   :header-rows: 1
-   :widths: auto
+**Adoption Summary**
 
-   * - Metric
-     - Value
-     - Scope
-   * - **Total Downloads**
-     - **12,248**
-     - PyPI + conda-forge + GitHub + Zenodo
-   * - **GitHub Community**
-     - **4 stars | 0 forks**
-     - 36 releases (v1.17.0)
-   * - **Scholarly Citations**
-     - **0**
-     - 1 tracked DOI(s)
-   * - **Docs Traffic (30d)**
-     - **672,642 views**
-     - 233,753 visitor-days (Antics)
-```
+| Metric | Value | Scope |
+|---|---|---|
+| **Total Downloads** | **12,248** | PyPI + conda-forge + GitHub + Zenodo |
+| **GitHub Community** | **4 stars \| 0 forks** | 36 releases (v1.17.0) |
+| **Scholarly Citations** | **0** | 1 tracked DOI(s) |
+| **Docs Traffic (30d)** | **672,642 views** | 233,753 visitor-days (Antics) |
 
 ![Bar chart of rgpycrumbs cumulative downloads by distribution channel](/_static/adoption_summary.svg)
 
@@ -7541,23 +7484,11 @@ collection for the method used to make each plot. In particular, search for
 `RMSD` to find the two-dimensional projection and for `climbing` to find
 the band algorithm. Select the papers you used to export their BibTeX.
 
-```rst
-.. ookcite-cite::
-   :cff: ../../CITATION.cff
-   :collection: eon
-```
+[Software citation](https://raw.githubusercontent.com/HaoZeke/rgpycrumbs/main/CITATION.cff)
 
-```rst
-.. ookcite-collection:: eon
-   :title: eOn and reaction paths
-   :group: year
-   :facets: true
-```
+[Search eOn and reaction paths](https://rgpycrumbs.rgoswami.me/explanation/citation)
 
-```rst
-.. ookcite-bib:: eon
-   :collapsed: true
-```
+[Download the eon bibliography (BibTeX)](https://rgpycrumbs.rgoswami.me/_static/ookcite/eon.bib)
 
 #### See Also
 
