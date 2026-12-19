@@ -6,6 +6,8 @@ on:
       - main
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -14,7 +16,20 @@ jobs:
         env:
           CONTEXT7_API_KEY: ${{ secrets.CONTEXT7_API_KEY }}
         run: |
-          curl -sS -X POST https://context7.com/api/v1/refresh \
+          set -euo pipefail
+          body="$RUNNER_TEMP/refresh.json"
+          status=$(curl -sS --max-time 60 -o "$body" -w '%{http_code}' \
             -H "Content-Type: application/json" \
             -H "Authorization: Bearer ${CONTEXT7_API_KEY}" \
-            -d "{\"libraryName\": \"/${{ github.repository }}\"}"
+            -d "{\"libraryName\": \"/${GITHUB_REPOSITORY}\"}" \
+            https://context7.com/api/v1/refresh)
+          if [[ "$status" == 200 ]]; then
+            jq -er 'select(.error == null) | .message' "$body"
+          elif [[ "$status" == 400 ]] && jq -e '.error == "too-early"' "$body" >/dev/null; then
+            echo "The service declined a repeat refresh within its indexing interval."
+            jq -r '.message' "$body"
+          else
+            echo "Index refresh failed (HTTP $status)" >&2
+            jq -r '.error, .message' "$body" >&2
+            exit 1
+          fi
