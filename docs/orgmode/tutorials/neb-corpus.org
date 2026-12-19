@@ -10,14 +10,14 @@ five atom IDs and a path appears. The two axial sites become neighbours.
 Which contact has to open first?
 
 #+begin_export rst
-.. figure:: /_figures/interactive/pentamer-web.png
+.. figure:: /_figures/rgpycrumbs/cluster-rotation/height-web.png
    :target: https://rgpycrumbs.rgoswami.me/pentamer.html
    :alt: A full energy map and its relief with the chain of 15 images overlaid. Three views show the sites at the two ends and at the top.
 
    The diamond marks image 7. The height of the line follows the
    energy evaluated at each image. The coloured mesh is a fit to
    all 390 evaluations. Select the plate to open the viewer.
-   `Print the PDF <https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/19418e42504129e1632ce02b9fe8f56ff0338151/interactive/pentamer.pdf>`_.
+   `Print the PDF <https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/fdbe161d8b71d537e093465251c7ced1abb15a3e/rgpycrumbs/cluster-rotation/height.pdf>`_.
 #+end_export
 
 [[https://rgpycrumbs.rgoswami.me/pentamer.html][Open the interactive path]]. Select image 3, rotate the cluster and
@@ -39,8 +39,8 @@ stay the same.
 
 ** Run the band
 
-From the [[https://github.com/HaoZeke/rgpycrumbs/tree/5b418417a50dd2f2901dddef2163651866174e9a][rgpycrumbs checkout]], use [[https://docs.astral.sh/uv/][uv]] to run the
-[[https://github.com/HaoZeke/rgpycrumbs/blob/5b418417a50dd2f2901dddef2163651866174e9a/examples/neb/cluster_rotation.py][five-site example]] in a new output directory. The script constructs
+From the [[https://github.com/HaoZeke/rgpycrumbs/tree/34864b887dc192d51d163f9eb8907f0c54ae7532][rgpycrumbs checkout]], use [[https://docs.astral.sh/uv/][uv]] to run the
+[[https://github.com/HaoZeke/rgpycrumbs/blob/34864b887dc192d51d163f9eb8907f0c54ae7532/examples/neb/cluster_rotation.py][five-site example]] in a new output directory. The script constructs
 the endpoints and declares its dependencies. It requires no input files.
 
 #+begin_src bash
@@ -131,6 +131,17 @@ the entire grid. The three line styles mark relative variance levels
 0.05, 0.50 and 0.95. Those levels compare uncertainty within this
 fit. They are neither error bars in eV nor confidence probabilities.
 
+#+begin_export rst
+.. figure:: /_figures/rgpycrumbs/cluster-rotation/plan-web.png
+   :alt: Fifteen circles trace a path across a red ridge between two blue wells. Dashed contours widen away from the band. Three views below track the five coloured sites.
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/fdbe161d8b71d537e093465251c7ced1abb15a3e/rgpycrumbs/cluster-rotation/plan.pdf
+
+   Follow the long dashes around the path. Inside that narrow strip
+   the relative variance is below 0.05. The colour beyond the dotted
+   contour is still the predicted energy, with little support from
+   the measured paths. Select the map for a vector PDF.
+#+end_export
+
 ** Export the whole figure in one run
 
 Choose a new directory. This command fits the surface once and writes
@@ -143,6 +154,10 @@ uv run --script rgpycrumbs/eon/plt_neb.py --corpus cluster/readcon.db \
   --color-by-id --title 'Five sites exchange places' --contact-cutoff 1.32 \
   --atlas-dir pentamer-atlas
 #+end_src
+
+The [[https://huggingface.co/datasets/HaoZeke/plot-docs/tree/fdbe161d8b71d537e093465251c7ced1abb15a3e/rgpycrumbs/cluster-rotation][worked example on the Hub]] contains the same eleven files.
+Download the [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/fdbe161d8b71d537e093465251c7ced1abb15a3e/rgpycrumbs/cluster-rotation/path.csv][measured energies]] and [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/fdbe161d8b71d537e093465251c7ced1abb15a3e/rgpycrumbs/cluster-rotation/field.npz][fitted grid]] to inspect the two
+quantities separately. The [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/fdbe161d8b71d537e093465251c7ced1abb15a3e/rgpycrumbs/cluster-rotation/index.html?download=true][offline viewer]] works on its own.
 
 Open =pentamer-atlas/index.html= offline. The directory includes
 =plan.pdf=, =height.pdf= and their full-size and web PNGs. The
