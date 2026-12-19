@@ -19,10 +19,14 @@ jobs:
           cache: true
           cache-write: ${{ github.event_name == 'push' && github.ref_name == 'main' }}
           activate-environment: false
+      - name: Provide a software display for the VTK renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri
       - name: Run test env
         shell: bash -el {0}
         run: |
-          pixi r -e test -- python -m coverage run --data-file=.coverage.test --source=rgpycrumbs -m pytest tests/ -q
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a pixi r -e test -- python -m coverage run --data-file=.coverage.test --source=rgpycrumbs -m pytest tests/ -q
       - name: Run surfaces env
         shell: bash -el {0}
         run: |
@@ -30,7 +34,7 @@ jobs:
       - name: Run fragments env
         shell: bash -el {0}
         run: |
-          pixi r -e fragments -- python -m coverage run --data-file=.coverage.fragments --source=rgpycrumbs -m pytest tests/ -m "fragments or ira or align" -q
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a pixi r -e fragments -- python -m coverage run --data-file=.coverage.fragments --source=rgpycrumbs -m pytest tests/ -m "fragments or ira or align" -q
       - name: Run eonmlflow env
         shell: bash -el {0}
         run: |
