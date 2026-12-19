@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 import numpy as np
+from rgsafemath import blue_norm2_rows, dot2, repro_sum
 
 
 @dataclass(frozen=True)
@@ -85,11 +86,11 @@ def reconstruct_orbit(
         raise ValueError(msg)
 
     kinetic_weight = ((2 * np.pi / beta * modes) ** 2 * beta / 2)[:, None] * masses
-    kinetic = float(np.sum(kinetic_weight * coefficients**2) / 2)
+    kinetic = float(dot2(kinetic_weight * coefficients, coefficients) / 2)
     projected = _reflect_transform(gradients)[:cosines] * (beta / (2 * m))
     residual = (projected + kinetic_weight * coefficients) / np.sqrt(masses)
     shifted = energy - reference
-    potential = (np.sum(shifted[1:-1]) + (shifted[0] + shifted[-1]) / 2) * beta / m
+    potential = (repro_sum(shifted[1:-1]) + (shifted[0] + shifted[-1]) / 2) * beta / m
     return OrbitAudit(
         coefficients,
         kinetic + float(potential),
@@ -112,12 +113,12 @@ def proton_transfer_geometry(positions, cell, indices):
         return value - cell * np.rint(value / cell)
 
     hydrogen = positions[:, h]
-    nh = np.linalg.norm(mic(positions[:, acceptor] - hydrogen), axis=1)
-    oh = np.linalg.norm(mic(positions[:, donor] - hydrogen), axis=1)
+    nh = blue_norm2_rows(mic(positions[:, acceptor] - hydrogen))
+    oh = blue_norm2_rows(mic(positions[:, donor] - hydrogen))
     x = nh - oh
     return {
         "receiver_minus_donor_distance_range_angstrom": [float(x.min()), float(x.max())],
         "proton_arc_angstrom": float(
-            np.linalg.norm(mic(np.diff(hydrogen, axis=0)), axis=1).sum()
+            repro_sum(blue_norm2_rows(mic(np.diff(hydrogen, axis=0))))
         ),
     }

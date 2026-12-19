@@ -6,7 +6,15 @@ evaluates those same geometries independently of the instanton optimization.
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["rgpycrumbs>=1.18.1,<2", "ase", "click", "numpy", "readcon", "scipy"]
+# dependencies = [
+#   "rgpycrumbs>=1.18.1,<2",
+#   "ase",
+#   "click",
+#   "numpy",
+#   "rgsafemath>=0.9",
+#   "readcon",
+#   "scipy",
+# ]
 # ///
 
 import importlib
@@ -16,6 +24,7 @@ from pathlib import Path
 
 import click
 import numpy as np
+from rgsafemath import blue_norm2, blue_norm2_rows, dot2
 
 from rgpycrumbs._aux import sha256_file
 
@@ -106,11 +115,16 @@ def decompose_fourier_residual(positions, residual, masses):
     velocity = np.fft.irfft(2j * np.pi * harmonics[:, None] * spectrum, n=beads, axis=0)
     root_mass = np.sqrt(mass)
     weighted_velocity = velocity * root_mass
-    speed = np.linalg.norm(weighted_velocity, axis=1)
+    speed = blue_norm2_rows(weighted_velocity)
     active = speed > np.finfo(float).eps * beads * speed.max()
     tangent = weighted_velocity[active] / speed[active, None]
     weighted_force = force[active] / root_mass
-    parallel = np.sum(weighted_force * tangent, axis=1)[:, None] * tangent
+    parallel = (
+        np.array([dot2(f, t) for f, t in zip(weighted_force, tangent, strict=True)])[
+            :, None
+        ]
+        * tangent
+    )
     normal = weighted_force - parallel
 
     def components(weighted):
@@ -119,27 +133,25 @@ def decompose_fourier_residual(positions, residual, masses):
             "max_eV_per_angstrom": float(np.abs(cartesian).max())
             if cartesian.size
             else None,
-            "rms_eV_per_angstrom": float(np.sqrt(np.mean(cartesian**2)))
+            "rms_eV_per_angstrom": float(blue_norm2(cartesian) / np.sqrt(cartesian.size))
             if cartesian.size
             else None,
         }
 
-    squared_norm = np.sum(weighted_force**2)
+    force_norm = blue_norm2(weighted_force)
     return {
         "nonzero_velocity_beads": int(active.sum()),
         "zero_velocity_beads": np.flatnonzero(~active).tolist(),
         "tangential": components(parallel),
         "normal": components(normal),
         "normal_fraction_squared_inverse_mass_norm": (
-            float(np.sum(normal**2) / squared_norm) if squared_norm > 0 else None
+            (blue_norm2(normal) / force_norm) ** 2 if force_norm > 0 else None
         ),
     }
 
 
 def orbit_extent(positions, masses):
     """Measure the Cartesian diameter in the stored frame and mass metric."""
-    from scipy.spatial.distance import pdist
-
     xyz = np.asarray(positions, dtype=float)
     mass = np.asarray(masses, dtype=float)
     if xyz.ndim != 3 or len(xyz) < 2 or xyz.shape[1:] != (len(mass), 3):
@@ -153,9 +165,15 @@ def orbit_extent(positions, masses):
         atom_diameter, weighted_diameter = 0.0, 0.0
     else:
         xyz = unique.reshape(-1, len(mass), 3)
-        atom_diameter = max(pdist(points).max() for points in np.moveaxis(xyz, 1, 0))
-        weighted = xyz * np.sqrt(mass)[:, None]
-        weighted_diameter = pdist(weighted.reshape(len(xyz), -1)).max()
+        # A displacement precedes mass weighting so a common origin cancels.
+        atom_diameter, weighted_diameter = 0.0, 0.0
+        root_mass = np.sqrt(mass)
+        for i, point in enumerate(xyz[:-1]):
+            lengths = blue_norm2_rows(xyz[i + 1 :] - point)
+            atom_diameter = max(atom_diameter, lengths.max())
+            weighted_diameter = max(
+                weighted_diameter, blue_norm2_rows(lengths * root_mass).max()
+            )
     return {
         "distinct_geometries": len(unique),
         "max_atom_excursion_angstrom": float(atom_diameter),
@@ -373,8 +391,8 @@ def main(
             raise click.UsageError(
                 "each pair requires two distinct, unique atom IDs in the band"
             )
-        distances = np.linalg.norm(
-            xyz[:, atom_ids.index(first)] - xyz[:, atom_ids.index(second)], axis=1
+        distances = blue_norm2_rows(
+            xyz[:, atom_ids.index(first)] - xyz[:, atom_ids.index(second)]
         )
         pair_distances.append(
             {
@@ -439,7 +457,9 @@ def main(
         "geometry_extent": extent,
         "pair_distances": pair_distances,
         "max_residual_eV_per_angstrom": largest,
-        "rms_residual_eV_per_angstrom": float(np.sqrt(np.mean(residual**2))),
+        "rms_residual_eV_per_angstrom": float(
+            blue_norm2(residual) / np.sqrt(residual.size)
+        ),
         "evaluation_counts": work,
     }
     if period is not None:
@@ -461,7 +481,7 @@ def main(
             },
             "spectral" if finite_bead else "ring_polymer": {
                 "max_eV_per_angstrom": float(np.max(np.abs(other))),
-                "rms_eV_per_angstrom": float(np.sqrt(np.mean(other**2))),
+                "rms_eV_per_angstrom": float(blue_norm2(other) / np.sqrt(other.size)),
             },
         }
     if decompose_residual:

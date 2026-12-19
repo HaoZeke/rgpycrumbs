@@ -24,6 +24,7 @@ Quantities carry units through pint; the CSV states them in its header.
 # dependencies = [
 #   "click",
 #   "numpy",
+#   "rgsafemath>=0.9",
 #   "pint>=0.24",
 #   "rich",
 #   "ase",
@@ -44,6 +45,7 @@ from pathlib import Path
 import click
 import numpy as np
 import pint
+from rgsafemath import blue_norm2, blue_norm2_rows
 from rich.logging import RichHandler
 
 log = logging.getLogger("rich")
@@ -135,7 +137,7 @@ def _mass_weighted(dr: np.ndarray, masses: np.ndarray) -> float:
     if np.any(masses <= 0):
         msg = "every atom needs a positive mass for a mass-weighted distance"
         raise ValueError(msg)
-    return float(np.sqrt(np.sum(masses[:, None] * dr**2)))
+    return blue_norm2(np.sqrt(masses)[:, None] * dr)
 
 
 def three_point_splitting(d1: float, d2: float, barrier: float, delta: float) -> float:
@@ -192,7 +194,7 @@ def pairs_of_state(state_dir: Path, neb_root: Path | None) -> list[Pair]:
             continue
         masses = reactant.get_masses()
         dr = _displacement(reactant, product)
-        norms = np.linalg.norm(dr, axis=1)
+        norms = blue_norm2_rows(dr)
         band = neb_root / state_dir.name / str(pid) / "neb.con" if neb_root else None
         values = _band_values(band) if band and band.is_file() else None
         if values is not None:

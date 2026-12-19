@@ -2,7 +2,7 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["click", "defusedxml", "ipi>=3", "numpy"]
+# dependencies = ["click", "defusedxml", "ipi>=3", "numpy", "rgsafemath>=0.7"]
 # ///
 
 import contextlib
@@ -18,6 +18,7 @@ import numpy as np
 from defusedxml.ElementTree import parse
 from ipi.engine.simulation import Simulation
 from ipi.utils.tools import instanton_postproc as native
+from rgsafemath import blue_norm2
 
 
 def phase_mode(checkpoint, frequencies, native_report):
@@ -69,9 +70,10 @@ def phase_mode(checkpoint, frequencies, native_report):
     wave = np.fft.fftfreq(count) * (2j * np.pi)
     tangent = np.fft.ifft(wave[:, None] * np.fft.fft(path, axis=0), axis=0).real
     tangent = (tangent * np.sqrt(mass)).ravel()
-    if np.linalg.norm(tangent) == 0:
+    length = blue_norm2(tangent)
+    if length == 0:
         raise ValueError("a collapsed orbit has no imaginary-time tangent")
-    overlaps = abs(vectors.T @ (tangent / np.linalg.norm(tangent)))
+    overlaps = abs(vectors.T @ (tangent / length))
     strongest = int(overlaps.argmax())
     return {
         "temperature_K": float(temp / native.K2au),
