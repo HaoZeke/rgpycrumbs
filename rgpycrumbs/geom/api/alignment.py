@@ -5,6 +5,7 @@ from enum import Enum, auto
 import numpy as np
 from ase import Atoms
 from ase.build import minimize_rotation_and_translation
+from rgsafemath import blue_norm2
 
 # Attempt to import IRA once at the module level
 try:
@@ -207,8 +208,7 @@ def _rmsd_atoms(ref_atoms: Atoms, mobile_atoms: Atoms) -> float:
 
         periodic = ref_atoms if np.any(ref_atoms.pbc) else mobile_atoms
         delta, _ = find_mic(delta, periodic.cell, periodic.pbc)
-    diff_sq = delta**2
-    return float(np.sqrt(np.mean(np.sum(diff_sq, axis=1))))
+    return float(blue_norm2(delta) / np.sqrt(len(delta)))
 
 
 def _copy_aligned_state(dst: Atoms, src: Atoms) -> None:
@@ -415,8 +415,7 @@ def _rmsd_single(ref_atom, atom_i, config, coords_ref):
 
         periodic = ref_atom if np.any(ref_atom.pbc) else atom_i
         delta, _ = find_mic(delta, periodic.cell, periodic.pbc)
-    diff_sq = delta**2
-    return float(np.sqrt(np.mean(np.sum(diff_sq, axis=1))))
+    return float(blue_norm2(delta) / np.sqrt(len(delta)))
 
 
 def calculate_rmsd_from_ref(
