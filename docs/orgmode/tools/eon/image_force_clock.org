@@ -6,6 +6,42 @@ gradient. One uses the derivative of the cubic coordinate spline. The
 other uses the improved energy-weighted image tangent and one-sided end
 chords. Both interpolate the signed force in mass-weighted arc length.
 
+** A half period with a known answer
+
+Take a particle of unit mass on the inverted parabola
+~V(x) = 1 - x²~. At energy zero it moves between ~x = -1~ and
+~x = 1~ in imaginary time. Supply the potential gradient in
+~gradient_x~. The force would have the opposite sign.
+
+#+begin_src bash
+cat > parabola.csv <<'CSV'
+image,energy,x,gradient_x
+0,0,-1,2
+1,0.75,-0.5,1
+2,1,0,0
+3,0.75,0.5,-1
+4,0,1,-2
+CSV
+rgpycrumbs eon image-force-clock parabola.csv --target-energy 0
+#+end_src
+
+Both choices of tangent point along the positive x axis. Each
+~half_period~ should be about 2.22144147 in the chosen time units.
+The factor of two under the square root comes from the kinetic energy.
+
+#+begin_export rst
+.. math::
+
+   \int_{-1}^{1} \frac{dx}{\sqrt{2(1-x^2)}} = \frac{\pi}{\sqrt{2}}.
+#+end_export
+
+On a curved path, compare ~angular_difference_degrees~ with
+~projected_forces~. A small change in tangent can change the
+projection of a large transverse force. The calculation uses
+[[https://rgsafemath.rgoswami.me/tutorials/getting_started_python.html][rgsafemath]] for the mass-weighted lengths, angles and dot products.
+
+** Supply a surface or a molecular path
+
 For a model surface, supply a CSV with one column per coordinate, named
 gradient columns and an energy column. The optional surface command
 receives the Cartesian coordinates and writes an energy as its first

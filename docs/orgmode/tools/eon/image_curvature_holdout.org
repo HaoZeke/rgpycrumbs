@@ -18,7 +18,9 @@ matrix component across the retained images. The output contains the
 original coordinates and a matrix for each image, including the exact
 measured matrices at the retained knots. At each held-out image the report
 gives the largest component error, the Frobenius error and its ratio to the
-measured Frobenius norm. The calculation uses only archived data.
+measured Frobenius norm. For a zero measured matrix the relative error
+is JSON ~null~. The absolute error still has units of eV/Å².
+The calculation uses only archived data.
 
 #+BEGIN_EXPORT rst
 .. click:: rgpycrumbs.eon.image_curvature_holdout:main

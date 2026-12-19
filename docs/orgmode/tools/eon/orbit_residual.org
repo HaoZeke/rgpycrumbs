@@ -125,6 +125,28 @@ of the masses returns both projections to Cartesian force units. Their maxima
 and RMS values use the same moving beads. The normal fraction is the sum of
 squared normal components divided by the total, both in the inverse mass metric.
 
+For an example with a known answer, use four points on the unit
+circle and equal coordinate masses. The tangent points a quarter
+turn ahead of each radius. Give the residual three units along
+the tangent and four along the radius.
+
+#+begin_src python
+import numpy as np
+from rgpycrumbs.eon.orbit_residual import decompose_fourier_residual
+
+q = np.array([[1., 0.], [0., 1.], [-1., 0.], [0., -1.]])
+tangent = np.roll(q, -1, axis=0)
+force = 3 * tangent + 4 * q
+report = decompose_fourier_residual(q, force, [1., 1.])
+print(report["normal_fraction_squared_inverse_mass_norm"])
+#+end_src
+
+The normal component accounts for 16/25, or 64%, of the squared
+norm. Multiply the force by =1e200= or =1e-200=. The component
+maxima change in proportion. The fraction stays at 0.64 because
+the calculation takes the ratio of the two scaled norms and
+squares the result.
+
 The ~zero_velocity_beads~ list identifies samples where the tangent is
 undefined to Fourier roundoff, including turning points sampled exactly.
 The original residual still includes every bead. The projection cites the
