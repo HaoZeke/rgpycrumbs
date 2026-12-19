@@ -5,6 +5,7 @@ from typing import NamedTuple
 
 import numpy as np
 from numpy.typing import ArrayLike
+from rgsafemath import log1mexp, repro_sum
 
 
 class HarmonicLogRates(NamedTuple):
@@ -54,17 +55,25 @@ def harmonic_log_rates(
     reactant_hz = 100 * c * reactant
     saddle_hz = 100 * c * saddle[saddle > 0]
 
-    def log_partition_factors(frequencies):
-        x = h * frequencies / kt[..., None]
-        return (0.5 * x + np.log(-np.expm1(-x))).sum(axis=-1)
+    # A shared mode can be many orders of magnitude larger than the
+    # activation free energy. Accumulate both spectra before rounding.
+    classical = repro_sum(np.r_[np.log(reactant_hz), -np.log(saddle_hz)]) - beta_barrier
+    frequencies = np.concatenate((reactant_hz, saddle_hz))
+    signs = np.ones_like(frequencies)
+    signs[reactant_hz.size :] = -1.0
 
-    classical = np.log(reactant_hz).sum() - np.log(saddle_hz).sum() - beta_barrier
-    quantum = (
-        np.log(kt / h)
-        + log_partition_factors(reactant_hz)
-        - log_partition_factors(saddle_hz)
-        - beta_barrier
-    )
+    def quantum_rate(thermal, barrier):
+        x = h * frequencies / thermal
+        tail = np.fromiter(map(log1mexp, x), dtype=float, count=x.size)
+        return repro_sum(
+            np.r_[np.log(thermal / h), -barrier, signs * (0.5 * x), signs * tail]
+        )
+
+    quantum = np.fromiter(
+        (quantum_rate(t, b) for t, b in zip(kt.flat, beta_barrier.flat, strict=True)),
+        dtype=float,
+        count=temperature.size,
+    ).reshape(temperature.shape)
     return HarmonicLogRates(classical, quantum)
 
 
@@ -81,7 +90,7 @@ def require_finite_columns(table, columns, *, label="table") -> None:
 
 
 def _bead_count(beads) -> int:
-    if isinstance(beads, (bool, np.bool_)):
+    if isinstance(beads, bool | np.bool_):
         raise ValueError("bead count must be a positive integer")
     try:
         count = operator.index(beads)
@@ -101,7 +110,8 @@ def log_finite_bead_partition(beta_hbar_omega, beads):
         raise ValueError("expected positive finite beta*hbar*omega")
     count = _bead_count(beads)
     arg = count * np.arcsinh(quanta / (2 * count))
-    result = float(-np.sum(arg + np.log(-np.expm1(-2 * arg))))
+    tail = np.fromiter(map(log1mexp, 2 * arg.ravel()), dtype=float, count=arg.size)
+    result = -repro_sum(np.concatenate((arg.ravel(), tail)))
     if not np.isfinite(result):
         raise ValueError("non-finite bead partition")
     return result
