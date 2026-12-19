@@ -30,13 +30,13 @@ inspects and clears the cache.
 #   "click>=8.1",
 #   "numpy>=1.26",
 #   "ase>=3.26",
-#   "chemparseplot>=1.17.0,<2",
+#   "chemparseplot>=1.18.0,<2",
 #   "readcon>=0.17.1",
 #   "fairchem-core>=2.22",
 #   "vesin>=0.6",
 # ]
 # [tool.uv.sources]
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "0eb0a3b6e061d10ccacab706ffa342a006566c54" }
+# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "d840f58c829ff02d886018df998284912c1a7abc" }
 # ///
 
 from __future__ import annotations

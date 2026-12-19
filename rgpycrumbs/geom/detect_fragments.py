@@ -26,7 +26,7 @@ uv run python detect_fragments.py batch ./your_folder/ --method geometric --min-
 #     "pyvista~=0.43",
 #     "matplotlib~=3.9",
 #     "cmcrameri~=1.8",
-#     "chemparseplot>=1.17.0,<2",
+#     "chemparseplot>=1.18.0,<2",
 #     "readcon>=0.17.1",
 #   "rgpycrumbs>=1.10.2",
 # ]
