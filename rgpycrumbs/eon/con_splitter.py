@@ -16,7 +16,9 @@
 # ]
 # ///
 
+import errno
 import logging
+import os
 import sys
 from enum import Enum
 from pathlib import Path
@@ -294,6 +296,33 @@ def align_path(frames, mode: AlignMode, iraconf: IRAConfig):
     return frames
 
 
+def _path_list_path(directory: Path, filename: str) -> Path:
+    """A single file name inside ``directory``."""
+    if (
+        not filename
+        or filename in {".", ".."}
+        or "/" in filename
+        or "\\" in filename
+        or "\x00" in filename
+        or filename != Path(filename).name
+    ):
+        raise click.ClickException(
+            "--path-list-filename must name a file inside the output directory"
+        )
+    return directory / filename
+
+
+def _write_text_nofollow(path: Path, text: str) -> None:
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    elif path.is_symlink():
+        raise OSError(errno.ELOOP, "refusing to follow symlink", str(path))
+    fd = os.open(path, flags, 0o644)
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        handle.write(text)
+
+
 @click.command()
 @click.argument(
     "neb_trajectory_file",
@@ -394,6 +423,7 @@ def con_splitter(
         output_dir = Path(neb_trajectory_file.stem)
 
     output_dir.mkdir(parents=True, exist_ok=True)
+    list_path = _path_list_path(output_dir, path_list_filename)
     CONSOLE.rule(f"[bold green]Processing {neb_trajectory_file.name}[/bold green]")
 
     if images_per_path <= 0:
@@ -464,6 +494,8 @@ def con_splitter(
     for i, atoms in enumerate(frames):
         name = f"ipath_{i:03d}.con"
         dest = output_dir / name
+        if dest.is_symlink():
+            raise click.ClickException(f"refusing to follow symlink {dest}")
         source = con_frames[i] if con_frames is not None else None
         _write_output_frame(
             dest,
@@ -475,10 +507,12 @@ def con_splitter(
         created_paths.append(str(dest.resolve()))
         logging.info(f"  - Saved [green]{name}[/green]")
 
-    with open(output_dir / path_list_filename, "w") as f:
-        f.write("\n".join(created_paths) + "\n")
+    try:
+        _write_text_nofollow(list_path, "\n".join(created_paths) + "\n")
+    except OSError as exc:
+        raise click.ClickException(f"refusing to write {list_path}: {exc}") from exc
 
-    logging.info(f"Path list saved to [magenta]{path_list_filename}[/magenta]")
+    logging.info(f"Path list saved to [magenta]{list_path.name}[/magenta]")
     CONSOLE.rule("[bold green]Complete[/bold green]")
 
 

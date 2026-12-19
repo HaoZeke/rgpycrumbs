@@ -22,7 +22,7 @@ from pathlib import Path
 import click
 import numpy as np
 
-from rgpycrumbs.kinetics import harmonic_log_rates
+from rgpycrumbs.kinetics import harmonic_log_rates, require_finite_columns
 
 # 1 Å = 10⁻⁸ cm; log10 of the squared conversion is exact in decimal.
 _LOG10_ANGSTROM2_TO_CM2 = -16.0
@@ -87,6 +87,11 @@ def main(reactant, saddle, reference, hop_length, path_multiplicity, lattice_dim
     """
     minimum, transition = (json.loads(p.read_text()) for p in (reactant, saddle))
     points = np.genfromtxt(reference, delimiter=",", names=True, ndmin=1)
+    require_finite_columns(
+        points,
+        ("inverse_temperature_1000_per_K", "log10_diffusivity_cm2_per_s"),
+        label=reference.name,
+    )
     inverse_temperature = points["inverse_temperature_1000_per_K"]
     temperatures = 1000.0 / np.asarray(inverse_temperature, dtype=float)
     rates = harmonic_log_rates(

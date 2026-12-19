@@ -311,10 +311,37 @@ def entries(cache_dir: Path) -> list[CacheEntry]:
     return [CacheEntry(p, read_sidecar(p)) for p in sorted(root.glob("*.pt2"))]
 
 
+def _entry_inside(cache_dir: Path, path: Path) -> bool:
+    """True when ``path``'s directory entry lives in the cache.
+
+    The final component is not followed, so a cache symlink can be removed
+    without treating its target as the entry.
+    """
+    try:
+        root = Path(cache_dir).resolve()
+        Path(path).parent.resolve().relative_to(root)
+    except (OSError, ValueError):
+        return False
+    if Path(path).name in {"", ".", ".."}:
+        return False
+    if Path(path).is_symlink():
+        return True
+    try:
+        Path(path).resolve().relative_to(root)
+    except (OSError, ValueError):
+        return False
+    return True
+
+
 def find_entry(cache_dir: Path, name: str) -> CacheEntry:
-    """Resolve a path, a file name, a stem, or a unique stem prefix or digest."""
+    """Resolve a path, a file name, a stem, or a unique stem prefix or digest.
+
+    A bare file name is resolved only in the cache. An explicit path may name
+    a package elsewhere so ``inspect`` can read it; ``remove`` still refuses
+    to delete anything outside the cache.
+    """
     path = Path(name)
-    if path.suffix == ".pt2" and path.is_file():
+    if path.suffix == ".pt2" and path.is_file() and path.parent != Path("."):
         return CacheEntry(path, read_sidecar(path))
     found = [
         e
@@ -336,6 +363,8 @@ def find_entry(cache_dir: Path, name: str) -> CacheEntry:
 
 def remove(cache_dir: Path, entry: CacheEntry, *, wait: bool = False) -> bool:
     """Delete one entry under its key lock. False when it is being prepared."""
+    if not _entry_inside(cache_dir, entry.path):
+        raise ValueError(f"refusing to delete {entry.path} outside {cache_dir}")
     with key_lock(cache_dir, entry.stem, wait=wait) as held:
         if not held:
             return False

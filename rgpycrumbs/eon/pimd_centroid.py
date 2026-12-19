@@ -90,7 +90,11 @@ def read_xyz(path: Path) -> tuple[np.ndarray, list[str]]:
         elif syms != symbols:
             msg = f"{path}: frame {len(frames)} changes the species order"
             raise ValueError(msg)
-        frames.append(np.array([[float(v) for v in r[1:4]] for r in rows]))
+        coords = np.array([[float(v) for v in r[1:4]] for r in rows], dtype=float)
+        if coords.shape != (n, 3) or not np.isfinite(coords).all():
+            msg = f"{path}: frame {len(frames)} has a non-finite coordinate"
+            raise ValueError(msg)
+        frames.append(coords)
         i += 2 + n
     if symbols is None:
         msg = f"{path} holds no frames"
@@ -109,6 +113,9 @@ def read_cpmd_trajectory(path: Path) -> np.ndarray:
     data = np.loadtxt(path, ndmin=2)
     if data.size == 0 or data.shape[1] < 4:
         msg = f"{path} has no step, x, y, z columns"
+        raise ValueError(msg)
+    if not np.isfinite(data[:, :4]).all():
+        msg = f"{path} has a non-finite coordinate"
         raise ValueError(msg)
     steps = data[:, 0]
     starts = np.flatnonzero(np.r_[True, steps[1:] != steps[:-1]])

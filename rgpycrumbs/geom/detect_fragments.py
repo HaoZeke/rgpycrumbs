@@ -44,7 +44,6 @@ from rich.console import Console
 from rich.logging import RichHandler
 from rich.table import Table
 
-from rgpycrumbs.geom.fragment_visualization import visualize_with_pyvista
 from rgpycrumbs.geom.fragments import (
     DEFAULT_BOND_MULTIPLIER,
     DEFAULT_BOND_ORDER_THRESHOLD,
@@ -69,6 +68,16 @@ __all__ = [
     "merge_fragments_by_distance",
     "print_results",
 ]
+
+
+def _visualize_with_pyvista(*args, **kwargs):
+    """Import PyVista only when a figure is requested."""
+    from rgpycrumbs.geom.fragment_visualization import (  # noqa: PLC0415
+        visualize_with_pyvista,
+    )
+
+    return visualize_with_pyvista(*args, **kwargs)
+
 
 # --- Setup ---
 logging.basicConfig(
@@ -143,7 +152,7 @@ def geometric(filename, multiplier, radius_type, min_dist, visualize):
 
     if visualize:
         # Pass radius_type to visualization to ensure the drawn bonds match the logic
-        visualize_with_pyvista(
+        _visualize_with_pyvista(
             atoms,
             DetectionMethod.GEOMETRIC,
             multiplier,
@@ -178,13 +187,28 @@ def bond_order(filename, method, threshold, charge, multiplicity, min_dist, visu
     print_results(Console(), atoms, n, labels)
 
     if visualize:
-        visualize_with_pyvista(
+        _visualize_with_pyvista(
             atoms,
             DetectionMethod.BOND_ORDER,
             matrix,
             nonbond_cutoff=0.05,
             bond_threshold=threshold,
         )
+
+
+def _files_inside(directory: Path, pattern: str) -> list[Path]:
+    """Glob ``pattern`` and keep only files that resolve inside ``directory``."""
+    if not pattern or Path(pattern).is_absolute() or ".." in Path(pattern).parts:
+        raise ValueError(f"glob pattern escapes {directory}: {pattern!r}")
+    root = directory.resolve()
+    found = []
+    for path in directory.glob(pattern):
+        try:
+            path.resolve().relative_to(root)
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"glob pattern escapes {directory}: {pattern!r}") from exc
+        found.append(path)
+    return found
 
 
 @main.command()
@@ -198,7 +222,7 @@ def bond_order(filename, method, threshold, charge, multiplicity, min_dist, visu
 def batch(directory, method, pattern, output, min_dist):
     """Processes directories and outputs CSV summaries."""
     path = Path(directory)
-    files = list(path.glob(pattern))
+    files = _files_inside(path, pattern)
     results = []
 
     for f in files:

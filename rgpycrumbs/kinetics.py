@@ -1,5 +1,6 @@
 """Harmonic rate analysis from stationary-point vibrational spectra."""
 
+import operator
 from typing import NamedTuple
 
 import numpy as np
@@ -67,7 +68,40 @@ def harmonic_log_rates(
     return HarmonicLogRates(classical, quantum)
 
 
+def require_finite_columns(table, columns, *, label="table") -> None:
+    """Raise if a named column is missing, empty, or not finite."""
+    names = table.dtype.names or ()
+    missing = [name for name in columns if name not in names]
+    if missing:
+        raise ValueError(f"{label} is missing {', '.join(missing)}")
+    for name in columns:
+        values = np.atleast_1d(np.asarray(table[name], dtype=float))
+        if values.size == 0 or not np.isfinite(values).all():
+            raise ValueError(f"{label} column {name} must be finite")
+
+
+def _bead_count(beads) -> int:
+    if isinstance(beads, (bool, np.bool_)):
+        raise ValueError("bead count must be a positive integer")
+    try:
+        count = operator.index(beads)
+    except TypeError as exc:
+        raise ValueError("bead count must be a positive integer") from exc
+    if count < 1:
+        raise ValueError("bead count must be a positive integer")
+    return count
+
+
 def log_finite_bead_partition(beta_hbar_omega, beads):
     """Log partition of positive harmonic modes on a primitive P-bead ring."""
-    arg = beads * np.arcsinh(np.asarray(beta_hbar_omega) / (2 * beads))
-    return float(-np.sum(arg + np.log(-np.expm1(-2 * arg))))
+    quanta = np.asarray(beta_hbar_omega, dtype=float)
+    if quanta.ndim == 0:
+        quanta = quanta.reshape(1)
+    if quanta.size == 0 or not np.isfinite(quanta).all() or np.any(quanta <= 0):
+        raise ValueError("expected positive finite beta*hbar*omega")
+    count = _bead_count(beads)
+    arg = count * np.arcsinh(quanta / (2 * count))
+    result = float(-np.sum(arg + np.log(-np.expm1(-2 * arg))))
+    if not np.isfinite(result):
+        raise ValueError("non-finite bead partition")
+    return result

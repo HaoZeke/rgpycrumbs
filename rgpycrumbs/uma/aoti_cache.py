@@ -46,6 +46,7 @@ if warn_on_direct_script_import is not None:
     warn_on_direct_script_import(__name__, "rgpycrumbs uma aoti-cache")
 
 from rgpycrumbs.uma._cache import (
+    _entry_inside,
     default_cache_dir,
     embedded_metadata,
     embedded_mismatches,
@@ -110,7 +111,8 @@ def inspect(cache: Path | None, name: str) -> None:
     """Sidecar and embedded metadata of NAME, checked against its key.
 
     NAME is a path, a file name, a stem, a unique stem prefix, or the
-    digest at the end of the stem.
+    digest at the end of the stem. A bare file name is resolved in the
+    cache, not the working directory.
     """
     try:
         entry = find_entry(_root(cache), name)
@@ -161,6 +163,8 @@ def clear(
         raise click.ClickException(str(exc)) from exc
     busy = 0
     for entry in targets:
+        if not _entry_inside(root, entry.path):
+            raise click.ClickException(f"refusing to delete {entry.path} outside {root}")
         if dry_run:
             click.echo(f"would remove {entry.path.name}")
         elif remove(root, entry):

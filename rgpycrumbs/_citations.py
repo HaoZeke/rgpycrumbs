@@ -6,6 +6,7 @@ Do not edit manually; regenerate with `meerkat codegen-cite --lang python`.
 from __future__ import annotations
 
 import atexit
+import errno
 import os
 import sys
 import threading
@@ -194,9 +195,20 @@ def format_bibtex(include_always: bool = True) -> str:
     )
 
 
+def _write_text_nofollow(path: Path, text: str) -> None:
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    elif path.is_symlink():
+        raise OSError(errno.ELOOP, "refusing to follow symlink", str(path))
+    fd = os.open(path, flags, 0o644)
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        handle.write(text)
+
+
 def write_bibtex(path: str | Path, include_always: bool = True) -> Path:
     target = Path(path)
-    target.write_text(format_bibtex(include_always=include_always), encoding="utf-8")
+    _write_text_nofollow(target, format_bibtex(include_always=include_always))
     return target
 
 
