@@ -9,11 +9,9 @@ Prefer the dispatcher::
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
-#   "rgpycrumbs",
+#   "rgpycrumbs>=1.18.1,<2",
 #   "click", "numpy", "scipy",
 # ]
-# [tool.uv.sources]
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "d840f58c829ff02d886018df998284912c1a7abc" }
 # ///
 
 import json

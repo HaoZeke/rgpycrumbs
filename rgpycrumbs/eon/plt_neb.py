@@ -38,18 +38,16 @@ https://realpython.com/python-script-structure/
 #   "ase",
 #   "polars",
 #   "h5py",
-#   "chemparseplot[neb,plot]",
+#   "chemparseplot[neb,plot]>=1.18.0,<2",
 #   "xyzrender>=0.1.3",
 #   "readcon>=0.17.1",
 #   "readcon-db>=0.3.1",
 #   "pydseamslib",
 #   "readcon-ops",
-#   "rgpycrumbs",
+#   "rgpycrumbs>=1.18.1,<2",
 # ]
 # [tool.uv.sources]
 # readcon-ops = { git = "https://github.com/lode-org/readcon-ops.git", rev = "d05ab65b4f15b5fe0019cb684e060a3c3e60b948" }
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "f6d2c84a50f1d9d51227e01d39948d1b9237ee98" }
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "d840f58c829ff02d886018df998284912c1a7abc" }
 # ///
 #
 # Dispatch model (prefer ``rgpycrumbs eon plt-neb`` / ``python -m rgpycrumbs.cli``;

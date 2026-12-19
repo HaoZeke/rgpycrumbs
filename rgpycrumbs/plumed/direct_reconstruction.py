@@ -1,9 +1,13 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["click>=8.1", "pandas", "numpy", "matplotlib>=3.8.2", "chemparseplot[plot]"]
-# [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "f6d2c84a50f1d9d51227e01d39948d1b9237ee98" }
+# dependencies = [
+#   "click>=8.1",
+#   "pandas",
+#   "numpy",
+#   "matplotlib>=3.8.2",
+#   "chemparseplot[plot]>=1.18.0,<2",
+# ]
 # ///
 """Plot a direct sum of axis-aligned PLUMED Gaussian hills."""
 

@@ -3,12 +3,10 @@
 # requires-python = ">=3.12"
 # dependencies = [
 #   "ase", "numpy", "polars", "readcon", "readcon-db", "readcon-ops",
-#   "chemparseplot[neb,plot]", "rgpycrumbs", "pydseamslib",
+#   "chemparseplot[neb,plot]>=1.18.0,<2", "rgpycrumbs>=1.18.1,<2", "pydseamslib",
 #   "rgmin", "rgpot", "rgsaddle",
 # ]
 # [tool.uv.sources]
-# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "f6d2c84a50f1d9d51227e01d39948d1b9237ee98" }
-# rgpycrumbs = { git = "https://github.com/HaoZeke/rgpycrumbs", rev = "d840f58c829ff02d886018df998284912c1a7abc" }
 # readcon-ops = { git = "https://github.com/lode-org/readcon-ops", rev = "d05ab65b4f15b5fe0019cb684e060a3c3e60b948" }
 # ///
 """Follow a Berry pseudorotation from a construction in memory into readcon-db.
