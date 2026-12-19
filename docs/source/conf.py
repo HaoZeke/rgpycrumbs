@@ -10,7 +10,11 @@ sys.path.insert(0, os.path.abspath("../../rgpycrumbs"))
 
 # -- Project information -----------------------------------------------------
 project = "rgpycrumbs"
-copyright = "2025, Rohit Goswami"
+copyright = "2025-2026, Rohit Goswami"
+_metadata = json.loads(
+    (Path(__file__).resolve().parents[2] / "codemeta.json").read_text(encoding="utf-8")
+)
+version = release = _metadata["version"]
 author = "Rohit Goswami"
 html_logo = "../../branding/logo/pycrumbs_notext.svg"
 
@@ -86,9 +90,6 @@ html_extra_path = [
 html_css_files = ["figures.css"]
 html_js_files = ["reading.js"]  # Antics loads from extra-head.html
 
-_metadata = json.loads(
-    (Path(__file__).resolve().parents[2] / "codemeta.json").read_text(encoding="utf-8")
-)
 html_context = {
     "software_version": _metadata["version"],
     "software_date": _metadata["datePublished"],
