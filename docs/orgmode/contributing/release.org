@@ -39,7 +39,7 @@ set -euo pipefail
 git switch develop
 uv sync --extra test --extra release
 uv run --extra test pytest -m pure
-uv run --extra test pytest --pep723-check -m pep723 --override-ini="python_files=" --ignore=rgpycrumbs/chemgp rgpycrumbs/
+uv run --extra test pytest --pep723-check -m pep723 --override-ini="python_files=" rgpycrumbs/
 uvx prek run -a -vvv
 pixi run -e docs docbld
 
