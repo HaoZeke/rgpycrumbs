@@ -50,10 +50,14 @@ jobs:
           cache: true
           cache-write: ${{ github.event_name == 'push' && github.ref_name == 'main' }}
           activate-environment: false
+      - name: Provide a software display for the VTK renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri
       - name: Run fragments tests
         shell: bash -el {0}
         run: |
-          pixi r -e fragments pytest -m fragments
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a pixi r -e fragments pytest -m fragments
       - name: Run surfaces tests
         shell: bash -el {0}
         run: |
