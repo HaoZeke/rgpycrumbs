@@ -235,6 +235,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/53/6a/ebf9ffc775133827d1ffc2fcbb2f8c2947fb7e82001e80ef11dedbb39a91/pytest_pep723-0.1.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/53/79/9e9d2c4fb194cc3ca23d22963d38719dc9355fcd4eb8da1ff87775c5ecb6/rdkit-2026.9.3-cp312-cp312-manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/58/3c/c4e7b8459ac43327d414cd8d60c3747c7b292babb6d4140310d58926eecd/chemparseplot-1.18.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/60/45/c7b5c3168458db837e8ceab06dc77824e18202679d0463f0e8f002143a97/tinycss2-1.5.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/63/90/6ff27c51857224b6dc89a5b4d5b61cb921ef7e7294e895df74f853d8daa4/jax-0.12.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/6c/b4/6664afb3c9aa2747fe2c491adc2b9efbe555d0824f86836711f8b3c9752c/solvis_tools-0.1.5-py3-none-any.whl
@@ -264,7 +265,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/b8/2c/897bdd17b05724c894a5b831c6b2e9853adcc2d07a70d6246c0cd5cd3912/adjusttext-1.4.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/bd/59/6b1daa3b94de8970e2a2787ba73616c2d0675d2f948ef4cad8bef7f21bc6/cssselect2-0.10.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/c2/03/0fe8dc08e063a85e5ec492baa827d1bc1fbea45cdbe54fe1899296d9da96/scooby-0.12.1-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/c4/a4/3edae069a4897a8d080b5d716a2af32bc6e318b2b78b93ae0325c18e7073/chemparseplot-1.17.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/c5/2f/297c88698964b0d8453bd95848228729418334c2754fdeecb0f1de3a4e44/narwhals-2.31.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/c5/7a/0ffb626172083659f2d425a2bdd14815281c80890a116b4547fe7f5d76ec/plotnine-0.15.9-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/c7/3e/c0e42f311405c0f361979cf511e38cfa909c917fed781001fbae79f3770f/asv_runner-0.3.2-py3-none-any.whl
@@ -677,6 +677,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/3a/c4/d08333f57470065ca1e551d907f7cdd7ee873da436f6f352b773276e7720/sphinx_autoapi-3.9.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/41/45/1a4ed80516f02155c51f51e8cedb3c1902296743db0bbc66608a0db2814f/jsonschema_specifications-2025.9.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/44/bd/cb244695f67f77b0a36200ce1670fc42a6fe2770847e870daab99cc2b177/sphinx_click-6.2.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/58/3c/c4e7b8459ac43327d414cd8d60c3747c7b292babb6d4140310d58926eecd/chemparseplot-1.18.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/63/9f/4307b26fcba12c422e56956fa6c01b5f9774c682d9d9b6c39f3761e4f2f3/astroid-4.4.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/69/90/f63fb5873511e014207a475e2bb4e8b2e570d655b00ac19a9a0ca0a385ee/jsonschema-4.26.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/7b/df/87120e2195f08d760bc5cf8a31cfa2381a6887517aa89453b23f1ae3354f/autodoc_pydantic-2.2.0-py3-none-any.whl
@@ -688,7 +689,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/b7/d5/01ea71591a29e88926582e3ca7ed32f8b933e9ebc99187a7ab100587242d/pint-0.26.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/b8/2d/b301f4b1b693440ec765014d8c683419e77e98d54043e1edc14090c0df41/sphinx_sitemap-2.9.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/b9/9a/e929b7fb9497d8e12bcda1777a7076f7c38d644216e91665bcfff6cab90d/sphinx_design-0.8.0-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/c4/a4/3edae069a4897a8d080b5d716a2af32bc6e318b2b78b93ae0325c18e7073/chemparseplot-1.17.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/d1/39/8b54299ffa00e597d3b0b4d042241a0a0b22cb429ad007ccfb9c1745b4d1/sphinxcontrib_mermaid-1.2.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/d3/9c/45a6ea0f5dcc3002e5729c5d67b9aed1d7fe0bf49ccbc9fe3e4c932d66de/rgsafemath-0.7.0-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/e1/fb/e496f16fa11fbe2dbdd0b5e306ede153dfed050aae4766fc89d500720dc7/sphinx_last_updated_by_git-0.3.8-py3-none-any.whl
@@ -1058,6 +1058,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/51/39/1f5d8c8877a0fa327db959c19341d4be61660de1ab6b7391f9eb805bcd67/pytest-9.2.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/53/6a/ebf9ffc775133827d1ffc2fcbb2f8c2947fb7e82001e80ef11dedbb39a91/pytest_pep723-0.1.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/58/3c/c4e7b8459ac43327d414cd8d60c3747c7b292babb6d4140310d58926eecd/chemparseplot-1.18.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/58/e0/359fc4cafd769171b7372f869ae013392598f7853bb25490ea5a7e08a982/jaxlib-0.12.1-cp313-cp313-manylinux_2_27_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/60/45/c7b5c3168458db837e8ceab06dc77824e18202679d0463f0e8f002143a97/tinycss2-1.5.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/63/90/6ff27c51857224b6dc89a5b4d5b61cb921ef7e7294e895df74f853d8daa4/jax-0.12.1-py3-none-any.whl
@@ -1079,7 +1080,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/bd/59/6b1daa3b94de8970e2a2787ba73616c2d0675d2f948ef4cad8bef7f21bc6/cssselect2-0.10.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/c0/d7/494fd1f0c37a621f1ad9975c2efadb523e8101f144ed6edb2e7fe64738f2/tomli-2.5.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/c2/03/0fe8dc08e063a85e5ec492baa827d1bc1fbea45cdbe54fe1899296d9da96/scooby-0.12.1-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/c4/a4/3edae069a4897a8d080b5d716a2af32bc6e318b2b78b93ae0325c18e7073/chemparseplot-1.17.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/c5/7a/0ffb626172083659f2d425a2bdd14815281c80890a116b4547fe7f5d76ec/plotnine-0.15.9-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/cc/88/5c8819f232448d52514b76a64cf285bc608cff9179f3eeacf58750612323/statsmodels-0.15.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/cf/d5/ecbc31db684932b92095f1d396c71c5ff45781b3cbf87c283273d46e872a/spglib-2.8.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
@@ -1426,6 +1426,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/51/39/1f5d8c8877a0fa327db959c19341d4be61660de1ab6b7391f9eb805bcd67/pytest-9.2.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/53/6a/ebf9ffc775133827d1ffc2fcbb2f8c2947fb7e82001e80ef11dedbb39a91/pytest_pep723-0.1.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/58/3c/c4e7b8459ac43327d414cd8d60c3747c7b292babb6d4140310d58926eecd/chemparseplot-1.18.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/58/e0/359fc4cafd769171b7372f869ae013392598f7853bb25490ea5a7e08a982/jaxlib-0.12.1-cp313-cp313-manylinux_2_27_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/60/45/c7b5c3168458db837e8ceab06dc77824e18202679d0463f0e8f002143a97/tinycss2-1.5.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/63/90/6ff27c51857224b6dc89a5b4d5b61cb921ef7e7294e895df74f853d8daa4/jax-0.12.1-py3-none-any.whl
@@ -1445,7 +1446,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/b8/2c/897bdd17b05724c894a5b831c6b2e9853adcc2d07a70d6246c0cd5cd3912/adjusttext-1.4.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/bd/59/6b1daa3b94de8970e2a2787ba73616c2d0675d2f948ef4cad8bef7f21bc6/cssselect2-0.10.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/c0/d7/494fd1f0c37a621f1ad9975c2efadb523e8101f144ed6edb2e7fe64738f2/tomli-2.5.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
-      - pypi: https://files.pythonhosted.org/packages/c4/a4/3edae069a4897a8d080b5d716a2af32bc6e318b2b78b93ae0325c18e7073/chemparseplot-1.17.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/c5/2f/297c88698964b0d8453bd95848228729418334c2754fdeecb0f1de3a4e44/narwhals-2.31.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/c5/7a/0ffb626172083659f2d425a2bdd14815281c80890a116b4547fe7f5d76ec/plotnine-0.15.9-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/cc/88/5c8819f232448d52514b76a64cf285bc608cff9179f3eeacf58750612323/statsmodels-0.15.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
@@ -1821,6 +1821,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/51/39/1f5d8c8877a0fa327db959c19341d4be61660de1ab6b7391f9eb805bcd67/pytest-9.2.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/53/6a/ebf9ffc775133827d1ffc2fcbb2f8c2947fb7e82001e80ef11dedbb39a91/pytest_pep723-0.1.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/58/3c/c4e7b8459ac43327d414cd8d60c3747c7b292babb6d4140310d58926eecd/chemparseplot-1.18.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/58/e0/359fc4cafd769171b7372f869ae013392598f7853bb25490ea5a7e08a982/jaxlib-0.12.1-cp313-cp313-manylinux_2_27_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/60/45/c7b5c3168458db837e8ceab06dc77824e18202679d0463f0e8f002143a97/tinycss2-1.5.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/63/90/6ff27c51857224b6dc89a5b4d5b61cb921ef7e7294e895df74f853d8daa4/jax-0.12.1-py3-none-any.whl
@@ -1843,7 +1844,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/bd/59/6b1daa3b94de8970e2a2787ba73616c2d0675d2f948ef4cad8bef7f21bc6/cssselect2-0.10.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/c0/d7/494fd1f0c37a621f1ad9975c2efadb523e8101f144ed6edb2e7fe64738f2/tomli-2.5.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/c2/03/0fe8dc08e063a85e5ec492baa827d1bc1fbea45cdbe54fe1899296d9da96/scooby-0.12.1-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/c4/a4/3edae069a4897a8d080b5d716a2af32bc6e318b2b78b93ae0325c18e7073/chemparseplot-1.17.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/c5/2f/297c88698964b0d8453bd95848228729418334c2754fdeecb0f1de3a4e44/narwhals-2.31.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/c5/7a/0ffb626172083659f2d425a2bdd14815281c80890a116b4547fe7f5d76ec/plotnine-0.15.9-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/cc/88/5c8819f232448d52514b76a64cf285bc608cff9179f3eeacf58750612323/statsmodels-0.15.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
@@ -2078,6 +2078,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/51/39/1f5d8c8877a0fa327db959c19341d4be61660de1ab6b7391f9eb805bcd67/pytest-9.2.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/53/6a/ebf9ffc775133827d1ffc2fcbb2f8c2947fb7e82001e80ef11dedbb39a91/pytest_pep723-0.1.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/58/3c/c4e7b8459ac43327d414cd8d60c3747c7b292babb6d4140310d58926eecd/chemparseplot-1.18.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/58/e0/359fc4cafd769171b7372f869ae013392598f7853bb25490ea5a7e08a982/jaxlib-0.12.1-cp313-cp313-manylinux_2_27_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/60/45/c7b5c3168458db837e8ceab06dc77824e18202679d0463f0e8f002143a97/tinycss2-1.5.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/63/90/6ff27c51857224b6dc89a5b4d5b61cb921ef7e7294e895df74f853d8daa4/jax-0.12.1-py3-none-any.whl
@@ -2100,7 +2101,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/bd/59/6b1daa3b94de8970e2a2787ba73616c2d0675d2f948ef4cad8bef7f21bc6/cssselect2-0.10.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/c0/d7/494fd1f0c37a621f1ad9975c2efadb523e8101f144ed6edb2e7fe64738f2/tomli-2.5.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/c2/03/0fe8dc08e063a85e5ec492baa827d1bc1fbea45cdbe54fe1899296d9da96/scooby-0.12.1-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/c4/a4/3edae069a4897a8d080b5d716a2af32bc6e318b2b78b93ae0325c18e7073/chemparseplot-1.17.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/c5/2f/297c88698964b0d8453bd95848228729418334c2754fdeecb0f1de3a4e44/narwhals-2.31.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/c5/7a/0ffb626172083659f2d425a2bdd14815281c80890a116b4547fe7f5d76ec/plotnine-0.15.9-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/cc/88/5c8819f232448d52514b76a64cf285bc608cff9179f3eeacf58750612323/statsmodels-0.15.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
@@ -2335,6 +2335,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/51/39/1f5d8c8877a0fa327db959c19341d4be61660de1ab6b7391f9eb805bcd67/pytest-9.2.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/53/6a/ebf9ffc775133827d1ffc2fcbb2f8c2947fb7e82001e80ef11dedbb39a91/pytest_pep723-0.1.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/58/3c/c4e7b8459ac43327d414cd8d60c3747c7b292babb6d4140310d58926eecd/chemparseplot-1.18.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/58/e0/359fc4cafd769171b7372f869ae013392598f7853bb25490ea5a7e08a982/jaxlib-0.12.1-cp313-cp313-manylinux_2_27_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/60/45/c7b5c3168458db837e8ceab06dc77824e18202679d0463f0e8f002143a97/tinycss2-1.5.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/63/90/6ff27c51857224b6dc89a5b4d5b61cb921ef7e7294e895df74f853d8daa4/jax-0.12.1-py3-none-any.whl
@@ -2357,7 +2358,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/bd/59/6b1daa3b94de8970e2a2787ba73616c2d0675d2f948ef4cad8bef7f21bc6/cssselect2-0.10.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/c0/d7/494fd1f0c37a621f1ad9975c2efadb523e8101f144ed6edb2e7fe64738f2/tomli-2.5.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/c2/03/0fe8dc08e063a85e5ec492baa827d1bc1fbea45cdbe54fe1899296d9da96/scooby-0.12.1-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/c4/a4/3edae069a4897a8d080b5d716a2af32bc6e318b2b78b93ae0325c18e7073/chemparseplot-1.17.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/c5/2f/297c88698964b0d8453bd95848228729418334c2754fdeecb0f1de3a4e44/narwhals-2.31.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/c5/7a/0ffb626172083659f2d425a2bdd14815281c80890a116b4547fe7f5d76ec/plotnine-0.15.9-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/cc/88/5c8819f232448d52514b76a64cf285bc608cff9179f3eeacf58750612323/statsmodels-0.15.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
@@ -14696,6 +14696,93 @@ packages:
   version: 2.3.1
   sha256: 9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7
   requires_python: '>=3.10'
+- pypi: https://files.pythonhosted.org/packages/58/3c/c4e7b8459ac43327d414cd8d60c3747c7b292babb6d4140310d58926eecd/chemparseplot-1.18.0-py3-none-any.whl
+  name: chemparseplot
+  version: 1.18.0
+  sha256: 8a593f9394858a4ad9eb3c2505af14a1ac4b053c0147d4010a264663881d386d
+  requires_dist:
+  - numpy>=1.26.2
+  - pint>=0.22
+  - rgsafemath>=0.7
+  - ase>=3.22 ; extra == 'all'
+  - cmcrameri>=1.7 ; extra == 'all'
+  - h5py>=3.0 ; extra == 'all'
+  - matplotlib>=3.8.2 ; extra == 'all'
+  - orca-pi>=0.1.0 ; extra == 'all'
+  - parsimonious>=0.10.0 ; extra == 'all'
+  - polars>=0.20 ; extra == 'all'
+  - pydseamslib>=2.11.1 ; extra == 'all'
+  - readcon-db>=0.3.1 ; extra == 'all'
+  - readcon>=0.17.1 ; extra == 'all'
+  - resvg-py>=0.5.0 ; extra == 'all'
+  - rgconf>=0.6.0 ; extra == 'all'
+  - rgpycrumbs>=1.15.0 ; extra == 'all'
+  - solvis-tools>=0.1.5 ; extra == 'all'
+  - xyzrender>=0.3.8 ; extra == 'all'
+  - rgpycrumbs>=1.15.0 ; extra == 'compute'
+  - ase>=3.22 ; extra == 'doc'
+  - cmcrameri>=1.7 ; extra == 'doc'
+  - h5py>=3.0 ; extra == 'doc'
+  - ipykernel>=6 ; extra == 'doc'
+  - matplotlib-inline ; extra == 'doc'
+  - matplotlib>=3.8.2 ; extra == 'doc'
+  - mdit-py-plugins>=0.3.4 ; extra == 'doc'
+  - myst-nb>=1 ; extra == 'doc'
+  - myst-parser>=2 ; extra == 'doc'
+  - pandas>=2 ; extra == 'doc'
+  - plotnine>=0.13 ; extra == 'doc'
+  - polars>=0.20 ; extra == 'doc'
+  - readcon-db>=0.3.1 ; extra == 'doc'
+  - readcon>=0.17.1 ; extra == 'doc'
+  - rgconf>=0.6.0 ; extra == 'doc'
+  - rgpycrumbs>=1.15.0 ; extra == 'doc'
+  - scipy>=1.11 ; extra == 'doc'
+  - shibuya>=2025.12.13 ; extra == 'doc'
+  - sphinx-autodoc2>=0.5 ; extra == 'doc'
+  - sphinx-copybutton>=0.5.2 ; extra == 'doc'
+  - sphinx-design>=0.6 ; extra == 'doc'
+  - sphinx-sitemap>=2.5.1 ; extra == 'doc'
+  - sphinx-togglebutton>=0.3.2 ; extra == 'doc'
+  - sphinx>=7.2.6 ; extra == 'doc'
+  - sphinxcontrib-apidoc>=0.4 ; extra == 'doc'
+  - sphinxcontrib-mermaid>=1.0 ; extra == 'doc'
+  - parsimonious>=0.10.0 ; extra == 'grammar'
+  - ruff>=0.1.6 ; extra == 'lint'
+  - ase>=3.22 ; extra == 'neb'
+  - h5py>=3.0 ; extra == 'neb'
+  - polars>=0.20 ; extra == 'neb'
+  - readcon-db>=0.3.1 ; extra == 'neb'
+  - readcon>=0.17.1 ; extra == 'neb'
+  - rgconf>=0.6.0 ; extra == 'neb'
+  - orca-pi>=0.1.0 ; extra == 'opi'
+  - cmcrameri>=1.7 ; extra == 'plot'
+  - matplotlib>=3.8.2 ; extra == 'plot'
+  - build>=0.10 ; extra == 'release'
+  - towncrier>=24.8.0 ; extra == 'release'
+  - twine>=7 ; extra == 'release'
+  - wheel>=0.40 ; extra == 'release'
+  - pydseamslib>=2.11.1 ; extra == 'rings'
+  - xyzrender>=0.3.8 ; extra == 'rings'
+  - solvis-tools>=0.1.5 ; extra == 'solvis'
+  - ase>=3.22 ; extra == 'test'
+  - h5py>=3.0 ; extra == 'test'
+  - jax[cpu]>=0.4 ; extra == 'test'
+  - matplotlib>=3.8.2 ; extra == 'test'
+  - parsimonious>=0.10.0 ; extra == 'test'
+  - polars>=0.20 ; extra == 'test'
+  - pydseamslib>=2.11.1,<2.16 ; extra == 'test'
+  - pytest-cov>=4.1.0 ; extra == 'test'
+  - pytest>=7.4.3 ; extra == 'test'
+  - readcon-db>=0.3.1 ; extra == 'test'
+  - readcon>=0.17.1 ; extra == 'test'
+  - rgconf>=0.6.0 ; extra == 'test'
+  - rgpycrumbs>=1.15.0 ; extra == 'test'
+  - scipy>=1.11 ; extra == 'test'
+  - solvis-tools>=0.1.5 ; extra == 'test'
+  - xyzrender>=0.3.8 ; extra == 'test'
+  - resvg-py>=0.5.0 ; extra == 'xyzrender'
+  - xyzrender>=0.3.8 ; extra == 'xyzrender'
+  requires_python: '>=3.11'
 - pypi: https://files.pythonhosted.org/packages/58/e0/359fc4cafd769171b7372f869ae013392598f7853bb25490ea5a7e08a982/jaxlib-0.12.1-cp313-cp313-manylinux_2_27_x86_64.whl
   name: jaxlib
   version: 0.12.1
@@ -15541,88 +15628,6 @@ packages:
   - mkl ; sys_platform != 'darwin' and extra == 'cpu'
   - psutil ; extra == 'cpu'
   requires_python: '>=3.10'
-- pypi: https://files.pythonhosted.org/packages/c4/a4/3edae069a4897a8d080b5d716a2af32bc6e318b2b78b93ae0325c18e7073/chemparseplot-1.17.2-py3-none-any.whl
-  name: chemparseplot
-  version: 1.17.2
-  sha256: 2bab28e39bfbad75fa01c0a32cf83ad04c92e5ae12afc0feccb42f1aa09f481b
-  requires_dist:
-  - numpy>=1.26.2
-  - pint>=0.22
-  - ase>=3.22 ; extra == 'all'
-  - cmcrameri>=1.7 ; extra == 'all'
-  - h5py>=3.0 ; extra == 'all'
-  - matplotlib>=3.8.2 ; extra == 'all'
-  - orca-pi>=0.1.0 ; extra == 'all'
-  - parsimonious>=0.10.0 ; extra == 'all'
-  - polars>=0.20 ; extra == 'all'
-  - pydseamslib>=2.11.1 ; extra == 'all'
-  - readcon-db>=0.3.1 ; extra == 'all'
-  - readcon>=0.17.1 ; extra == 'all'
-  - resvg-py>=0.5.0 ; extra == 'all'
-  - rgpycrumbs>=1.15.0 ; extra == 'all'
-  - solvis-tools>=0.1.5 ; extra == 'all'
-  - xyzrender>=0.3.8 ; extra == 'all'
-  - rgpycrumbs>=1.15.0 ; extra == 'compute'
-  - ase>=3.22 ; extra == 'doc'
-  - cmcrameri>=1.7 ; extra == 'doc'
-  - h5py>=3.0 ; extra == 'doc'
-  - ipykernel>=6 ; extra == 'doc'
-  - matplotlib-inline ; extra == 'doc'
-  - matplotlib>=3.8.2 ; extra == 'doc'
-  - mdit-py-plugins>=0.3.4 ; extra == 'doc'
-  - myst-nb>=1 ; extra == 'doc'
-  - myst-parser>=2 ; extra == 'doc'
-  - pandas>=2 ; extra == 'doc'
-  - plotnine>=0.13 ; extra == 'doc'
-  - polars>=0.20 ; extra == 'doc'
-  - readcon-db>=0.3.1 ; extra == 'doc'
-  - readcon>=0.17.1 ; extra == 'doc'
-  - rgpycrumbs>=1.15.0 ; extra == 'doc'
-  - scipy>=1.11 ; extra == 'doc'
-  - shibuya>=2025.12.13 ; extra == 'doc'
-  - sphinx-autodoc2>=0.5 ; extra == 'doc'
-  - sphinx-copybutton>=0.5.2 ; extra == 'doc'
-  - sphinx-design>=0.6 ; extra == 'doc'
-  - sphinx-sitemap>=2.5.1 ; extra == 'doc'
-  - sphinx-togglebutton>=0.3.2 ; extra == 'doc'
-  - sphinx>=7.2.6 ; extra == 'doc'
-  - sphinxcontrib-apidoc>=0.4 ; extra == 'doc'
-  - sphinxcontrib-mermaid>=1.0 ; extra == 'doc'
-  - parsimonious>=0.10.0 ; extra == 'grammar'
-  - ruff>=0.1.6 ; extra == 'lint'
-  - ase>=3.22 ; extra == 'neb'
-  - h5py>=3.0 ; extra == 'neb'
-  - polars>=0.20 ; extra == 'neb'
-  - readcon-db>=0.3.1 ; extra == 'neb'
-  - readcon>=0.17.1 ; extra == 'neb'
-  - orca-pi>=0.1.0 ; extra == 'opi'
-  - cmcrameri>=1.7 ; extra == 'plot'
-  - matplotlib>=3.8.2 ; extra == 'plot'
-  - build>=0.10 ; extra == 'release'
-  - towncrier>=24.8.0 ; extra == 'release'
-  - twine>=7 ; extra == 'release'
-  - wheel>=0.40 ; extra == 'release'
-  - pydseamslib>=2.11.1 ; extra == 'rings'
-  - xyzrender>=0.3.8 ; extra == 'rings'
-  - solvis-tools>=0.1.5 ; extra == 'solvis'
-  - ase>=3.22 ; extra == 'test'
-  - h5py>=3.0 ; extra == 'test'
-  - jax[cpu]>=0.4 ; extra == 'test'
-  - matplotlib>=3.8.2 ; extra == 'test'
-  - parsimonious>=0.10.0 ; extra == 'test'
-  - polars>=0.20 ; extra == 'test'
-  - pydseamslib>=2.11.1,<2.16 ; extra == 'test'
-  - pytest-cov>=4.1.0 ; extra == 'test'
-  - pytest>=7.4.3 ; extra == 'test'
-  - readcon-db>=0.3.1 ; extra == 'test'
-  - readcon>=0.17.1 ; extra == 'test'
-  - rgpycrumbs>=1.15.0 ; extra == 'test'
-  - scipy>=1.11 ; extra == 'test'
-  - solvis-tools>=0.1.5 ; extra == 'test'
-  - xyzrender>=0.3.8 ; extra == 'test'
-  - resvg-py>=0.5.0 ; extra == 'xyzrender'
-  - xyzrender>=0.3.8 ; extra == 'xyzrender'
-  requires_python: '>=3.11'
 - pypi: https://files.pythonhosted.org/packages/c5/2f/297c88698964b0d8453bd95848228729418334c2754fdeecb0f1de3a4e44/narwhals-2.31.0-py3-none-any.whl
   name: narwhals
   version: 2.31.0
