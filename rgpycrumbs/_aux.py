@@ -27,6 +27,7 @@ def sha256_file(path: Path) -> str:
 # Maps importable module names to a pip install spec for ensure_import /
 # RGPYCRUMBS_AUTO_DEPS. No feature extras: CLI uses PEP 723 + uv; library uses
 # this map. ira_mod/tblite stay pixi-only; ovito stays explicit.
+_PLOT_REQUIREMENT = "chemparseplot[neb,plot]>=1.18.0,<2"
 _DEPENDENCY_MAP: dict[str, str] = {
     "jax": "jax>=0.4",
     "jaxlib": "jax>=0.4",
@@ -39,15 +40,17 @@ _DEPENDENCY_MAP: dict[str, str] = {
     "ase.data": "ase>=3.22",
     "ase.neighborlist": "ase>=3.22",
     "adjustText": "adjustText>=1.0",
-    "chemparseplot": "chemparseplot[neb,plot]>=1.18.0,<2",
-    "chemparseplot.plot": "chemparseplot[neb,plot]>=1.18.0,<2",
-    "chemparseplot.plot.chemgp": "chemparseplot[neb,plot]>=1.18.0,<2",
-    "chemparseplot.plot.descriptor": "chemparseplot[neb,plot]>=1.18.0,<2",
-    "chemparseplot.plot.neb": "chemparseplot[neb,plot]>=1.18.0,<2",
-    "chemparseplot.plot.optimization": "chemparseplot[neb,plot]>=1.18.0,<2",
-    "chemparseplot.parse": "chemparseplot[neb,plot]>=1.18.0,<2",
-    "chemparseplot.parse.descriptor": "chemparseplot[neb,plot]>=1.18.0,<2",
-    "chemparseplot.parse.eon.neb": "chemparseplot[neb,plot]>=1.18.0,<2",
+    "chemparseplot": _PLOT_REQUIREMENT,
+    "chemparseplot.plot": _PLOT_REQUIREMENT,
+    "chemparseplot.plot.chemgp": _PLOT_REQUIREMENT,
+    "chemparseplot.plot.descriptor": _PLOT_REQUIREMENT,
+    "chemparseplot.plot.neb": _PLOT_REQUIREMENT,
+    "chemparseplot.plot.optimization": _PLOT_REQUIREMENT,
+    "chemparseplot.plot.qmcpack": _PLOT_REQUIREMENT,
+    "chemparseplot.plot.surrogate": _PLOT_REQUIREMENT,
+    "chemparseplot.parse": _PLOT_REQUIREMENT,
+    "chemparseplot.parse.descriptor": _PLOT_REQUIREMENT,
+    "chemparseplot.parse.eon.neb": _PLOT_REQUIREMENT,
     "readcon": "readcon>=0.17.1",
     "readcon_ops": "readcon-ops>=0.1.1",
     "h5py": "h5py",
@@ -59,7 +62,7 @@ _DEPENDENCY_MAP: dict[str, str] = {
     "eon_schema.config": "eon-schema>=0.2.0",
     "rgconf": "rgconf>=0.6.0",
     # Structure strips (chemparseplot uses Python API, not PATH binary)
-    "xyzrender": "xyzrender>=0.1.3",
+    "xyzrender": "xyzrender>=0.3.8",
 }
 
 # CPU-only pip spec overrides for packages with heavy GPU backends.
