@@ -25,7 +25,7 @@ valley projection. Supports:
 #   "ase",
 #   "polars",
 #   "chemparseplot[neb,plot]>=1.18.0,<2",
-#   "xyzrender>=0.1.3",
+#   "xyzrender>=0.3.8",
 #   "readcon>=0.17.1",
 #   "rgpycrumbs>=1.18.1,<2",
 # ]
