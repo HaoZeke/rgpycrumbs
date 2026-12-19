@@ -31,15 +31,21 @@ def _script(command):
 
 
 @pytest.mark.parametrize("command", COMMANDS)
-def test_inline_metadata_pins_chemparseplot_to_a_commit(command):
+def test_inline_metadata_uses_the_published_plotter(command):
+    from tests._script_pins import assert_published_plotter
+
     text = _script(command).read_text()
     block = text.split("# /// script")[1].split("# ///")[0]
     assert 'requires-python = ">=3.11"' in block
-    assert re.search(
-        r"chemparseplot @ git\+https://github.com/HaoZeke/chemparseplot@[0-9a-f]{40}",
-        block,
-    )
+    assert_published_plotter(block)
     assert "sys.path" not in text
+
+
+@pytest.mark.parametrize("command", COMMANDS)
+def test_command_imports_the_plotting_api(command):
+    result = CliRunner().invoke(_load(command), ["--help"])
+    assert result.exit_code == 0, result.exception or result.output
+    assert "--help" in result.output
 
 
 @pytest.mark.parametrize("command", COMMANDS)

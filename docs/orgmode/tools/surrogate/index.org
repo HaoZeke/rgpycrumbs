@@ -68,9 +68,10 @@
    chemparseplot, matplotlib and numpy. The same description sits in
    ~<file>.provenance.json~.
 
-   The scripts pin chemparseplot to a commit in their inline metadata until
-   the release carrying ~chemparseplot.plot.surrogate~ exists; the pin is then
-   replaced by a version range.
+   The commands use ~chemparseplot[plot]~ from PyPI. Each script
+   declares the same release range as the dispatcher. For a figure
+   that must use a specific release, pass the environment
+   [[file:../../howto/install.org][lock file]] to ~rgpycrumbs --lock~.
 
 ** Strong scaling
    #+BEGIN_SRC bash

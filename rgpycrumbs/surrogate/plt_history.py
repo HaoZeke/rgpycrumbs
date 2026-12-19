@@ -30,7 +30,7 @@ where one run spent calls the other did not::
 #   "ase>=3.22",
 #   "pandas>=2.0",
 #   "cmcrameri>=1.7",
-#   "chemparseplot @ git+https://github.com/HaoZeke/chemparseplot@f6d2c84a50f1d9d51227e01d39948d1b9237ee98",
+#   "chemparseplot[plot]>=1.18.0,<2",
 # ]
 # ///
 
