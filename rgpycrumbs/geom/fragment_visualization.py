@@ -16,6 +16,7 @@ import pyvista as pv
 from ase.atoms import Atoms
 from ase.data import covalent_radii
 from ase.neighborlist import build_neighbor_list, natural_cutoffs
+from rgsafemath import blue_norm2
 
 from rgpycrumbs.geom.fragments import DetectionMethod
 
@@ -101,7 +102,7 @@ def visualize_with_pyvista(
                         center=(p1 + p2) / 2,
                         direction=p2 - p1,
                         radius=0.15,
-                        height=np.linalg.norm(p2 - p1),
+                        height=blue_norm2(p2 - p1),
                     )
                     plotter.add_mesh(cyl, color="darkgrey", specular=0.2)
 
@@ -132,7 +133,7 @@ def visualize_with_pyvista(
             wbo = matrix[i, j]
             p1, p2 = pos[i], pos[j]
             vec = p2 - p1
-            dist = np.linalg.norm(vec)
+            dist = blue_norm2(vec)
             # Skip overlapping atoms
             if dist < MIN_DIST_ATM:
                 continue

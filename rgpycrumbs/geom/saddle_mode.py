@@ -2,7 +2,14 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["ase>=3.23", "click", "numpy", "matplotlib", "xyzrender==0.3.8"]
+# dependencies = [
+#   "ase>=3.23",
+#   "click",
+#   "numpy",
+#   "rgsafemath>=0.9",
+#   "matplotlib",
+#   "xyzrender==0.3.8",
+# ]
 # ///
 
 import hashlib
@@ -16,6 +23,7 @@ import numpy as np
 from ase.io import read, write
 from ase.units import _amu, _e, _hbar, invcm
 from ase.vibrations import Vibrations
+from rgsafemath import blue_norm2_rows
 
 
 def internal_modes(atoms, hessian):
@@ -92,7 +100,7 @@ def main(geometry, cache, delta, plane, azimuth, arrow_length, output, report):
     c, s = np.cos(theta), np.sin(theta)
     rotation = rotation @ np.array([[c, 0, -s], [0, 1, 0], [s, 0, c]])
     positions = coords @ rotation
-    vectors = mode * (arrow_length / np.linalg.norm(mode, axis=1).max())
+    vectors = mode / blue_norm2_rows(mode).max() * arrow_length
     arrows = [
         VectorArrow(v, pos, color="#b33127", host_atom=i, draw_on_top=True, width=1.1)
         for i, (pos, v) in enumerate(zip(positions, vectors @ rotation, strict=True))

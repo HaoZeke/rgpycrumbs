@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 import numpy as np
+from rgsafemath import blue_norm2_rows
 
 
 def cuh2_potential():
@@ -39,7 +40,7 @@ def prepare_scatter_points(band, atoms):
     else:
         pair = xyz[:, hydrogens]
         surface = xyz[:, copper, 2].max(axis=1)
-    separation = np.linalg.norm(pair[:, 1] - pair[:, 0], axis=1)
+    separation = blue_norm2_rows(pair[:, 1] - pair[:, 0])
     height = pair[:, :, 2].mean(axis=1) - surface
     return np.column_stack((separation, height))
 

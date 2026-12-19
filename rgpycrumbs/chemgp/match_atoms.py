@@ -5,6 +5,7 @@
 #   "click",
 #   "ase>=3.22",
 #   "numpy",
+#   "rgsafemath>=0.9",
 #   "chemparseplot>=1.18.0,<2",
 #   "readcon>=0.17.1",
 #   "rgpycrumbs",
@@ -25,6 +26,7 @@ from pathlib import Path
 import click
 import numpy as np
 from ase.io import read
+from rgsafemath import blue_norm2_rows
 
 # --- Logging ---
 logging.basicConfig(
@@ -139,7 +141,7 @@ def match_atoms(
 
     results = []
     for i, target_pos in enumerate(target_coords):
-        distances = np.linalg.norm(atom_coords - target_pos, axis=1)
+        distances = blue_norm2_rows(atom_coords - target_pos)
         closest_idx = int(np.argmin(distances))
         min_dist = float(distances[closest_idx])
 

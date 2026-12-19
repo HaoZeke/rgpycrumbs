@@ -24,6 +24,7 @@ from ase.atoms import Atoms
 from ase.data import covalent_radii
 from ase.neighborlist import build_neighbor_list, natural_cutoffs
 from ase.units import Bohr
+from rgsafemath import blue_norm2
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components
 
@@ -195,7 +196,7 @@ def merge_fragments_by_distance(
     row_indices, col_indices = [], []
     for i in range(n_components):
         for j in range(i + 1, n_components):
-            if np.linalg.norm(centers[i] - centers[j]) < min_dist:
+            if blue_norm2(centers[i] - centers[j]) < min_dist:
                 row_indices.append(i)
                 col_indices.append(j)
 
