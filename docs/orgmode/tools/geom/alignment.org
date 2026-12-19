@@ -1,45 +1,79 @@
-#+TITLE: ~alignment~
-#+OPTIONS: toc:nil todo:nil num:nil author:nil
+#+TITLE: Match two structures
+#+OPTIONS: toc:nil todo:nil num:nil author:nil ^:nil
 
-* Structural Alignment API
-  The alignment module provides a robust mechanism for superimposing atomic
-  structures.
-  #+BEGIN_EXPORT rst
-  .. versionadded:: 0.1.0
-  #+END_EXPORT
+* Which atom moved?
 
-  It solves the "permutation-inversion" problem using the *Iterative Rotations
-  and Alignment (IRA)* algorithm when available.
-  If the ~ira~ library is missing or fails, it gracefully falls back to standard
-  RMSD minimization (Procrustes analysis) via ~ase~.
+A change of atom order can look like a large displacement on a reaction
+path. To see what gets lost, [[https://rgpycrumbs.rgoswami.me/pentamer.html][open the five-site path]] and compare images
+3 and 12. Follow the colours through the strip. The two contacts change
+at different points along the path.
 
-** Key Features
-   - *Permutation Invariance* :: Correctly aligns molecules even if atom indices are scrambled (e.g., swapping two Hydrogens).
-   - *Hybrid Backend* :: Prioritizes ~libira~ for graph-matching but defaults to ~ase.build.minimize_rotation_and_translation~ for simple rigid rotations.
-   - *In-Place Modification* :: Modifies the target (mobile) ~Atoms~ object directly to match the reference.
+#+begin_export rst
+.. figure:: /_figures/rgpycrumbs/cluster-rotation/height-web.png
+   :target: https://rgpycrumbs.rgoswami.me/pentamer.html
+   :alt: The path rises between two minima. Three views below the energy map retain the colours of all five sites.
 
-** Usage Example
-   #+BEGIN_SRC python
-   from ase.build import molecule
-   from rgpycrumbs.geom.api.alignment import align_structure_robust, IRAConfig
+   Each marker identifies the same site in the reactant, highest image
+   and product. The dashed curves show relative variance.
+#+end_export
 
-   # 1. Create a reference and a scrambled mobile structure
-   ref = molecule("H2O")
-   mobile = ref.copy()
-   mobile.rotate(90, 'z')
-   # Scramble indices: Swap H1 and H2
-   mobile = mobile[[0, 2, 1]]
+If the simulation supplies atom IDs, keep their order along the band.
+Use an assignment when comparing separately stored structures whose
+atom order may differ.
 
-   # 2. Configure Alignment
-   config = IRAConfig(enabled=True, kmax=1.8)
+** Reproduce a saddle search comparison
 
-   # 3. Align
-   # 'mobile' is modified in-place to match 'ref'
-   result = align_structure_robust(ref, mobile, config)
+The [[https://github.com/TheochemUI/gpr_sella_repro][GPR and Sella calculations]] compare stationary points using Iterative
+Rotations and Assignments (IRA). The native bindings come from the
+conda-forge =ira= package. Install =ase= and =ira= in the same environment
+as rgpycrumbs, or use the parent environment of the uv launcher.
 
-   print(f"Method used: {result.method}")
-   # Output: Method used: AlignmentMethod.IRA_PERMUTATION
-   #+END_SRC
+The five atoms below undergo a permutation, a rotation and a translation.
+All internal distances stay fixed. Matching recovers a root mean square
+displacement (RMSD) below one picometre.
 
-** API Reference
-   For developer details see @@rst::mod:`rgpycrumbs.geom.api.alignment`@@.
+#+begin_src python
+from ase import Atoms
+from rgpycrumbs.geom.ira import calculate_rmsd, is_ira_pair
+
+reference = Atoms("CNOHF", positions=[
+    [0, 0, 0], [1.4, 0, 0], [0.5, 1.6, 0], [0, 0, 1.1], [-1, 0.1, -1]
+])
+mobile = reference[[4, 0, 2, 3, 1]]
+mobile.rotate(67, "y")
+mobile.translate([2.5, -3.1, 3.7])
+print(f"{calculate_rmsd(reference, mobile, k_factor=10):.6f} Å")
+print(is_ira_pair(reference, mobile, hd_tol=0.01, k_factor=10))
+#+end_src
+
+#+begin_example
+0.000000 Å
+True
+#+end_example
+
+The two functions measure different things. The RMSD divides the Euclidean
+length of all matched displacements by the square root of the atom count.
+=rgsafemath.blue_norm2= scales the components so that squaring an extreme
+value does not lose a representable length. The pair test compares the
+IRA Hausdorff distance with a strict cutoff. An isolated large displacement
+can therefore fail the pair test even when the RMSD is small.
+
+** Align a copy for plotting
+
+=align_structure_robust= updates the mobile structure in place. Pass a copy
+to retain the input coordinates. The return value reports which method
+provided the alignment. With no matching IRA solution the routine uses
+a periodic translation for periodic structures or a rigid superposition
+for isolated molecules.
+
+#+begin_src python
+from rgpycrumbs.geom.api.alignment import IRAConfig, align_structure_robust
+
+aligned = align_structure_robust(
+    reference, mobile.copy(), IRAConfig(enabled=True, kmax=10.0)
+)
+print(aligned.method)
+#+end_src
+
+For the figure and the input data, see the
+[[file:../../tutorials/neb-corpus.org][five-site tutorial]].
