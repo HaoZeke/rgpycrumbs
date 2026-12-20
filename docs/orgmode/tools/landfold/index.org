@@ -3,7 +3,7 @@
 
 * Read the cells before fitting a surface
 
-The [[https://github.com/lode-org/landfold/tree/main/examples/cosmo-lj38][LJ38 example]] projects 3,451 structures onto a plane. Its
+The [[https://github.com/lode-org/landfold/tree/v0.4.1/examples/cosmo-lj38][LJ38 example]] projects 3,451 structures onto a plane. Its
 =out/fes.csv= gives the coordinates, inverted occupancy and density
 of each cell. Run the following in =examples/cosmo-lj38= after
 =bash run.sh=. The file records the thermal scale of 0.168.

@@ -4626,7 +4626,7 @@ Source: https://rgpycrumbs.rgoswami.me/tools/landfold/
 
 ### Read the cells before fitting a surface
 
-The [LJ38 example](https://github.com/lode-org/landfold/tree/main/examples/cosmo-lj38) projects 3,451 structures onto a plane. Its
+The [LJ38 example](https://github.com/lode-org/landfold/tree/v0.4.1/examples/cosmo-lj38) projects 3,451 structures onto a plane. Its
 `out/fes.csv` gives the coordinates, inverted occupancy and density
 of each cell. Run the following in `examples/cosmo-lj38` after
 `bash run.sh`. The file records the thermal scale of 0.168.
@@ -4812,6 +4812,35 @@ configuration, see [plot-energy](https://rgpycrumbs.rgoswami.me/tools/landfold/p
 Data adapted from Michele Ceriotti,
 [exercise 5, Statistical methods in atomistic computer simulations](https://github.com/lab-cosmo/sampling-tutorial/tree/bf9b1018215102021847ffb374706defbbe0c16e/ex5)
 (2019), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+#### Where does the map extrapolate?
+
+The colour extends into empty cells. To see where the measurements
+constrain the interpolation, fit a Gaussian process and follow the
+dashed contours of relative variance across the gap.
+
+```bash
+uvx --from 'rgpycrumbs==1.18.2' rgpycrumbs landfold plot-fes --input out/fes.csv --output occupancy.png \
+    --method grad_imq --fmax 2 --show-pts --fit-report \
+    --clabel 'Occupancy cost (reduced units)'
+```
+
+Open `occupancy.png`. The report gives the method as `imq`. Why did
+we request `grad_imq` and get `imq`? Some occupied cells lack a
+neighbour along one axis. We cannot estimate both slopes there. The
+fit uses just the values, keeping the isolated cells in the sample.
+
+Across the 1,208 occupied cells the mean absolute residual is 0.0654
+in reduced units. The largest is 0.3075. This comparison includes
+the 300 cells selected for the fit.
+
+![Full Gaussian process prediction with observations and variance contours, plus the two independently projected reference structures.](/_figures/landfold/lj38_oos_chemgp.png)
+
+*The Landfold example adds two projected structures to the field. The dots show the occupied cells. The lines show relative variance in the predicted occupancy cost.*
+
+The [Python example](https://chemparseplot.rgoswami.me/howto/create_landfold_fes.html#where-does-the-map-extrapolate) reads the coordinates and adds the labels. Download
+the [PDF](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/c4acdfb16f0addd5640761d37f1fe982be231be0/landfold/lj38_oos_chemgp.pdf) or [prediction and variance arrays](https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/c4acdfb16f0addd5640761d37f1fe982be231be0/landfold/lj38_oos_chemgp.npz). To see which basin the
+cluster reaches first, compare [the measured committors and a fit to their log odds](https://landfold.rgoswami.me/getting-started.html#where-does-the-map-extrapolate).
 
 #### Reading the grid
 

@@ -35,6 +35,41 @@ Data adapted from Michele Ceriotti,
 [[https://github.com/lab-cosmo/sampling-tutorial/tree/bf9b1018215102021847ffb374706defbbe0c16e/ex5][exercise 5, Statistical methods in atomistic computer simulations]]
 (2019), [[https://creativecommons.org/licenses/by-sa/4.0/][CC BY-SA 4.0]].
 
+** Where does the map extrapolate?
+
+The colour extends into empty cells. To see where the measurements
+constrain the interpolation, fit a Gaussian process and follow the
+dashed contours of relative variance across the gap.
+
+#+begin_src bash
+uvx --from 'rgpycrumbs==1.18.2' rgpycrumbs landfold plot-fes --input out/fes.csv --output occupancy.png \
+    --method grad_imq --fmax 2 --show-pts --fit-report \
+    --clabel 'Occupancy cost (reduced units)'
+#+end_src
+
+Open =occupancy.png=. The report gives the method as =imq=. Why did
+we request =grad_imq= and get =imq=? Some occupied cells lack a
+neighbour along one axis. We cannot estimate both slopes there. The
+fit uses just the values, keeping the isolated cells in the sample.
+
+Across the 1,208 occupied cells the mean absolute residual is 0.0654
+in reduced units. The largest is 0.3075. This comparison includes
+the 300 cells selected for the fit.
+
+#+begin_export rst
+.. figure:: /_figures/landfold/lj38_oos_chemgp.png
+   :alt: Full Gaussian process prediction with observations and variance contours, plus the two independently projected reference structures.
+   :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/c4acdfb16f0addd5640761d37f1fe982be231be0/landfold/lj38_oos_chemgp.pdf
+
+   The Landfold example adds two projected structures to the field.
+   The dots show the occupied cells. The lines show relative variance
+   in the predicted occupancy cost.
+#+end_export
+
+The [[https://chemparseplot.rgoswami.me/howto/create_landfold_fes.html#where-does-the-map-extrapolate][Python example]] reads the coordinates and adds the labels. Download
+the [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/c4acdfb16f0addd5640761d37f1fe982be231be0/landfold/lj38_oos_chemgp.pdf][PDF]] or [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/c4acdfb16f0addd5640761d37f1fe982be231be0/landfold/lj38_oos_chemgp.npz][prediction and variance arrays]]. To see which basin the
+cluster reaches first, compare [[https://landfold.rgoswami.me/getting-started.html#where-does-the-map-extrapolate][the measured committors and a fit to their log odds]].
+
 ** Reading the grid
 
 - The default ~--on density~ evaluates the negative logarithm of
