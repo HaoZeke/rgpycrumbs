@@ -71,7 +71,10 @@ def compare_tangents(
         )
     weighted = q * np.sqrt(masses)
     chords = np.diff(weighted, axis=0)
-    x = np.r_[0, np.cumsum(blue_norm2_rows(chords))]
+    lengths = blue_norm2_rows(chords)
+    if lengths.size == 0 or not np.all(np.isfinite(lengths) & (lengths > 0)):
+        raise ValueError("expected a strictly advancing mass-weighted path")
+    x = np.r_[0, np.cumsum(lengths)]
     bc = "natural" if len(q) == 3 else "not-a-knot"
     curve = CubicSpline(x, weighted, bc_type=bc)
 
@@ -148,11 +151,15 @@ def compare_tangents(
         def inverse_speed(u, a=a, b=b, primitive=primitive):
             ss = a + (b - a) * np.sin(u) ** 2
             kinetic = float(primitive(ss))
+            weight = (b - a) * np.sin(2 * u)
             if kinetic <= 0:
+                # The integrand is 0/0 at the turning points, where sin(2u) is 0.
+                if abs(float(weight)) <= 1e-15 * max(1.0, abs(b - a)):
+                    return 0.0
                 raise ValueError(
                     "force spline has non-positive kinetic energy inside the orbit"
                 )
-            return (b - a) * np.sin(2 * u) / np.sqrt(2 * kinetic)
+            return weight / np.sqrt(2 * kinetic)
 
         half = quad(inverse_speed, 0, np.pi / 2)[0]
         pos = at_arc(turn)

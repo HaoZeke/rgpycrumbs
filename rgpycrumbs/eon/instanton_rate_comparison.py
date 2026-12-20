@@ -466,11 +466,14 @@ def main(
             color=shade,
             markeredgewidth=1.1,
         )
-        inside = [
-            (1000 / t, 10 ** (rate - np.interp(1000 / t, xref, yref)))
-            for t, rate in points
-            if xref[0] - 1e-9 <= 1000 / t <= xref[-1] + 1e-9
-        ]
+        inside = []
+        for t, rate in points:
+            x = 1000 / t
+            if not (xref[0] - 1e-9 <= x <= xref[-1] + 1e-9):
+                continue
+            delta = float(rate - np.interp(x, xref, yref))
+            ratio = 10 ** float(np.clip(delta, -300, 300))
+            inside.append((x, ratio))
         if inside:
             difference.plot(
                 *np.asarray(inside).T,
@@ -504,7 +507,20 @@ def main(
             table.writerow(values)
     ax.set_xlabel("")
     difference.axhline(1, color="black", linewidth=0.8)
-    difference.set_ylim(0.9, None)
+    ratios = [line.get_ydata() for line in difference.get_lines() if len(line.get_ydata())]
+    if ratios:
+        samples = np.concatenate([np.asarray(row, dtype=float) for row in ratios])
+        samples = samples[np.isfinite(samples) & (samples > 0)]
+        if samples.size:
+            low = float(samples.min())
+            high = float(samples.max())
+            floor = min(0.9, low)
+            ceiling = max(high, 1.0, floor * 1.1)
+            difference.set_ylim(floor * 0.95, ceiling * 1.05)
+        else:
+            difference.set_ylim(0.9, None)
+    else:
+        difference.set_ylim(0.9, None)
     difference.set_xlabel(r"$1000\,\mathrm{K}/T$")
     difference.set_ylabel("Calculated rate /\npublished rate")
     kelvin = ax.secondary_xaxis(

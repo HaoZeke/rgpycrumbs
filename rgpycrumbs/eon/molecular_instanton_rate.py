@@ -67,9 +67,17 @@ def molecular_rate(level, minimum, atoms, ring):
         )
     controls = level["controls"]
     time_s = 1e-10 * np.sqrt(constants.atomic_mass / constants.electron_volt)
-    beta = 1 / (controls["boltzmann"] * temperature)
-    if not np.isfinite(beta) or beta <= 0 or controls["hbar"] <= 0:
+    thermal = controls["boltzmann"] * temperature
+    if (
+        isinstance(temperature, bool)
+        or isinstance(controls["boltzmann"], bool)
+        or isinstance(controls["hbar"], bool)
+        or not np.isfinite(thermal)
+        or thermal <= 0
+        or controls["hbar"] <= 0
+    ):
         raise ValueError("expected positive thermal energy and Planck constant")
+    beta = 1 / thermal
     # Each internal oscillator contributes [2 sinh(P asinh(beta hbar omega / 2P))]^-1.
     omega = 2 * np.pi * constants.c * 100 * freq * time_s
     log_q_vib = log_finite_bead_partition(beta * controls["hbar"] * omega, p)
@@ -296,14 +304,32 @@ def eon_orbit_rate(path, minimum, atoms, confirm_same_energy_zero):
         raise ValueError(
             "expected the measured fluctuation index and retained mode count"
         )
-    for name in ("temperature", "log_rate_over_reactant"):
-        value = lineb.get(name)
-        if not isinstance(value, (int, float)) or not np.isfinite(value):
-            raise ValueError(f"expected a finite {name} in eOn rate metadata")
+    temperature_value = lineb.get("temperature")
+    if (
+        isinstance(temperature_value, bool)
+        or not isinstance(temperature_value, (int, float))
+        or not np.isfinite(temperature_value)
+        or temperature_value <= 0
+    ):
+        raise ValueError("expected a positive finite temperature in eOn rate metadata")
+    rate_value = lineb.get("log_rate_over_reactant")
+    if (
+        isinstance(rate_value, bool)
+        or not isinstance(rate_value, (int, float))
+        or not np.isfinite(rate_value)
+    ):
+        raise ValueError(
+            "expected a finite log_rate_over_reactant in eOn rate metadata"
+        )
     controls = {}
     for name in ("hbar", "boltzmann"):
         value = lineb.get(name)
-        if not isinstance(value, (int, float)) or not np.isfinite(value) or value <= 0:
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not np.isfinite(value)
+            or value <= 0
+        ):
             raise ValueError(f"expected explicit positive {name} in eOn metadata")
         controls[name] = value
     signature = [(a.atom_id, a.symbol, a.mass) for a in frames[0].atoms]
@@ -486,7 +512,7 @@ def main(
                     run_counts,
                     native_seed,
                 )
-    except (KeyError, ValueError, IndexError) as exc:
+    except (KeyError, ValueError, IndexError, ZeroDivisionError) as exc:
         raise click.ClickException(str(exc)) from exc
     click.echo(json.dumps(result, indent=2, allow_nan=False))
 

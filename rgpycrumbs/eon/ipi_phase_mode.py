@@ -62,10 +62,12 @@ def phase_mode(checkpoint, frequencies, native_report):
     )
     modes = np.sign(values) * np.sqrt(abs(values)) / native.cm2au
     printed = np.loadtxt(frequencies)
-    if len(printed) != modes.size + 6 or np.any(printed[:6] != 0):
+    if len(printed) != modes.size + 6 or modes.size < 2 or np.any(printed[:6] != 0):
         raise ValueError("expected a molecular spectrum with six rigid modes")
     # Reconstructing the Hessian with a different LAPACK can perturb nearly zero frequencies.
-    np.testing.assert_allclose(modes, printed[6:], rtol=1e-8, atol=1e-5)
+    # assert_allclose is an AssertionError and disappears under python -O.
+    if not np.allclose(modes, printed[6:], rtol=1e-8, atol=1e-5):
+        raise ValueError("native spectrum does not match the reconstructed Hessian")
 
     wave = np.fft.fftfreq(count) * (2j * np.pi)
     tangent = np.fft.ifft(wave[:, None] * np.fft.fft(path, axis=0), axis=0).real

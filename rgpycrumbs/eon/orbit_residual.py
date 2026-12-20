@@ -29,6 +29,18 @@ from rgsafemath import blue_norm2, blue_norm2_rows, dot2
 from rgpycrumbs._aux import sha256_file
 
 
+def _json_default(value):
+    if isinstance(value, np.generic):
+        return value.item()
+    raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
+
+
+def _same_values(left, right) -> bool:
+    if isinstance(left, np.ndarray) or isinstance(right, np.ndarray):
+        return bool(np.array_equal(left, right))
+    return left == right
+
+
 def euclidean_force_residual(
     positions, forces, masses, temperature, ring_polymer=False, *, period_seconds=None
 ):
@@ -85,7 +97,10 @@ def periodic_force_residual(positions, forces, masses, period, ring_polymer=Fals
     accel = np.fft.irfft(
         -(omega[:, None] ** 2) * np.fft.rfft(positions, axis=0), n=len(positions), axis=0
     )
-    return forces + masses * accel
+    residual = forces + masses * accel
+    if not np.isfinite(residual).all():
+        raise ValueError("force residual is not finite")
+    return residual
 
 
 def decompose_fourier_residual(positions, residual, masses):
@@ -358,9 +373,16 @@ def main(
     templ = frames[0]
     if temperature is None:
         temperature = templ.metadata.get("temperature_K")
-    if temperature is None or any(
+    try:
+        temperature = float(temperature)
+    except (TypeError, ValueError):
+        temperature = None
+    if temperature is None or not np.isfinite(temperature) or any(
         not np.isclose(
-            f.metadata.get("temperature_K", temperature), temperature, rtol=1e-12, atol=0
+            float(f.metadata.get("temperature_K", temperature)),
+            temperature,
+            rtol=1e-12,
+            atol=0,
         )
         for f in frames
     ):
@@ -371,7 +393,9 @@ def main(
 
     atoms = identity(templ)
     if any(
-        identity(f) != atoms or f.cell != templ.cell or f.angles != templ.angles
+        identity(f) != atoms
+        or not _same_values(f.cell, templ.cell)
+        or not _same_values(f.angles, templ.angles)
         for f in frames
     ):
         raise click.UsageError(
@@ -507,7 +531,7 @@ def main(
         )
         for metrics in result.get("discretization_comparison", {}).values():
             metrics["within_tolerance"] = metrics["max_eV_per_angstrom"] <= tolerance
-    click.echo(json.dumps(result, allow_nan=False))
+    click.echo(json.dumps(result, allow_nan=False, default=_json_default))
 
 
 if __name__ == "__main__":

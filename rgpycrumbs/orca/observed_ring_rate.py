@@ -31,6 +31,12 @@ from scipy.sparse.linalg import splu
 from rgpycrumbs._aux import ensure_import, sha256_file
 
 
+def _json_default(value):
+    if isinstance(value, np.generic):
+        return value.item()
+    raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
+
+
 def projected_logdet(hessian, null_vectors):
     """Log absolute determinant on the orthogonal complement of the given columns."""
     q, r = np.linalg.qr(null_vectors, mode="reduced")
@@ -38,7 +44,9 @@ def projected_logdet(hessian, null_vectors):
         raise ValueError("expected independent phase and rigid directions")
     columns = csc_matrix(q)
     bordered = bmat([[hessian, columns], [columns.T, None]], format="csc")
-    return float(np.log(np.abs(splu(bordered).U.diagonal())).sum())
+    # Equilibration scales the matrix, so the pivot product is not log|det(A)|.
+    factor = splu(bordered, permc_spec="COLAMD", options={"Equil": False})
+    return float(np.log(np.abs(factor.U.diagonal())).sum())
 
 
 def image_observations(archive, launches, band, orbit, step):
@@ -91,12 +99,15 @@ def image_observations(archive, launches, band, orbit, step):
             stream = raw.extractfile(row["launch"] + "/output.engrad")
             if stream is None:
                 raise ValueError("missing native EnGrad record")
+            payload = stream.read()
+            stream.close()
+            text = payload.decode()
             values = [
                 float(line.split()[0])
-                for line in stream
-                if line.strip() and not line.lstrip().startswith(b"#")
+                for line in text.splitlines()
+                if line.strip() and not line.lstrip().startswith("#")
             ]
-            if int(values[0]) != d // 3 or len(values) < 2 + d:
+            if len(values) < 2 + d or int(values[0]) != d // 3:
                 raise ValueError("EnGrad atom or gradient count differs from band")
             if phase == "pre_rate":
                 for bead, distance in matched_beads:
@@ -318,7 +329,9 @@ def main(case, reactant_spectrum, reactant_geometry):
         * time_unit
         / (rate["boltzmann"] * rate["temperature"])
     )
-    ln_q = -np.sum(np.log(2 * np.sinh(n * np.arcsinh(z / (2 * n)))))
+    argument = n * np.arcsinh(z / (2 * n))
+    # log(2 sinh x) = x + log1p(-exp(-2x)) for x > 0, without overflowing sinh.
+    ln_q = -np.sum(argument + np.log1p(-np.exp(-2 * argument)))
     rotation = (
         inertia_logdet(xyz, masses) - inertia_logdet(minimum.positions[None], masses)
     ) / 2
@@ -357,6 +370,7 @@ def main(case, reactant_spectrum, reactant_geometry):
                 "reconstructed_minus_native_decades": result - reference_rate,
             },
             allow_nan=False,
+            default=_json_default,
         )
     )
 
