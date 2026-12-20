@@ -27,7 +27,7 @@ def sha256_file(path: Path) -> str:
 # Maps importable module names to a pip install spec for ensure_import /
 # RGPYCRUMBS_AUTO_DEPS. No feature extras: CLI uses PEP 723 + uv; library uses
 # this map. ira_mod/tblite stay pixi-only; ovito stays explicit.
-_PLOT_REQUIREMENT = "chemparseplot[neb,plot]>=1.18.0,<2"
+_PLOT_REQUIREMENT = "chemparseplot[neb,plot]>=1.19.0,<2"
 _DEPENDENCY_MAP: dict[str, str] = {
     "jax": "jax>=0.4",
     "jaxlib": "jax>=0.4",

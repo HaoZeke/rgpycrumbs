@@ -235,6 +235,7 @@ def draw_map(df, atoms, references, settings, fit_cfg):
         energy_unit=unit,
         color_by_id=settings.get("color_by_id", False),
         show_height=settings["landscape_mode"] == "relief",
+        theme=settings.get("theme", "ruhi"),
         cmap=settings.get("cmap_landscape"),
     )
     try:

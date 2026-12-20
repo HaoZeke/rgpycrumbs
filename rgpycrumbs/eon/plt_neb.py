@@ -38,7 +38,7 @@ https://realpython.com/python-script-structure/
 #   "ase",
 #   "polars",
 #   "h5py",
-#   "chemparseplot[neb,plot]>=1.18.0,<2",
+#   "chemparseplot[neb,plot]>=1.19.0,<2",
 #   "xyzrender>=0.3.8",
 #   "readcon>=0.17.1",
 #   "readcon-db>=0.3.1",
@@ -1721,7 +1721,7 @@ plot_neb = library_plot("neb", plot_neb_from_settings)
 @click.option(
     "--atlas-dir",
     type=click.Path(file_okay=False, path_type=Path),
-    help="Write both views, the fitted grid, path, viewer and references to a new directory.",
+    help="Write both views with light and dark previews, grid, path, viewer and citations.",
 )
 @click.option(
     "--interactive-html",
@@ -1850,7 +1850,7 @@ plot_neb = library_plot("neb", plot_neb_from_settings)
 @click.option(
     "--theme",
     default="ruhi",
-    help="The plotting theme to use.",
+    help="Plot colours, for example ruhi on paper or ruhi-dark on a dark screen.",
 )
 @click.option("--cmap-profile", default=None, help="Colormap for profile plot.")
 @click.option("--cmap-landscape", default=None, help="Colormap for landscape plot.")
