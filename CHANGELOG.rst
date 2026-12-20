@@ -9,6 +9,9 @@ Added
   This includes the five-site exchange, both forming bonds in the
   Diels–Alder reaction and the three MethodsX maps. The ten plates
   in the atlas also have light and dark versions.
+- Follow the two carbon pairs from the graph to the drawings below it.
+  The dark preview uses pale bonds against the blue background.
+  Both previews use the same view and scale for all three structures.
 
 Fixed
 -----
