@@ -1,5 +1,25 @@
 /* Supplement the theme's navigation headings and horizontally scrolling examples. */
 function prepareManual() {
+    const root = document.documentElement;
+    const previews = document.querySelectorAll("picture source[data-scheme]");
+    const films = Array.from(document.querySelectorAll("video[data-preview]"),
+        video => ({ video, poster: video.poster }));
+    if (previews.length || films.length) {
+        const syncPreviews = () => {
+            const theme = root.classList.contains("dark") ? "dark" : "light";
+            for (const source of previews) {
+                source.media = source.dataset.scheme === theme ? "all" : "not all";
+            }
+            for (const { video, poster } of films) {
+                video.poster = video.dataset.scheme === theme ? video.dataset.preview : poster;
+            }
+        };
+        syncPreviews();
+        new MutationObserver(syncPreviews).observe(root, {
+            attributes: true, attributeFilter: ["class"],
+        });
+    }
+
     for (const heading of document.querySelectorAll('.toctree-wrapper > [role="heading"]:not([aria-level])')) {
         const section = heading.closest("section");
         const title = section?.querySelector(":scope > :is(h1,h2,h3,h4,h5,h6)");

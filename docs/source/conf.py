@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -306,6 +307,60 @@ def _keep_content_ids(_app, doctree, _docname):
             box["ids"] = [key for key in box["ids"] if key not in child["ids"]]
 
 
+def _register_previews(app, env):
+    """Keep each preview beside its image, including Sphinx's numbered duplicates."""
+    if app.builder.format != "html":
+        return
+    pin = Path(__file__).resolve().parents[2] / "docs" / "figures.pin"
+    rows = pin.read_text(encoding="utf-8").splitlines()[1:]
+    pinned = {"_figures/" + row.split()[1] for row in rows if row.strip()}
+    for source, (_, name) in env.images.items():
+        if source not in pinned or not source.endswith("-web.png"):
+            continue
+        for scheme in ("light", "dark"):
+            variant = f"{source.removesuffix('.png')}-{scheme}.png"
+            if variant in pinned:
+                stem = name.removesuffix(".png")
+                app.builder.images[variant] = f"{stem}-{scheme}.png"
+
+
+def _preview_html(app, _page, _template, context, _tree):
+    """Preserve the fallback image, its alternative text and the print link."""
+    body = context.get("body", "")
+    if "-web" not in body:
+        return
+    choices = {}
+    for source, name in app.builder.images.items():
+        if not source.endswith(("-web-light.png", "-web-dark.png")):
+            continue
+        base, suffix = name.rsplit("-", 1)
+        url = context["pathto"](f"{app.builder.imagedir}/{base}.png", resource=True)
+        if url in body:
+            preview = url.removesuffix(".png") + "-" + suffix
+            choices[url] = (suffix.removesuffix(".png"), preview)
+
+    def picture(match):
+        url = match.group(1)
+        if url not in choices:
+            return match[0]
+        scheme, variant = choices[url]
+        return (
+            f'<picture><source data-scheme="{scheme}" '
+            f'media="(prefers-color-scheme: {scheme})" srcset="{variant}">'
+            f"{match[0]}</picture>"
+        )
+
+    body = re.sub(r'<img\b[^>]*?\ssrc="([^"]+)"[^>]*>', picture, body)
+    for url, (scheme, variant) in choices.items():
+        body = body.replace(
+            f'poster="{url}"',
+            f'poster="{url}" data-scheme="{scheme}" data-preview="{variant}"',
+        )
+    context["body"] = body
+
+
 def setup(app):
+    app.connect("env-updated", _register_previews)
+    app.connect("html-page-context", _preview_html)
     app.connect("doctree-resolved", _keep_content_ids)
     app.connect("html-page-context", _seo_html_page_context)
