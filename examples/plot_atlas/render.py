@@ -3,7 +3,7 @@
 # requires-python = ">=3.11"
 # dependencies = [
 #   "ase>=3.23,<4",
-#   "chemparseplot[plot,neb]>=1.18.0,<2",
+#   "chemparseplot[plot,neb]>=1.19.0,<2",
 #   "matplotlib>=3.10,<3.11",
 #   "numpy>=2,<3",
 #   "pydseamslib>=2.16,<3",

@@ -45,7 +45,7 @@ versions, and a ``.provenance.json`` sits beside it.
 #   "polars>=0.20",
 #   "rgpycrumbs>=1.10",
 #   "xyzrender>=0.3.8",
-#   "chemparseplot[plot]>=1.18.0,<2",
+#   "chemparseplot[plot]>=1.19.0,<2",
 # ]
 # ///
 

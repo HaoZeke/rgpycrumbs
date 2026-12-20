@@ -3,7 +3,7 @@
 # requires-python = ">=3.12"
 # dependencies = [
 #   "ase", "numpy", "polars", "readcon", "readcon-db", "readcon-ops",
-#   "chemparseplot[neb,plot]>=1.18.0,<2", "rgpycrumbs>=1.18.1,<2", "pydseamslib",
+#   "chemparseplot[neb,plot]>=1.19.0,<2", "rgpycrumbs>=1.18.1,<2", "pydseamslib",
 #   "rgmin", "rgpot", "rgsaddle",
 # ]
 # [tool.uv.sources]

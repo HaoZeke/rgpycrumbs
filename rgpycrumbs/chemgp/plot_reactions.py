@@ -12,7 +12,7 @@
 #   "readcon>=0.17.1",
 #   "xyzrender==0.3.8",
 #   "resvg-py==0.5.0",
-#   "chemparseplot[plot,neb]>=1.18.0,<2",
+#   "chemparseplot[plot,neb]>=1.19.0,<2",
 #   "rgpycrumbs>=1.18.1,<2",
 # ]
 # ///

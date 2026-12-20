@@ -6,7 +6,7 @@
 #   "pandas",
 #   "numpy",
 #   "matplotlib>=3.8.2",
-#   "chemparseplot[plot]>=1.18.0,<2",
+#   "chemparseplot[plot]>=1.19.0,<2",
 # ]
 # ///
 """Plot a direct sum of axis-aligned PLUMED Gaussian hills."""

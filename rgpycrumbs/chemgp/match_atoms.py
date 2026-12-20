@@ -6,7 +6,7 @@
 #   "ase>=3.22",
 #   "numpy",
 #   "rgsafemath>=0.9",
-#   "chemparseplot>=1.18.0,<2",
+#   "chemparseplot>=1.19.0,<2",
 #   "readcon>=0.17.1",
 #   "rgpycrumbs",
 # ]

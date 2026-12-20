@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
-#   "chemparseplot[plot]>=1.18.0,<2",
+#   "chemparseplot[plot]>=1.19.0,<2",
 #   "click",
 #   "matplotlib",
 #   "numpy",

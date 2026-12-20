@@ -18,7 +18,7 @@ cd rgpycrumbs
 cd docs/orgmode/tutorials
 export JAX_ENABLE_X64=true
 uv run --project ../../.. --with 'jax[cpu]' --with adjustText \
-  --with 'chemparseplot[neb,plot]>=1.18.0,<2' python
+  --with 'chemparseplot[neb,plot]>=1.19.0,<2' python
 #+end_src
 
 The data paths are relative to the tutorials directory. The command

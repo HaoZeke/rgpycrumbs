@@ -26,7 +26,7 @@ robust to partial aKMC directories (missing states are skipped).
 #   "rich",
 #   "ase",
 #   "readcon>=0.17.1",
-#   "chemparseplot[neb,plot]>=1.18.0,<2",
+#   "chemparseplot[neb,plot]>=1.19.0,<2",
 #   "rgpycrumbs>=1.10.4",
 # ]
 # ///
