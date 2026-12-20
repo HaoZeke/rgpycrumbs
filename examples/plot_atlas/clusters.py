@@ -139,7 +139,15 @@ def committor(data, t, dpi, progress, *, light=False):
     # Draw order is spatial to keep the reveal independent of simulation time.
     shown = xy[:, 0] <= np.quantile(xy[:, 0], 0.08 + 0.92 * ease(t, 0, 0.62))
     ax.scatter(
-        *xy[shown].T, c=q[shown], cmap=PROB, s=14, vmin=0, vmax=1, alpha=0.74, lw=0
+        *xy[shown].T,
+        c=q[shown],
+        cmap=PROB,
+        s=14,
+        vmin=0,
+        vmax=1,
+        alpha=0.9 if light else 0.74,
+        edgecolors="#32465a" if light else "none",
+        lw=0.3 if light else 0,
     )
     focus = shown & balanced
     ax.scatter(
