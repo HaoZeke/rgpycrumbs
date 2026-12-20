@@ -25,6 +25,7 @@ All plotting logic delegated to pure functions.
 """
 
 import logging
+import threading
 from pathlib import Path
 
 import click
@@ -53,6 +54,9 @@ from chemparseplot.plot.chemgp import (
 )
 
 # --- Logging ---
+# Matplotlib shares drawing state across threads. Reading and dispatch can overlap.
+_PLOT_LOCK = threading.Lock()
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(levelname)s - %(message)s",
@@ -132,14 +136,15 @@ def convergence(
             y = candidate
             break
 
-    fig = plot_convergence_curve(
-        df,
-        y=y,
-        conv_tol=float(conv_tol) if conv_tol is not None else None,
-        width=width,
-        height=height,
-    )
-    save_plot(fig, output_path, dpi)
+    with _PLOT_LOCK:
+        fig = plot_convergence_curve(
+            df,
+            y=y,
+            conv_tol=float(conv_tol) if conv_tol is not None else None,
+            width=width,
+            height=height,
+        )
+        save_plot(fig, output_path, dpi)
 
 
 @cli.command()
@@ -194,20 +199,21 @@ def surface(
     if clamp_lo is not None and clamp_hi is not None and clamp_lo < clamp_hi:
         levels = np.linspace(clamp_lo, clamp_hi, 25)
 
-    fig = plot_surface_contour(
-        gx,
-        gy,
-        data,
-        paths=paths,
-        points=points,
-        clamp_lo=clamp_lo,
-        clamp_hi=clamp_hi,
-        levels=levels,
-        contour_step=contour_step,
-        width=width,
-        height=height,
-    )
-    save_plot(fig, output_path, dpi)
+    with _PLOT_LOCK:
+        fig = plot_surface_contour(
+            gx,
+            gy,
+            data,
+            paths=paths,
+            points=points,
+            clamp_lo=clamp_lo,
+            clamp_hi=clamp_hi,
+            levels=levels,
+            contour_step=contour_step,
+            width=width,
+            height=height,
+        )
+        save_plot(fig, output_path, dpi)
 
 
 @cli.command()
@@ -260,17 +266,18 @@ def quality(
 
             grids[n] = entry
 
-    fig = plot_gp_progression(
-        grids,
-        true_e,
-        xc,
-        yc,
-        clamp_lo=clamp_lo,
-        clamp_hi=clamp_hi,
-        width=width,
-        height=height,
-    )
-    save_plot(fig, output_path, dpi)
+    with _PLOT_LOCK:
+        fig = plot_gp_progression(
+            grids,
+            true_e,
+            xc,
+            yc,
+            clamp_lo=clamp_lo,
+            clamp_hi=clamp_hi,
+            width=width,
+            height=height,
+        )
+        save_plot(fig, output_path, dpi)
 
 
 @cli.command()
@@ -300,14 +307,15 @@ def rff(
     exact_e = float(meta.get("gp_e_mae", 0.0))
     exact_g = float(meta.get("gp_g_mae", 0.0))
 
-    fig = plot_rff_quality(
-        df,
-        exact_e_mae=exact_e,
-        exact_g_mae=exact_g,
-        width=width,
-        height=height,
-    )
-    save_plot(fig, output_path, dpi)
+    with _PLOT_LOCK:
+        fig = plot_rff_quality(
+            df,
+            exact_e_mae=exact_e,
+            exact_g_mae=exact_g,
+            width=width,
+            height=height,
+        )
+        save_plot(fig, output_path, dpi)
 
 
 @cli.command()
@@ -341,16 +349,17 @@ def nll(
     if "log_sigma2" in opt and "log_theta" in opt:
         optimum = (float(opt["log_sigma2"][0]), float(opt["log_theta"][0]))
 
-    fig = plot_nll_landscape(
-        gx,
-        gy,
-        nll_data,
-        grid_grad_norm=grad_norm,
-        optimum=optimum,
-        width=width,
-        height=height,
-    )
-    save_plot(fig, output_path, dpi)
+    with _PLOT_LOCK:
+        fig = plot_nll_landscape(
+            gx,
+            gy,
+            nll_data,
+            grid_grad_norm=grad_norm,
+            optimum=optimum,
+            width=width,
+            height=height,
+        )
+        save_plot(fig, output_path, dpi)
 
 
 @cli.command()
@@ -382,14 +391,15 @@ def sensitivity(
     if not panels:
         raise click.ClickException(f"{input_path} has no gp_ls<j>_sv<i> table to plot")
 
-    fig = plot_hyperparameter_sensitivity(
-        x_vals,
-        y_true,
-        panels,
-        width=width,
-        height=height,
-    )
-    save_plot(fig, output_path, dpi)
+    with _PLOT_LOCK:
+        fig = plot_hyperparameter_sensitivity(
+            x_vals,
+            y_true,
+            panels,
+            width=width,
+            height=height,
+        )
+        save_plot(fig, output_path, dpi)
 
 
 @cli.command()
@@ -423,17 +433,18 @@ def trust(
     else:
         train_x = None
 
-    fig = plot_trust_region(
-        x_slice,
-        e_true,
-        e_pred,
-        e_std,
-        in_trust,
-        train_x=train_x,
-        width=width,
-        height=height,
-    )
-    save_plot(fig, output_path, dpi)
+    with _PLOT_LOCK:
+        fig = plot_trust_region(
+            x_slice,
+            e_true,
+            e_pred,
+            e_std,
+            in_trust,
+            train_x=train_x,
+            width=width,
+            height=height,
+        )
+        save_plot(fig, output_path, dpi)
 
 
 @cli.command()
@@ -492,19 +503,20 @@ def variance(
         keys = list(training.keys())
         train_pts = (training[keys[0]], training[keys[1]])
 
-    fig = plot_variance_overlay(
-        gx,
-        gy,
-        energy,
-        var_data,
-        train_points=train_pts,
-        stationary=stationary if stationary else None,
-        clamp_lo=clamp_lo,
-        clamp_hi=clamp_hi,
-        width=width,
-        height=height,
-    )
-    save_plot(fig, output_path, dpi)
+    with _PLOT_LOCK:
+        fig = plot_variance_overlay(
+            gx,
+            gy,
+            energy,
+            var_data,
+            train_points=train_pts,
+            stationary=stationary if stationary else None,
+            clamp_lo=clamp_lo,
+            clamp_hi=clamp_hi,
+            width=width,
+            height=height,
+        )
+        save_plot(fig, output_path, dpi)
 
 
 @cli.command()
@@ -521,15 +533,16 @@ def fps(
         selected = read_h5_points(f, "selected")
         pruned = read_h5_points(f, "pruned")
 
-    fig = plot_fps_projection(
-        selected["pc1"],
-        selected["pc2"],
-        pruned["pc1"],
-        pruned["pc2"],
-        width=width,
-        height=height,
-    )
-    save_plot(fig, output_path, dpi)
+    with _PLOT_LOCK:
+        fig = plot_fps_projection(
+            selected["pc1"],
+            selected["pc2"],
+            pruned["pc1"],
+            pruned["pc2"],
+            width=width,
+            height=height,
+        )
+        save_plot(fig, output_path, dpi)
 
 
 @cli.command()
@@ -545,8 +558,9 @@ def profile(
     with h5py.File(input_path, "r") as f:
         df = read_h5_table(f, "table")
 
-    fig = plot_energy_profile(df, width=width, height=height)
-    save_plot(fig, output_path, dpi)
+    with _PLOT_LOCK:
+        fig = plot_energy_profile(df, width=width, height=height)
+        save_plot(fig, output_path, dpi)
 
 
 @cli.command()
@@ -581,7 +595,6 @@ def batch(
     parallel: int,
 ):
     """Generate multiple plots from a TOML config."""
-    import threading
     from concurrent.futures import ThreadPoolExecutor, as_completed
 
     import tomllib
@@ -614,8 +627,6 @@ def batch(
         "fps": fps,
         "profile": profile,
     }
-
-    plot_lock = threading.Lock()
 
     def generate_single_plot(entry: dict) -> tuple[str, bool, str | None]:
         """Generate a single plot. Returns (output_name, success, error_msg)."""
@@ -666,9 +677,7 @@ def batch(
         # Not click.testing.CliRunner: it rebinds sys.stdout and sys.stderr for
         # the whole process, which the --parallel worker threads share.
         try:
-            # Click and pyplot keep process-global state, so parallel jobs queue here.
-            with plot_lock:
-                cmds[plot_type].main(args, standalone_mode=False)
+            cmds[plot_type].main(args, standalone_mode=False)
         except click.ClickException as e:
             return entry["output"], False, e.format_message()
         except Exception as e:
