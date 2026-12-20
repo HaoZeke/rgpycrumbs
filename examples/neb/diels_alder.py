@@ -3,7 +3,7 @@
 # requires-python = ">=3.12"
 # dependencies = [
 #   "chemparseplot[neb,plot,xyzrender]>=1.19.0,<2", "matplotlib", "numpy",
-#   "readcon", "readcon-db", "rgsafemath>=0.9", "scipy",
+#   "readcon", "readcon-db", "rgsafemath>=0.9", "scipy", "xyzrender>=0.4.1",
 # ]
 # ///
 """Follow the two forming C–C bonds through the Diels–Alder band.
@@ -26,6 +26,7 @@ from chemparseplot.plot.neb import plot_structure_strip
 from chemparseplot.plot.reaction import changed_bonds
 from chemparseplot.plot.theme import RUHI_DARK_THEME, save_web_pair
 from rgsafemath import blue_norm2_rows
+from xyzrender import build_config
 
 DATA = Path(__file__).resolve().parents[2] / "docs/orgmode/tutorials/data/diels_alder"
 
@@ -109,6 +110,9 @@ def draw(directory: Path) -> None:
             rotation="principal",
             uniform_scale=True,
             renderer="xyzrender",
+            xyzrender_config=(
+                build_config("paton", bond_color=theme.edgecolor) if dark else "paton"
+            ),
         )
         if not dark:
             fig.savefig(directory / "forming-bonds.pdf")
