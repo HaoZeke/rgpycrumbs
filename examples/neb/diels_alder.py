@@ -2,7 +2,7 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#   "chemparseplot[neb,plot,xyzrender]>=1.18.0,<2", "matplotlib", "numpy",
+#   "chemparseplot[neb,plot,xyzrender]>=1.19.0,<2", "matplotlib", "numpy",
 #   "readcon", "readcon-db", "rgsafemath>=0.9", "scipy",
 # ]
 # ///
@@ -24,6 +24,7 @@ from chemparseplot.parse.eon.legacy_band import read_legacy_neb_history
 from chemparseplot.parse.eon.neb_history import read_neb_history, write_neb_corpus
 from chemparseplot.plot.neb import plot_structure_strip
 from chemparseplot.plot.reaction import changed_bonds
+from chemparseplot.plot.theme import RUHI_DARK_THEME, save_web_pair
 from rgsafemath import blue_norm2_rows
 
 DATA = Path(__file__).resolve().parents[2] / "docs/orgmode/tutorials/data/diels_alder"
@@ -56,58 +57,64 @@ def draw(directory: Path) -> None:
     xyz = np.array([atoms.positions for atoms in atoms_list])
     length = blue_norm2_rows(xyz[:, a] - xyz[:, b])
 
-    fig, (ax, strip) = plt.subplots(
-        2,
-        1,
-        figsize=(7, 5.4),
-        dpi=240,
-        layout="constrained",
-        height_ratios=[1, 1.25],
-    )
-    ax.axvline(rc[peak], color="#58636B", ls=":", lw=1.3)
-    ax.text(
-        rc[peak] + 0.1,
-        3.8,
-        f"Image {peak}   ·   {energy[peak]:.3f} eV",
-        color="#374954",
-        va="top",
-        fontsize=9,
-    )
-    for (i, j), y, style, colour in zip(
-        pairs, length.T, ["o-", "s--"], ["#005A70", "#AB421D"], strict=True
-    ):
-        ax.plot(rc, y, style, color=colour, ms=4, label=f"C{i}–C{j}")
-        ax.scatter(
-            rc[peak],
-            y[peak],
-            marker=style[0],
-            color=colour,
-            edgecolor="white",
-            s=65,
-            zorder=5,
+    def figure(theme):
+        dark = theme == RUHI_DARK_THEME
+        colours = ["#81e0de", "#ffa77d"] if dark else ["#005A70", "#AB421D"]
+        fig, (ax, strip) = plt.subplots(
+            2,
+            1,
+            figsize=(7, 5.4),
+            dpi=240,
+            layout="constrained",
+            height_ratios=[1, 1.25],
         )
-    ax.set(xlabel="Path length (Å)", ylabel="C–C distance (Å)")
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.legend(loc="lower left", frameon=False)
+        ax.axvline(rc[peak], color=theme.edgecolor, ls=":", lw=1.3)
+        ax.text(
+            rc[peak] + 0.1,
+            3.8,
+            f"Image {peak}   ·   {energy[peak]:.3f} eV",
+            color=theme.textcolor,
+            va="top",
+            fontsize=9,
+        )
+        for (i, j), y, style, colour in zip(
+            pairs, length.T, ["o-", "s--"], colours, strict=True
+        ):
+            ax.plot(rc, y, style, color=colour, ms=4, label=f"C{i}–C{j}")
+            ax.scatter(
+                rc[peak],
+                y[peak],
+                marker=style[0],
+                color=colour,
+                edgecolor=theme.facecolor,
+                s=65,
+                zorder=5,
+            )
+        ax.set(xlabel="Path length (Å)", ylabel="C–C distance (Å)")
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.legend(loc="lower left", frameon=False)
 
-    indices = [0, peak, len(image) - 1]
-    names = ["Reactant", f"Image {peak}", "Product"]
-    plot_structure_strip(
-        strip,
-        [atoms_list[k] for k in indices],
-        labels=[
-            f"{name}\n{length[k, 0]:.2f} Å  /  {length[k, 1]:.2f} Å"
-            for name, k in zip(names, indices, strict=True)
-        ],
-        sublabel_weight="normal",
-        label_fontsize=10,
-        rotation="principal",
-        uniform_scale=True,
-        renderer="xyzrender",
-    )
-    fig.savefig(directory / "forming-bonds.pdf")
-    fig.savefig(directory / "forming-bonds-web.png", dpi=180)
-    plt.close(fig)
+        indices = [0, peak, len(image) - 1]
+        names = ["Reactant", f"Image {peak}", "Product"]
+        plot_structure_strip(
+            strip,
+            [atoms_list[k] for k in indices],
+            labels=[
+                f"{name}\n{length[k, 0]:.2f} Å  /  {length[k, 1]:.2f} Å"
+                for name, k in zip(names, indices, strict=True)
+            ],
+            sublabel_weight="normal",
+            label_fontsize=10,
+            theme_color=theme.textcolor,
+            rotation="principal",
+            uniform_scale=True,
+            renderer="xyzrender",
+        )
+        if not dark:
+            fig.savefig(directory / "forming-bonds.pdf")
+        return fig
+
+    save_web_pair(figure, directory / "forming-bonds", dpi=180)
     fields = ",".join(f"C{i}_C{j}_A" for i, j in pairs)
     np.savetxt(
         directory / "forming-bonds.csv",

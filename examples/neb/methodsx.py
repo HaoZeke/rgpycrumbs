@@ -3,7 +3,7 @@
 # requires-python = ">=3.12"
 # dependencies = [
 #   "ase", "numpy", "polars", "readcon", "readcon-db", "readcon-ops",
-#   "chemparseplot[neb,plot]>=1.18.0,<2", "rgpycrumbs>=1.18.1,<2", "jax", "httpx", "pillow",
+#   "chemparseplot[neb,plot]>=1.19.0,<2", "rgpycrumbs>=1.18.1,<2", "jax", "httpx",
 # ]
 # [tool.uv.sources]
 # readcon-ops = { git = "https://github.com/lode-org/readcon-ops", rev = "d05ab65b4f15b5fe0019cb684e060a3c3e60b948" }
@@ -42,7 +42,7 @@ from chemparseplot.parse.eon.neb_history import (
 )
 from chemparseplot.plot.neb_map import MapReference, fit_neb_map, plot_neb_map
 from chemparseplot.plot.neb_viewer import write_neb_explorer
-from PIL import Image
+from chemparseplot.plot.theme import save_web_pair
 
 _ARCHIVE = "e03f7bd33e0769cf98ac84f083a2989d0308d851bd9801ea21bf610d63dfead7"
 _SOURCE = (
@@ -137,6 +137,22 @@ def reference_point(case, final, folder, repo):
     return MapReference(case.label, float(r[0]), float(p[0]), ordered)
 
 
+def _export_maps(output, stem, data, atoms, title, projected):
+    def render(theme):
+        return plot_neb_map(
+            data, atoms, title=title, show_height=projected, theme=theme.name
+        )
+
+    fig = plot_neb_map(data, atoms, title=title, show_height=projected)
+    try:
+        fig.savefig(output / f"{stem}.pdf", dpi=210)
+        fig.savefig(output / f"{stem}.png", dpi=200)
+        width, height = fig.get_size_inches()
+    finally:
+        plt.close(fig)
+    save_web_pair(render, output / stem, dpi=min(1450 / width, 1300 / height))
+
+
 def draw(name, folder, output, repo):
     """Check every table against its frames, then work from the resulting corpus."""
     case = CASES[name]
@@ -173,15 +189,7 @@ def draw(name, folder, output, repo):
             msg = "A full GP field and relative variance grid are required"
             raise ValueError(msg)
         stem = case.name + ("-height" if projected else "")
-        fig = plot_neb_map(data, final.atoms, title=case.title, show_height=projected)
-        try:
-            fig.savefig(output / f"{stem}.pdf", dpi=210)
-            fig.savefig(output / f"{stem}.png", dpi=200)
-        finally:
-            plt.close(fig)
-        with Image.open(output / f"{stem}.png") as image:
-            image.thumbnail((1450, 1300), Image.Resampling.LANCZOS)
-            image.save(output / f"{stem}-web.png", optimize=True)
+        _export_maps(output, stem, data, final.atoms, case.title, projected)
         if projected:
             write_neb_explorer(
                 output / f"{case.name}.html", data, final.atoms, title=case.title
