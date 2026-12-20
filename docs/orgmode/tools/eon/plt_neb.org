@@ -26,6 +26,11 @@ Use ~--landscape-mode atlas~ for the plan and structures alone.
 Use ~-o path.html~ for a standalone interactive plot. The
 [[file:../../tutorials/neb-examples.org][three reference paths]] show both projections alongside the structures.
 
+For a single PNG, add ~--theme ruhi-dark~ and replace ~-o pentamer.pdf~
+with ~-o pentamer-dark.png~. In the HTML viewer the colours follow the
+display. Choose image 7 and change the display setting. The selection,
+the orientation of the cluster and the energy of 0.623 eV stay fixed.
+
 * Landscape coordinates
 
 Each image becomes a point at its root mean square deviation (RMSD) from the reactant and from the product.
@@ -72,6 +77,18 @@ uvx --from 'rgpycrumbs==1.18.2' rgpycrumbs eon plt-neb \
 Open =diels/atlas/index.html= alongside =diels/forming-bonds.pdf=.
 The [[https://chemparseplot.rgoswami.me/howto/create_neb_figures.html][chemparseplot guide]] shows how to recover both distances from
 the stored coordinates and plot them above the structures.
+
+The atlas contains two previews of each view. For the plan, use
+=plan-web.png= on a light background and =plan-web-dark.png= on a dark
+one. The corresponding files for the relief begin with =height=.
+Compare the two sets of points against =path.csv=. Each row gives
+the position and measured energy of one image. Both plots use the
+fit in =field.npz=.
+
+The bond plot also comes in two colours. The solid and dashed curves
+in =forming-bonds-web.png= and =forming-bonds-web-dark.png= follow the
+same atom pairs. The distances in =forming-bonds.csv= come from the
+three-dimensional structures.
 
 * Paired files from older eOn runs
 

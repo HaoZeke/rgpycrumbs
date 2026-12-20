@@ -64,11 +64,17 @@ away from it is a model prediction.
 Download =nebviz_results.tar.xz= from [[https://archive.materialscloud.org/records/4tqnh-hav68][R. Goswami, Materials Cloud Archive]]
 ([[https://creativecommons.org/licenses/by/4.0/][CC BY 4.0]]). This example redraws the paths with a common alignment,
 a gradient-enhanced fit and uncertainty contours. From the
-[[https://github.com/HaoZeke/rgpycrumbs/tree/73e3ef3d9c1eb8841ff8b5451a34938e3147ecc3][repository root]], run the [[https://github.com/HaoZeke/rgpycrumbs/blob/73e3ef3d9c1eb8841ff8b5451a34938e3147ecc3/examples/neb/methodsx.py][reproduction script]] with a new output directory.
+[[https://github.com/HaoZeke/rgpycrumbs/tree/v1.19.0][repository root]], run the [[https://github.com/HaoZeke/rgpycrumbs/blob/v1.19.0/examples/neb/methodsx.py][reproduction script]] with a new output directory.
 
 #+begin_src bash
 uv run --script examples/neb/methodsx.py nebviz_results.tar.xz maps
 #+end_src
+
+For the Grignard addition, compare =maps/grignard-height-web.png=
+with =maps/grignard-height-web-dark.png=. The diamond on the path
+marks image 6 in both. The peak in the measured energies is 1.223404 eV,
+even though the fitted surface rises higher away from the path.
+The script also writes =maps/grignard-height.pdf= for print.
 
 | Archive name | Bands | Frames | Last numbered band | Peak (eV) |
 |--------------+-------+--------+--------------------+-----------|

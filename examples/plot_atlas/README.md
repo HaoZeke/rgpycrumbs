@@ -16,9 +16,14 @@ uv run --script examples/plot_atlas/render.py --scene cage --scene potential
 ```
 
 Open `output/cage.pdf` or `output/potential.pdf`. Each scene also produces
-an SVG, a PNG for print and a smaller PNG for the web. Install Atkinson
-Hyperlegible for the lettering in the published plates. The fallback is
-DejaVu Sans. Use the PDF to share a copy with embedded fonts.
+an SVG, a PNG for print and two smaller PNGs for the web. Choose
+`cage-web.png` for a dark page and `cage-web-light.png` for a light page.
+For a plate that opens on a light background, such as the hydrogen scan,
+the second file ends in `-web-dark.png`. The camera, selected frame
+and measurements stay fixed across the pair.
+
+Install Atkinson Hyperlegible for the lettering in the published plates.
+The fallback is DejaVu Sans. Use the PDF to share a copy with embedded fonts.
 
 | Start (s) | `--scene` | Input or calculation |
 | ---: | --- | --- |
