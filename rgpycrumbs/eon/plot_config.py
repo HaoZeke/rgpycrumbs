@@ -311,13 +311,18 @@ def merge_plot_settings(
         for key, value in cli_overrides.items():
             # None may clear an optional color or a command path. It must not
             # wipe a numeric or boolean shared default such as dpi or energy_unit.
-            if value is None and key not in {
-                "facecolor",
-                "fontsize_base",
-                "strip_zoom",
-                "support_radius",
-            } and (
-                key in SHARED_KEYS or key in _BOOL_KEYS or key == "max_surface_points"
+            if (
+                value is None
+                and key
+                not in {
+                    "facecolor",
+                    "fontsize_base",
+                    "strip_zoom",
+                    "support_radius",
+                }
+                and (
+                    key in SHARED_KEYS or key in _BOOL_KEYS or key == "max_surface_points"
+                )
             ):
                 continue
             settings[key] = _coerce_value(key, value)

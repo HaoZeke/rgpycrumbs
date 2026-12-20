@@ -318,9 +318,7 @@ def eon_orbit_rate(path, minimum, atoms, confirm_same_energy_zero):
         or not isinstance(rate_value, (int, float))
         or not np.isfinite(rate_value)
     ):
-        raise ValueError(
-            "expected a finite log_rate_over_reactant in eOn rate metadata"
-        )
+        raise ValueError("expected a finite log_rate_over_reactant in eOn rate metadata")
     controls = {}
     for name in ("hbar", "boltzmann"):
         value = lineb.get(name)

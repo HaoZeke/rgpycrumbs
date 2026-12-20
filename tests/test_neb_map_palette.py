@@ -16,8 +16,7 @@ def test_dark_map_background_and_figure_cleanup(tmp_path, mode):
     from rgpycrumbs.eon.neb_records import draw_map
 
     atoms = [
-        Atoms("COH", positions=[[0, 0, 0], [1.2, 0, 0], [x, 1, 0]])
-        for x in (0, 0.6, 1.2)
+        Atoms("COH", positions=[[0, 0, 0], [1.2, 0, 0], [x, 1, 0]]) for x in (0, 0.6, 1.2)
     ]
     table = pl.DataFrame(
         {

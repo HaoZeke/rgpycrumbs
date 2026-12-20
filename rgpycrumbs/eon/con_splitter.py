@@ -278,8 +278,7 @@ def align_path(frames, mode: AlignMode, iraconf: IRAConfig):
     if mode == AlignMode.ALL:
         logging.info("Aligning [bold]all[/bold] images to reactant reference.")
         return [ref.copy()] + [
-            align_structure_robust(ref, f.copy(), iraconf).atoms
-            for f in frames[1:]
+            align_structure_robust(ref, f.copy(), iraconf).atoms for f in frames[1:]
         ]
 
     if mode == AlignMode.ENDPOINTS:

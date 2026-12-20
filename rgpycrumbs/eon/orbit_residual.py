@@ -377,14 +377,18 @@ def main(
         temperature = float(temperature)
     except (TypeError, ValueError):
         temperature = None
-    if temperature is None or not np.isfinite(temperature) or any(
-        not np.isclose(
-            float(f.metadata.get("temperature_K", temperature)),
-            temperature,
-            rtol=1e-12,
-            atol=0,
+    if (
+        temperature is None
+        or not np.isfinite(temperature)
+        or any(
+            not np.isclose(
+                float(f.metadata.get("temperature_K", temperature)),
+                temperature,
+                rtol=1e-12,
+                atol=0,
+            )
+            for f in frames
         )
-        for f in frames
     ):
         raise click.UsageError("supply a temperature consistent with the orbit metadata")
 

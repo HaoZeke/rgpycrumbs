@@ -507,7 +507,9 @@ def main(
             table.writerow(values)
     ax.set_xlabel("")
     difference.axhline(1, color="black", linewidth=0.8)
-    ratios = [line.get_ydata() for line in difference.get_lines() if len(line.get_ydata())]
+    ratios = [
+        line.get_ydata() for line in difference.get_lines() if len(line.get_ydata())
+    ]
     if ratios:
         samples = np.concatenate([np.asarray(row, dtype=float) for row in ratios])
         samples = samples[np.isfinite(samples) & (samples > 0)]
