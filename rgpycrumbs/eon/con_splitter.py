@@ -264,8 +264,8 @@ class AlignMode(Enum):
 class SplitMode(Enum):
     """Defines trajectory validation strictness."""
 
-    NEB = "neb"  # Strict: must be a clean multiple of images_per_path
-    FLEX = "flex"  # Flexible: allows partial paths or simple slicing
+    NEB = "neb"  # Report incomplete trailing paths.
+    FLEX = "flex"  # Select complete paths silently.
 
 
 def align_path(frames, mode: AlignMode, iraconf: IRAConfig):
@@ -330,7 +330,7 @@ def _write_text_nofollow(path: Path, text: str) -> None:
     "--mode",
     type=click.Choice([m.value for m in SplitMode]),
     default=SplitMode.FLEX.value,
-    help="Validation mode: 'neb' (strict multiples) or 'normal' (flexible).",
+    help="Warn about incomplete trailing paths in 'neb' mode. 'flex' omits them quietly.",
 )
 @click.option(
     "--output-dir",
@@ -441,14 +441,13 @@ def con_splitter(
     num_paths = total_frames // images_per_path
     remainder = total_frames % images_per_path
 
-    # Validation Logic based on Mode
-    if mode == SplitMode.NEB.value and remainder != 0:
-        logging.critical(
-            f"Trajectory has {total_frames} frames,"
-            f" which is not a multiple of {images_per_path}. "
-            f"This often indicates an interrupted NEB calculation."
+    if mode == SplitMode.NEB.value and remainder and num_paths:
+        logging.warning(
+            "Ignoring %d trailing frames after %d complete paths of %d images.",
+            remainder,
+            num_paths,
+            images_per_path,
         )
-        sys.exit(1)
 
     if total_frames < images_per_path:
         logging.critical(
