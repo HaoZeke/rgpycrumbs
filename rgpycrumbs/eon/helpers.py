@@ -90,7 +90,7 @@ def load_profile_rows(path: Path, mass_weighted: bool = False):
     import numpy as np
 
     path = Path(path)
-    if path.suffix != ".con":
+    if path.suffix.lower() != ".con":
         if mass_weighted:
             log.warning(
                 "%s has no mass-weighted coordinate; using the path one", path.name
@@ -133,4 +133,6 @@ def load_profile_rows(path: Path, mass_weighted: bool = False):
         ):
             raise ValueError(f"{path.name} frame {i} has a non-finite profile value")
         rows.append(values)
+    if not rows:
+        return np.zeros((5, 0))
     return np.asarray(rows).T

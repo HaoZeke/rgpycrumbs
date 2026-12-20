@@ -11,7 +11,11 @@ from pathlib import Path
 
 
 def sha256(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def single_point(
@@ -31,7 +35,13 @@ def single_point(
 
     from ase.io import write  # noqa: PLC0415
 
-    if multiplicity < 1 or int(multiplicity) != multiplicity or int(charge) != charge:
+    if (
+        isinstance(charge, bool)
+        or isinstance(multiplicity, bool)
+        or not isinstance(charge, int)
+        or not isinstance(multiplicity, int)
+        or multiplicity < 1
+    ):
         raise ValueError(
             "Charge and multiplicity must be integers; multiplicity is positive"
         )
@@ -71,7 +81,6 @@ def single_point(
     # directory that later calls would take for a finished one.
     directory.parent.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix=f".{directory.name}.", dir=directory.parent))
-    work.chmod(0o755)
     (work / "geometry.xyz").write_text(geometry)
     control = f"$scc\n  iterations={max_scc_iterations}\n  broydamp={broydamp}\n$write\n  wiberg=true\n"
     if density:

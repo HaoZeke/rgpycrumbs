@@ -1,4 +1,5 @@
 import logging
+import threading
 from dataclasses import dataclass
 from enum import Enum, auto
 
@@ -14,6 +15,16 @@ try:
     ira_mod = _import_from_parent_env("ira_mod")
 except ImportError:
     ira_mod = None
+
+# IRA's Fortran workspace is process-global. Match calls must not overlap.
+_IRA_LOCK = threading.Lock()
+
+
+def _detach_native(value):
+    """Copy arrays before the next IRA match reuses the Fortran workspace."""
+    if isinstance(value, np.ndarray):
+        return np.array(value, copy=True)
+    return value
 
 
 @dataclass(frozen=True)
@@ -115,15 +126,17 @@ def _apply_ira_alignment(
         kmax=config.kmax,
     )
 
-    raw_output = ira_instance.match(
-        inputs.ref_count,
-        inputs.ref_numbers,
-        inputs.ref_positions,
-        inputs.mobile_count,
-        inputs.mobile_numbers,
-        inputs.mobile_positions,
-        inputs.kmax,
-    )
+    with _IRA_LOCK:
+        raw_output = ira_instance.match(
+            inputs.ref_count,
+            inputs.ref_numbers,
+            inputs.ref_positions,
+            inputs.mobile_count,
+            inputs.mobile_numbers,
+            inputs.mobile_positions,
+            inputs.kmax,
+        )
+        raw_output = tuple(_detach_native(part) for part in raw_output)
     res = IRAMatchResults(*raw_output)
 
     order = np.asarray(res.permutation)
@@ -134,12 +147,22 @@ def _apply_ira_alignment(
     if not np.array_equal(mobile_atoms.numbers[: len(ref_atoms)], ref_atoms.numbers):
         msg = "IRA correspondence changes element identities"
         raise ValueError(msg)
-    if np.linalg.det(res.rotation) < 0:
-        # A mirror may minimise the IRA distance. Only the correspondence
-        # can be reused for a physical path through a chiral molecule.
-        _proper_match(ref_atoms, mobile_atoms)
+    rotation = np.asarray(res.rotation, dtype=float)
+    translation = np.asarray(res.translation, dtype=float)
+    proper = (
+        rotation.shape == (3, 3)
+        and translation.shape == (3,)
+        and np.isfinite(rotation).all()
+        and np.isfinite(translation).all()
+        and np.allclose(rotation.T @ rotation, np.eye(3), atol=1e-5)
+        and float(np.linalg.det(rotation)) > 0
+    )
+    if proper:
+        _transform(mobile_atoms, rotation.T, translation)
     else:
-        _transform(mobile_atoms, res.rotation.T, res.translation)
+        # A mirror, a singular matrix, or a non-finite result cannot be applied.
+        # Only the correspondence is reused for a physical path.
+        _proper_match(ref_atoms, mobile_atoms)
     return True
 
 
@@ -152,6 +175,8 @@ def _transform(atoms, rotation, shift):
 
 def _superpose(ref, mobile):
     """Fit the matched prefix by a proper rotation, keeping any other atoms."""
+    if len(ref) == 0:
+        return
     if len(ref) > len(mobile):
         msg = "The reference has more atoms than the mobile structure"
         raise ValueError(msg)

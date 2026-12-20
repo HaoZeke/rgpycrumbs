@@ -278,9 +278,7 @@ def align_path(frames, mode: AlignMode, iraconf: IRAConfig):
     if mode == AlignMode.ALL:
         logging.info("Aligning [bold]all[/bold] images to reactant reference.")
         return [ref.copy()] + [
-            align_structure_robust(
-                ref, f.copy(), IRAConfig(iraconf.use_ira, iraconf.kmax)
-            ).atoms
+            align_structure_robust(ref, f.copy(), iraconf).atoms
             for f in frames[1:]
         ]
 
@@ -362,7 +360,7 @@ def _write_text_nofollow(path: Path, text: str) -> None:
     "--box-diagonal",
     nargs=3,
     type=(float, float, float),
-    default=(25.0, 25.0, 25.0),
+    default=None,
     show_default=True,
     help="Override the unit cell dimensions (Å) during processing.",
 )
@@ -395,7 +393,7 @@ def con_splitter(
     images_per_path: int,
     path_index: int,
     center: bool,
-    box_diagonal: tuple[float, float, float],
+    box_diagonal: tuple[float, float, float] | None,
     align_type: str,
     use_ira: bool,
     ira_kmax: float,
@@ -445,11 +443,12 @@ def con_splitter(
 
     # Validation Logic based on Mode
     if mode == SplitMode.NEB.value and remainder != 0:
-        logging.warning(
+        logging.critical(
             f"Trajectory has {total_frames} frames,"
             f" which is not a multiple of {images_per_path}. "
             f"This often indicates an interrupted NEB calculation."
         )
+        sys.exit(1)
 
     if total_frames < images_per_path:
         logging.critical(
@@ -472,15 +471,19 @@ def con_splitter(
 
     if center:
         logging.info("Centering structures...")
-    if box_diagonal:
+    if box_diagonal is not None:
         logging.info("Overriding box...")
+    if box_diagonal is not None and not center:
+        for atoms in frames:
+            atoms.set_cell(box_diagonal)
     if center and len(frames) > 0:
         ref_atoms = frames[0].copy()
         ref_center = ref_atoms.get_center_of_mass()
-        box_center = [d / 2.0 for d in box_diagonal]
+        lengths = box_diagonal if box_diagonal is not None else ref_atoms.cell.lengths()
+        box_center = [d / 2.0 for d in lengths]
         shift = box_center - ref_center
         for atoms in frames:
-            atoms.set_cell(box_diagonal)
+            atoms.set_cell(lengths)
             atoms.translate(shift)
 
     align_strategy = AlignMode(align_type)

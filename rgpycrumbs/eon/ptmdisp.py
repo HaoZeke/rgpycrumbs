@@ -236,17 +236,17 @@ def find_mismatch_indices(
 
             atoms = read_first_atoms(path)
         else:
-            atoms = aseio.read(filename)
+            atoms = aseio.read(filename, index=0)
             # The eon reader of ase, which takes compressed .con files, drops
             # the periodic flags. All three are the default of the format.
             if filetype(parse_filename(str(filename))[0]) == "eon":
                 atoms.set_pbc(True)
     except FileNotFoundError:
         log.critical(f"Error: The file '{filename}' was not found.")
-        sys.exit(1)
+        raise
     except Exception as e:
         log.critical(f"Failed to read or parse file '{filename}'. Error: {e}")
-        sys.exit(1)
+        raise
 
     structure_map = STRUCTURE_TYPE_MAP
     to_ovito = ase_to_ovito

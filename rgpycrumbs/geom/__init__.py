@@ -25,5 +25,7 @@ def __getattr__(name: str) -> Any:
         import importlib
 
         mod = importlib.import_module(f"rgpycrumbs.geom.{_LAZY_IMPORTS[name]}")
-        return getattr(mod, name)
+        value = getattr(mod, name)
+        globals()[name] = value
+        return value
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

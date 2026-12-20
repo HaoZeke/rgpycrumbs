@@ -16,9 +16,9 @@ class IRAComp:
     .. versionadded:: 1.0.0
     """
 
-    rot: np.array
-    trans: np.array
-    perm: np.array
+    rot: np.ndarray
+    trans: np.ndarray
+    perm: np.ndarray
     hd: float
 
 
@@ -78,6 +78,8 @@ def calculate_rmsd(atm1, atm2, k_factor=2.8):
 
     .. versionadded:: 1.0.0
     """
+    if len(atm1) == 0 and len(atm2) == 0:
+        return 0.0
     ira_comp = do_ira(atm1, atm2, k_factor)
     atm2_coords_permuted = atm2.get_positions()[ira_comp.perm]
     atm2_coords_transformed = (

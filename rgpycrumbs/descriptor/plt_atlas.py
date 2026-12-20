@@ -45,11 +45,18 @@ _DEFAULT_BANDS = (
 
 
 def _parse_band(spec: str, source: Path) -> dict:
-    parts = spec.split(":", 2)
-    if len(parts) < 2:
+    key, sep, rest = spec.partition(":")
+    if not sep or not key or not rest:
         raise click.BadParameter(f"Expected 'key:Title[:elev]', got {spec!r}")
-    key, title = parts[0], parts[1]
-    elev = float(parts[2]) if len(parts) == 3 and parts[2] else 65.0
+    title, elev = rest, 65.0
+    head, sep2, tail = rest.rpartition(":")
+    if sep2 and tail:
+        try:
+            elev = float(tail)
+        except ValueError:
+            title = rest
+        else:
+            title = head
     return {"key": key, "title": title, "elev": elev, "source": source}
 
 

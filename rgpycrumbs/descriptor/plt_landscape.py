@@ -45,11 +45,12 @@ _DEFAULT_PANELS = (
 
 def _parse_panel(spec: str, source: Path) -> dict:
     parts = spec.split(":", 3)
-    if len(parts) != 4:
+    if len(parts) < 4 or not all(parts[:3]):
         raise click.BadParameter(
             f"Expected 'soap_key:cart_key:oci_key:Title', got {spec!r}"
         )
-    soap_key, cart_key, oci_key, title = (p.strip() for p in parts)
+    soap_key, cart_key, oci_key = (p.strip() for p in parts[:3])
+    title = parts[3].strip()
     return {
         "source": source,
         "soap_key": soap_key,

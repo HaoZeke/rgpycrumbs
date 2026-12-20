@@ -135,6 +135,15 @@ def match_atoms(
     if target_coords.size == 0:
         log.warning("No target coordinates provided.")
         return []
+    if target_coords.ndim != 2 or target_coords.shape[1] != _EXPECTED_COORD_COLS:
+        log.error(
+            "Target coordinates must have shape (n, 3); got %s.",
+            getattr(target_coords, "shape", None),
+        )
+        return []
+    if len(atoms) == 0:
+        log.warning("Structure file %s contains no atoms.", structure_file)
+        return []
 
     atom_coords = atoms.get_positions()
     atom_symbols = atoms.get_chemical_symbols()

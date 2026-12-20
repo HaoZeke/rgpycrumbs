@@ -66,7 +66,7 @@ class SaddleMeasure:
     dimer_trans: str = "n/a"
     init_energy: float = np.nan
     barrier: float = np.nan
-    mol_id: int = np.nan
+    mol_id: float = np.nan
     spin: str = "unknown"
     scf: float = np.nan
     termination_status: str = "not set"
