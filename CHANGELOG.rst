@@ -1,3 +1,40 @@
+rgpycrumbs 1.19.0 (2026-12-20)
+==============================
+
+Added
+-----
+
+- Choose ``--theme ruhi-dark`` for a reaction path in plan or relief.
+  Each path example supplies two web previews and a PDF for print.
+  This includes the five-site exchange, both forming bonds in the
+  Diels–Alder reaction and the three MethodsX maps. The ten plates
+  in the atlas also have light and dark versions.
+
+Fixed
+-----
+
+- Preserve periodic distances during structure comparison and keep the
+  coordinates of an alignment separate from its inputs.
+- Select the barrier from the interior images of the path. Warn about
+  an interrupted final band and keep the complete bands available.
+  Descriptor panels accept an empty key for the optional third column.
+- Check the path and vibrational modes used in instanton rates and
+  compare rates over the temperature range in the input.
+- Read the inputs for a batch of Gaussian process plots in parallel.
+  Only the drawing and writing of each figure need the Matplotlib lock.
+- Respect the command settings for dependency installation and use
+  chemparseplot 1.19 or later in the plotting commands and examples.
+
+Documentation
+-------------
+
+- Follow the two forming bonds through four bands of the Diels–Alder
+  reaction in the `path examples
+  <https://rgpycrumbs.rgoswami.me/tutorials/neb-examples.html>`_.
+  The distances come from the atomic coordinates. The same examples
+  compare the measured barrier for the Grignard addition with the
+  height of the fitted surface away from the path.
+
 rgpycrumbs 1.18.2 (2026-12-19)
 ==============================
 
