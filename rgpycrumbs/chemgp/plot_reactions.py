@@ -74,6 +74,10 @@ def cli(config, output, xtb):
         raise ValueError(msg)
     cases, records, bonds = [], [], []
     for case in settings["cases"]:
+        case_id = str(case["id"])
+        if not case_id or Path(case_id).name != case_id or case_id in {".", ".."}:
+            msg = "Reaction id must be a single path segment"
+            raise ValueError(msg)
         states = case["states"]
         if len(states) != expected:
             msg = (
@@ -92,7 +96,7 @@ def cli(config, output, xtb):
         ):
             if i not in rendered:
                 continue
-            target = output / case["id"] / str(i)
+            target = output / case_id / str(i)
             record = single_point(
                 frame,
                 target,

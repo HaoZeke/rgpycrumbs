@@ -190,11 +190,31 @@ NEB_PROFILE_MAIN_HEIGHT_IN = 3.55
 
 # --- CLI ---
 def _normalize_path(data: np.ndarray) -> None:
-    """Rescale arc length and its conjugate force in the same profile."""
-    length = float(np.max(data[1]))
-    if length > 0:
-        data[1] = data[1] / length
-        data[3] = data[3] * length
+    """Map a finite arc-length span onto [0, 1] and scale the conjugate force."""
+    arc = np.asarray(data[1], dtype=float)
+    finite = np.isfinite(arc)
+    if not finite.any():
+        return
+    start = float(arc[finite][0])
+    end = float(arc[finite][-1])
+    span = end - start
+    if not np.isfinite(span) or span <= 0:
+        return
+    data[1] = (arc - start) / span
+    data[3] = np.asarray(data[3], dtype=float) * span
+
+
+def _barrier_index(values: np.ndarray, *, interior: bool) -> int:
+    """Index of the highest finite sample. Interior bands skip the endpoints."""
+    sample = values
+    offset = 0
+    if interior and len(values) >= 3 and np.isfinite(values[1:-1]).any():
+        sample = values[1:-1]
+        offset = 1
+    finite = np.isfinite(sample)
+    if not finite.any():
+        return 0
+    return int(np.argmax(np.where(finite, sample, -np.inf))) + offset
 
 
 @mpl.rc_context()
@@ -788,9 +808,9 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
         else:
             # Fallback to heuristic
             if plot_mode == "energy":
-                saddle_idx = np.argmax(final_z[1:-1]) + 1
+                saddle_idx = _barrier_index(final_z, interior=True)
             else:
-                saddle_idx = np.argmin(final_z)
+                saddle_idx = int(np.argmin(final_z)) if len(final_z) else 0
             sp_x_raw, sp_y_raw = final_r[saddle_idx], final_p[saddle_idx]
 
         # Apply projection to saddle point if enabled
@@ -856,9 +876,9 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
 
             # Saddle index for labels (explicit SP may still be a separate geometry).
             if plot_mode == "energy":
-                s_idx = int(np.argmax(final_z[1:-1]) + 1)
+                s_idx = _barrier_index(final_z, interior=True)
             else:
-                s_idx = int(np.argmin(final_z))
+                s_idx = int(np.argmin(final_z)) if len(final_z) else 0
 
             if plot_structures == "all":
                 # One entry per band image (no R/SP/P *and* numeric duplicates at

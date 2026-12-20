@@ -1,8 +1,7 @@
+#!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2023-present Rohit Goswami <rog32@hi.is>
 #
 # SPDX-License-Identifier: MIT
-
-#!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
@@ -192,7 +191,7 @@ def surface(
         gx, gy = np.meshgrid(np.arange(nx), np.arange(ny))
 
     levels = None
-    if clamp_lo is not None and clamp_hi is not None:
+    if clamp_lo is not None and clamp_hi is not None and clamp_lo < clamp_hi:
         levels = np.linspace(clamp_lo, clamp_hi, 25)
 
     fig = plot_surface_contour(
@@ -236,7 +235,11 @@ def quality(
         # Auto-detect n values from grid names if not specified
         if not n_points:
             grid_names = [k for k in f["grids"].keys() if k.startswith("gp_mean_N")]
-            n_points = sorted(int(k.replace("gp_mean_N", "")) for k in grid_names)
+            n_points = sorted(
+                int(k.removeprefix("gp_mean_N"))
+                for k in grid_names
+                if k.removeprefix("gp_mean_N").isdigit()
+            )
         if not n_points:
             raise click.ClickException(
                 f"{input_path} has no grids/gp_mean_N<n> grid to plot"
@@ -578,6 +581,7 @@ def batch(
     parallel: int,
 ):
     """Generate multiple plots from a TOML config."""
+    import threading
     from concurrent.futures import ThreadPoolExecutor, as_completed
 
     import tomllib
@@ -610,6 +614,8 @@ def batch(
         "fps": fps,
         "profile": profile,
     }
+
+    plot_lock = threading.Lock()
 
     def generate_single_plot(entry: dict) -> tuple[str, bool, str | None]:
         """Generate a single plot. Returns (output_name, success, error_msg)."""
@@ -660,7 +666,9 @@ def batch(
         # Not click.testing.CliRunner: it rebinds sys.stdout and sys.stderr for
         # the whole process, which the --parallel worker threads share.
         try:
-            cmds[plot_type].main(args, standalone_mode=False)
+            # Click and pyplot keep process-global state, so parallel jobs queue here.
+            with plot_lock:
+                cmds[plot_type].main(args, standalone_mode=False)
         except click.ClickException as e:
             return entry["output"], False, e.format_message()
         except Exception as e:

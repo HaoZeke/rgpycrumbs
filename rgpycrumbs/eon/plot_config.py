@@ -8,7 +8,7 @@ Command-specific inputs/outputs live under ``[neb]``, ``[min]``, or ``[saddle]``
 
 Merge order (later wins for explicit CLI overrides only)::
 
-    shared defaults < command defaults < [shared] + [command] from file
+    shared defaults < command defaults < flat file keys < [shared] and [command]
     < Click parameters whose source is not DEFAULT
 
 .. versionadded:: 1.8.2
@@ -245,15 +245,7 @@ def extract_config_layers(
     shared: dict[str, Any] = {}
     command_layer: dict[str, Any] = {}
 
-    shared_block = data.get("shared")
-    if isinstance(shared_block, dict):
-        shared.update(_flatten_section(shared_block))
-
-    command_block = data.get(command)
-    if isinstance(command_block, dict):
-        command_layer.update(_flatten_section(command_block))
-
-    # Flat keys at top level: shared knobs apply globally; others go to command.
+    # Flat keys first so a later [shared] or [command] table overrides them.
     for key, value in data.items():
         if key in {"shared", "neb", "min", "saddle"}:
             continue
@@ -264,6 +256,14 @@ def extract_config_layers(
             shared[key] = coerced
         else:
             command_layer[key] = coerced
+
+    shared_block = data.get("shared")
+    if isinstance(shared_block, dict):
+        shared.update(_flatten_section(shared_block))
+
+    command_block = data.get(command)
+    if isinstance(command_block, dict):
+        command_layer.update(_flatten_section(command_block))
     return shared, command_layer
 
 
@@ -309,11 +309,16 @@ def merge_plot_settings(
 
     if cli_overrides:
         for key, value in cli_overrides.items():
-            if value is None and (
-                key not in SHARED_KEYS or key in _BOOL_KEYS or key == "max_surface_points"
+            # None may clear an optional color or a command path. It must not
+            # wipe a numeric or boolean shared default such as dpi or energy_unit.
+            if value is None and key not in {
+                "facecolor",
+                "fontsize_base",
+                "strip_zoom",
+                "support_radius",
+            } and (
+                key in SHARED_KEYS or key in _BOOL_KEYS or key == "max_surface_points"
             ):
-                # None clears a color or a path. It does not turn a boolean
-                # or the surface-point cap into a later TypeError.
                 continue
             settings[key] = _coerce_value(key, value)
 
