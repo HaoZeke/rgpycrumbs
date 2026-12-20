@@ -8,13 +8,13 @@ from matplotlib.colors import LightSource
 from paths import trace
 
 
-def diffusion(data, t, dpi, progress):
+def diffusion(data, t, dpi, progress, *, light=True):
     page = Page(
         8,
         "Diffusion Monte Carlo",
         "chemparseplot   /   QMCPACK",
         dpi,
-        light=True,
+        light=light,
         progress=progress,
     )
     series = data.diffusion
@@ -77,12 +77,13 @@ def torus(page, t, result, scale):
     ax.add_collection(patch)
 
 
-def hills(data, t, dpi, progress):
+def hills(data, t, dpi, progress, *, light=False):
     page = Page(
         9,
         "Periodic coordinates",
         "chemparseplot   /   PLUMED   /   synthetic HILLS",
         dpi,
+        light=light,
         progress=progress,
     )
     hills_input, scale = data.bias
@@ -139,12 +140,13 @@ def hills(data, t, dpi, progress):
     return page
 
 
-def potential(data, t, dpi, progress):
+def potential(data, t, dpi, progress, *, light=False):
     page = Page(
         10,
         "Gradient descent",
         "rgpycrumbs   /   Müller–Brown potential",
         dpi,
+        light=light,
         progress=progress,
     )
     x, y, z, (minima, saddles, branches) = data.potential
@@ -158,8 +160,8 @@ def potential(data, t, dpi, progress):
     page.text(0.055, 0.092, "Dimensionless coordinates", 14, page.mute)
     ax = page.plot((0.407, 0.128, 0.522, 0.709))
     ax.grid(False)
-    light = LightSource(azdeg=312, altdeg=45)
-    relief = light.shade(
+    lamp = LightSource(azdeg=312, altdeg=45)
+    relief = lamp.shade(
         z,
         OCEAN,
         vert_exag=0.006,

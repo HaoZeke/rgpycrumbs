@@ -7,12 +7,13 @@ from matplotlib.patches import RegularPolygon
 from scipy.ndimage import gaussian_filter
 
 
-def cage(data, t, dpi, progress):
+def cage(data, t, dpi, progress, *, light=False):
     page = Page(
         1,
         "Ring topology",
         "chemparseplot   /   d-SEAMS   /   ASE",
         dpi,
+        light=light,
         progress=progress,
     )
     points, report = data.cage
@@ -46,9 +47,9 @@ def cage(data, t, dpi, progress):
         if normal @ (np.array([0, 0, camera]) - center) <= 0:
             continue
         pigment = np.array(to_rgb(page.d if len(loop) == 5 else page.a))
-        light = max(0, normal @ [-0.46, 0.61, 0.64])
-        shade = 0.29 + 0.70 * light
-        color = np.clip(pigment * shade + light**12 * 0.18, 0, 1)
+        incidence = max(0, normal @ [-0.46, 0.61, 0.64])
+        shade = 0.29 + 0.70 * incidence
+        color = np.clip(pigment * shade + incidence**12 * 0.18, 0, 1)
         faces.append((center[2], list(loop), color))
     visible = sorted({i for _, loop, _ in faces for i in loop})
     for _, loop, color in sorted(faces, key=lambda face: face[0]):
@@ -61,13 +62,13 @@ def cage(data, t, dpi, progress):
     return page
 
 
-def packing(data, t, dpi, progress):
+def packing(data, t, dpi, progress, *, light=True):
     page = Page(
         2,
         "Lennard-Jones clusters",
         "landfold   /   chemparseplot",
         dpi,
-        light=True,
+        light=light,
         progress=progress,
     )
     page.title(0.054, 0.841, "One cluster, two packings", 43)
@@ -96,12 +97,13 @@ def packing(data, t, dpi, progress):
     return page
 
 
-def committor(data, t, dpi, progress):
+def committor(data, t, dpi, progress, *, light=False):
     page = Page(
         3,
         "Projection",
         "landfold   /   LJ38   /   3,451 structures",
         dpi,
+        light=light,
         progress=progress,
     )
     xy, q = data.committor

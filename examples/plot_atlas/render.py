@@ -138,7 +138,14 @@ def render(job):
         page.draw()
         for suffix in ("png", "pdf", "svg"):
             page.fig.savefig(target.with_suffix("." + suffix))
+        # Keep the print palette and the original preview for existing links.
         page.fig.savefig(target.with_name(target.name + "-web.png"), dpi=75)
+        alternate = not page.light
+        page.fig.clear()
+        page = scene(data, POSTERS[number], DPI, None, light=alternate)
+        page.draw()
+        suffix = "light" if alternate else "dark"
+        page.fig.savefig(target.with_name(f"{target.name}-web-{suffix}.png"), dpi=75)
         page.fig.clear()
     if args.film:
         render_clip(scene, data, folder / f"{number:02d}.mp4", number)

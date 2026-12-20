@@ -15,13 +15,13 @@ def trace(ax, x, y, i, color, *, fill=False):
     )
 
 
-def hydrogen(data, t, dpi, progress):
+def hydrogen(data, t, dpi, progress, *, light=True):
     page = Page(
         4,
         "Bond scan",
         "chemparseplot   /   ORCA   /   UHF · def2-SVP",
         dpi,
-        light=True,
+        light=light,
         progress=progress,
     )
     x, energy = data.hydrogen
@@ -60,12 +60,13 @@ def hydrogen(data, t, dpi, progress):
     return page
 
 
-def reaction(data, t, dpi, progress):
+def reaction(data, t, dpi, progress, *, light=False):
     page = Page(
         5,
         "Nudged elastic band",
         "rgpycrumbs   /   eOn   /   Diels–Alder",
         dpi,
+        light=light,
         progress=progress,
     )
     profiles, frames = data.bands
@@ -104,13 +105,13 @@ def reaction(data, t, dpi, progress):
     return page
 
 
-def saddle(data, t, dpi, progress):
+def saddle(data, t, dpi, progress, *, light=True):
     page = Page(
         6,
         "Dimer search",
         "rgpycrumbs   /   eOn   /   GFN2-xTB",
         dpi,
-        light=True,
+        light=light,
         progress=progress,
     )
     run = data.saddle
@@ -144,12 +145,13 @@ def saddle(data, t, dpi, progress):
     return page
 
 
-def solvers(data, t, dpi, progress):
+def solvers(data, t, dpi, progress, *, light=False):
     page = Page(
         7,
         "Surrogate optimization",
         "rgpycrumbs   /   GPRidge   /   LJ5",
         dpi,
+        light=light,
         progress=progress,
     )
     page.title(0.054, 0.84, "The cost of a path", 43)
