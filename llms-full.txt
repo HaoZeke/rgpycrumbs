@@ -571,11 +571,17 @@ away from it is a model prediction.
 Download `nebviz_results.tar.xz` from [R. Goswami, Materials Cloud Archive](https://archive.materialscloud.org/records/4tqnh-hav68)
 ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). This example redraws the paths with a common alignment,
 a gradient-enhanced fit and uncertainty contours. From the
-[repository root](https://github.com/HaoZeke/rgpycrumbs/tree/73e3ef3d9c1eb8841ff8b5451a34938e3147ecc3), run the [reproduction script](https://github.com/HaoZeke/rgpycrumbs/blob/73e3ef3d9c1eb8841ff8b5451a34938e3147ecc3/examples/neb/methodsx.py) with a new output directory.
+[repository root](https://github.com/HaoZeke/rgpycrumbs/tree/v1.19.0), run the [reproduction script](https://github.com/HaoZeke/rgpycrumbs/blob/v1.19.0/examples/neb/methodsx.py) with a new output directory.
 
 ```bash
 uv run --script examples/neb/methodsx.py nebviz_results.tar.xz maps
 ```
+
+For the Grignard addition, compare `maps/grignard-height-web.png`
+with `maps/grignard-height-web-dark.png`. The diamond on the path
+marks image 6 in both. The peak in the measured energies is 1.223404 eV,
+even though the fitted surface rises higher away from the path.
+The script also writes `maps/grignard-height.pdf` for print.
 
 | Archive name | Bands | Frames | Last numbered band | Peak (eV) |
 |---|---|---|---|---|
@@ -619,7 +625,7 @@ cd rgpycrumbs
 cd docs/orgmode/tutorials
 export JAX_ENABLE_X64=true
 uv run --project ../../.. --with 'jax[cpu]' --with adjustText \
-  --with 'chemparseplot[neb,plot]>=1.18.0,<2' python
+  --with 'chemparseplot[neb,plot]>=1.19.0,<2' python
 ```
 
 The data paths are relative to the tutorials directory. The command
@@ -3573,6 +3579,11 @@ Use `--landscape-mode atlas` for the plan and structures alone.
 Use `-o path.html` for a standalone interactive plot. The
 [three reference paths](https://rgpycrumbs.rgoswami.me/tutorials/neb-examples) show both projections alongside the structures.
 
+For a single PNG, add `--theme ruhi-dark` and replace `-o pentamer.pdf`
+with `-o pentamer-dark.png`. In the HTML viewer the colours follow the
+display. Choose image 7 and change the display setting. The selection,
+the orientation of the cluster and the energy of 0.623 eV stay fixed.
+
 ### Landscape coordinates
 
 Each image becomes a point at its root mean square deviation (RMSD) from the reactant and from the product.
@@ -3612,6 +3623,18 @@ uvx --from 'rgpycrumbs==1.18.2' rgpycrumbs eon plt-neb \
 Open `diels/atlas/index.html` alongside `diels/forming-bonds.pdf`.
 The [chemparseplot guide](https://chemparseplot.rgoswami.me/howto/create_neb_figures.html) shows how to recover both distances from
 the stored coordinates and plot them above the structures.
+
+The atlas contains two previews of each view. For the plan, use
+`plan-web.png` on a light background and `plan-web-dark.png` on a dark
+one. The corresponding files for the relief begin with `height`.
+Compare the two sets of points against `path.csv`. Each row gives
+the position and measured energy of one image. Both plots use the
+fit in `field.npz`.
+
+The bond plot also comes in two colours. The solid and dashed curves
+in `forming-bonds-web.png` and `forming-bonds-web-dark.png` follow the
+same atom pairs. The distances in `forming-bonds.csv` come from the
+three-dimensional structures.
 
 ### Paired files from older eOn runs
 
