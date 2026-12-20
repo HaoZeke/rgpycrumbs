@@ -53,7 +53,7 @@ def _prefer_in_env_interpreter(
     force_uv: bool | None = None,
 ) -> bool:
     """Decide whether to run scripts with ``sys.executable`` instead of ``uv run``."""
-    if is_dev or _env_flag("RGPYCRUMBS_DEV"):
+    if is_dev or _env_flag("RGPYCRUMBS_DEV") or _env_flag("RGPKGS_DEV"):
         return True
     # force_uv: CLI/env/config layer (None → re-read env only for back-compat)
     if force_uv is True or (force_uv is None and _env_flag("RGPYCRUMBS_FORCE_UV")):
@@ -69,7 +69,7 @@ def _prefer_in_env_interpreter(
 
 def _normalize_dist_name(name: str) -> str:
     """PEP 503-ish normalize for comparing package names."""
-    return name.strip().lower().replace("_", "-")
+    return re.sub(r"[-_.]+", "-", name.strip().lower())
 
 
 def _pyproject_project_name(pyproject: Path) -> str | None:
@@ -101,9 +101,9 @@ def _pyproject_project_name(pyproject: Path) -> str | None:
         if stripped.startswith("[") and stripped.endswith("]"):
             in_project = stripped == "[project]"
             continue
-        if in_project and stripped.startswith("name"):
+        if in_project and re.match(r"name\s*=", stripped):
             _, _, rhs = stripped.partition("=")
-            name = rhs.strip().strip("\"'")
+            name = rhs.split("#", 1)[0].strip().strip("\"'")
             if name:
                 return name
     return None
@@ -362,9 +362,12 @@ def _report_references(report: Path, destination: Path | None) -> None:
         click.echo(text, err=True, nl=False)
         if destination is not None:
             filename = f"{package}_citations.bib"
+            source = report / filename
+            if not source.is_file():
+                continue
             target = destination / filename
             try:
-                _write_bytes_nofollow(target, (report / filename).read_bytes())
+                _write_bytes_nofollow(target, source.read_bytes())
             except OSError as exc:
                 if exc.errno != errno.ELOOP:
                     raise
@@ -420,6 +423,7 @@ def _dispatch(
         PINS_ENV,
         SBOM_PINS_ENV,
         checked_pins,
+        pins_from_env,
         pins_to_constraint_lines,
     )
 
@@ -449,9 +453,16 @@ def _dispatch(
     pins: dict[str, str] = {}
     if resolved_lock is not None:
         pins = _load_lock_pins_or_exit(resolved_lock)
-    # [pins.packages] from TOML override lock-file versions
+    # [pins.packages] from TOML override lock-file versions.
+    # Environment pins are last, matching api.suite_pins.
     for name, ver in cfg.merged_package_pins_normalized().items():
         pins[name] = ver
+    try:
+        for name, ver in pins_from_env().items():
+            pins[name] = ver
+    except ValueError as exc:
+        click.echo(f"Error: invalid lock pin environment: {exc}", err=True)
+        sys.exit(1)
     if cfg.package_pins and is_verbose:
         click.echo(
             f"VERBOSE: TOML package pins -> {cfg.merged_package_pins_normalized()}",
@@ -476,8 +487,8 @@ def _dispatch(
     # CLI owns dependency resolution for dispatched scripts:
     # - uv run → PEP 723 header deps (+ optional lock/SBOM constraints)
     # - in-env  → ensure_import cache installs for heavies (jax, adjustText)
-    if env.get("RGPYCRUMBS_AUTO_DEPS", "").strip() == "":
-        env["RGPYCRUMBS_AUTO_DEPS"] = resolve_auto_deps_default(config=cfg)
+    env["RGPYCRUMBS_AUTO_DEPS"] = resolve_auto_deps_default(config=cfg)
+    env["RGPKGS_AUTO_DEPS"] = env["RGPYCRUMBS_AUTO_DEPS"]
 
     if pins:
         # ensure_import expects normalized keys; write all known env aliases
