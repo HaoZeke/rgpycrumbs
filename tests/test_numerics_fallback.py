@@ -195,8 +195,13 @@ for name in sys.argv[1:]:
     try:
         importlib.import_module(name)
     except ImportError as error:
-        # The module needs another package that this environment lacks.
-        assert "rgsafemath" not in str(error), name
+        # The module needs another package. It is missing here, or it asks for
+        # the compiled library itself.
+        trace = error.__traceback__
+        while trace.tb_next:
+            trace = trace.tb_next
+        importer = trace.tb_frame.f_globals["__name__"].partition(".")[0]
+        assert "rgsafemath" not in str(error) or importer != "rgpycrumbs", name
     else:
         loaded.append(name)
 from rgpycrumbs import _numerics, kinetics
