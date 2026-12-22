@@ -123,3 +123,29 @@ def angle_rad(x: ArrayLike, y: ArrayLike) -> float:
         units.append(scaled / blue_norm2(scaled))
     u, v = units
     return 2 * math.atan2(blue_norm2(u - v), blue_norm2(u + v))
+
+
+def gauss_jacobi(npts: int, alpha: float, beta: float) -> tuple[np.ndarray, np.ndarray]:
+    """Nodes and weights for ``(1 - x)**alpha * (1 + x)**beta`` on [-1, 1].
+
+    The nodes are the eigenvalues of the tridiagonal matrix of the Jacobi
+    recurrence. The first components of its eigenvectors give the weights
+    (Golub and Welsch, Math. Comp. 23, 221 (1969),
+    doi:10.1090/S0025-5718-69-99647-1).
+    """
+    if npts < 1:
+        raise RuntimeError("npts must be positive")
+    for name, exponent in (("alpha", alpha), ("beta", beta)):
+        if not exponent > -1:
+            raise RuntimeError(f"{name} must be greater than -1")
+    k = np.arange(1, npts, dtype=float)
+    s = 2 * k + alpha + beta
+    diagonal = (beta - alpha) * (beta + alpha) / (s * (s + 2))
+    # This ratio is one at k = 1, also for alpha + beta = -1, where it is 0 / 0.
+    ratio = np.r_[1.0, (k[1:] + alpha + beta) / (s[1:] - 1)][: k.size]
+    below = np.sqrt(4 * k * (k + alpha) * (k + beta) * ratio / (s**2 * (s + 1)))
+    first = (beta - alpha) / (alpha + beta + 2)
+    # eigh reads the lower triangle.
+    nodes, vectors = np.linalg.eigh(np.diag(np.r_[first, diagonal]) + np.diag(below, -1))
+    total = 2 ** (alpha + beta + 1) * math.gamma(alpha + 1) * math.gamma(beta + 1)
+    return nodes, total / math.gamma(alpha + beta + 2) * vectors[0] ** 2

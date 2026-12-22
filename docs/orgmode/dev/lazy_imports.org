@@ -76,6 +76,11 @@ assert BACKEND in {"rgsafemath", "numpy"}
 assert blue_norm2([3 * 2.0**700, 4 * 2.0**700]) == 5 * 2.0**700
 #+end_src
 
+=_numerics.gauss_jacobi= returns the nodes and weights of a Gauss-Jacobi
+rule. [[https://pypi.org/project/gauss-jacobi-quad/][gauss-jacobi-quad]] computes them where it is installed. It is not a
+core dependency, so a script that integrates names it in its own header.
+Without it, NumPy solves the eigenvalue problem of the same rule.
+
 A kernel that =_numerics= does not list yet needs its NumPy version and
 an entry in that test file first.
 

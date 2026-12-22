@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 
 import rgpycrumbs
-from rgpycrumbs import _numpy_kernels
+from rgpycrumbs import _numerics, _numpy_kernels
 
 pytestmark = pytest.mark.pure
 
@@ -114,6 +114,63 @@ def test_small_angles_keep_their_relative_accuracy(kernels, tangent):
     small, large = kernels.angle_rad(x, y), kernels.angle_rad(x, np.negative(y))
     assert small == pytest.approx(math.atan(tangent), rel=8 * UNIT, abs=0)
     assert large == pytest.approx(math.pi - math.atan(tangent), rel=8 * UNIT, abs=0)
+
+
+@pytest.fixture(params=["gauss_jacobi_quad", "numpy"])
+def gauss_jacobi(request):
+    if request.param == "numpy":
+        return _numpy_kernels.gauss_jacobi
+    return pytest.importorskip("gauss_jacobi_quad", exc_type=ImportError).gauss_jacobi
+
+
+@pytest.mark.parametrize("npts", [1, 2, 7, 32])
+@pytest.mark.parametrize(
+    ("alpha", "beta"), [(0.0, 0.5), (0.0, 0.0), (-0.5, -0.5), (2.0, -0.3), (-0.6, 0.6)]
+)
+def test_quadrature_reproduces_the_moments(gauss_jacobi, npts, alpha, beta):
+    nodes, weights = gauss_jacobi(npts, alpha, beta)
+    assert np.all(np.diff(nodes, prepend=-1.0, append=1.0) > 0)
+    total = 2 ** (alpha + beta + 1) * math.gamma(alpha + 1) * math.gamma(beta + 1)
+    total /= math.gamma(alpha + beta + 2)
+    moment = total
+    # The compiled rule takes a constant of its weights from four log-gammas,
+    # unless an exponent is zero. Two units of each add up to a relative error.
+    constant = 0.0
+    if alpha and beta and gauss_jacobi is not _numpy_kernels.gauss_jacobi:
+        shifts = (alpha, beta, alpha + beta, 0.0)
+        constant = sum(2 * abs(math.lgamma(npts + 1 + shift)) for shift in shifts)
+    # The rule integrates (1 + x)**k exactly up to k = 2 npts - 1. The nodes are
+    # the eigenvalues of a matrix within npts + 8 units of the Jacobi matrix J,
+    # and |1 + J| <= 2, so moment k moves by k 2**(k - 1) times that. Rounding of
+    # the powers and of the recursion adds 6 k units, the gamma functions 20.
+    for k in range(2 * npts):
+        units = k * 2.0 ** (k - 1) * (npts + 8) * total / moment + 6 * k + 20 + constant
+        result = _numpy_kernels.dot2(weights, (1 + nodes) ** k)
+        assert result == pytest.approx(moment, rel=units * UNIT, abs=0)
+        moment *= 2 * (beta + k + 1) / (alpha + beta + k + 2)
+
+
+@pytest.mark.parametrize(
+    ("arguments", "message"),
+    [
+        ((0, 0.0, 0.5), "npts must be positive"),
+        ((4, -1.0, 0.5), "alpha must be greater than -1"),
+        ((4, 0.0, math.nan), "beta must be greater than -1"),
+    ],
+)
+def test_impossible_quadrature_rules_are_rejected(gauss_jacobi, arguments, message):
+    with pytest.raises(RuntimeError, match=message):
+        gauss_jacobi(*arguments)
+
+
+def test_quadrature_needs_no_compiled_library(monkeypatch):
+    monkeypatch.setitem(sys.modules, "gauss_jacobi_quad", None)
+    for result, expected in zip(
+        _numerics.gauss_jacobi(5, 0.0, 0.5),
+        _numpy_kernels.gauss_jacobi(5, 0.0, 0.5),
+        strict=True,
+    ):
+        np.testing.assert_array_equal(result, expected)
 
 
 SPECIAL_VALUES = [

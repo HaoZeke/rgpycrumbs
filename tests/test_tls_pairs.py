@@ -24,7 +24,27 @@ from rgpycrumbs.eon import tls_pairs as mod
 def test_hbar_is_the_correctly_rounded_native_value():
     # h / (2 pi) with the exact SI h over sqrt(eV * dalton) Angstrom, the
     # CODATA 2022 dalton, correctly rounded by sollya at 300 bits.
-    assert mod.HBAR == pytest.approx(0.06465415129579072, rel=1e-15)
+    assert mod.HBAR == pytest.approx(0.06465415129579072, rel=1e-15, abs=0)
+
+
+@pytest.mark.parametrize(
+    ("well", "action", "splitting"),
+    [
+        ((1.0, 1.0, 0.08, 0.0), 5.0408917207791, 9.2222247708818461989e-05),
+        ((0.5, 1.5, 0.3, 0.05), 10.671350956197, 7.0672103361351732614e-07),
+        ((2.0, 2.0, 0.05, -0.01), 8.8226257229291, 8.6927025356533968436e-07),
+        ((1.0, 0.5, 0.02, -0.03), 0.92750195627195, 5.0145063307227062703e-03),
+        ((6.0, 6.0, 0.4, 0.0), 101.96261314834, 2.7771584703555490994e-47),
+        ((0.25, 0.25, 0.01, 0.0), 0.0, 2.016425398072246351e-02),
+    ],
+)
+def test_three_point_splitting_keeps_its_digits(well, action, splitting):
+    # Both columns are 50-digit integrals of the same two cubics (mpmath). The
+    # last level lies above its barrier, which leaves nothing to integrate.
+    # The rule may be off by a unit per node. The exponential turns that share
+    # of the action, in units of hbar, into a relative error.
+    bound = (1 + action) * (mod.NODES + 8) * 2.0**-53
+    assert mod.three_point_splitting(*well) == pytest.approx(splitting, rel=bound, abs=0)
 
 
 def test_three_point_screen_tracks_the_exact_quartic_splitting():

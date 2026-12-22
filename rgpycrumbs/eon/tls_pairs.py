@@ -24,6 +24,8 @@ Quantities carry units through pint; the CSV states them in its header.
 # dependencies = [
 #   "rgpycrumbs>=1.18.1,<2",
 #   "click",
+#   # Its only wheels. Elsewhere NumPy computes the same rule.
+#   "gauss-jacobi-quad>=0.5.1; sys_platform == 'linux' and platform_machine == 'x86_64'",
 #   "numpy",
 #   "pint>=0.24",
 #   "rich",
@@ -47,7 +49,8 @@ import numpy as np
 import pint
 from rich.logging import RichHandler
 
-from rgpycrumbs._numerics import blue_norm2, blue_norm2_rows
+from rgpycrumbs import _constants
+from rgpycrumbs._numerics import blue_norm2, blue_norm2_rows, dot2, gauss_jacobi
 
 log = logging.getLogger("rich")
 
@@ -55,11 +58,14 @@ ureg = pint.UnitRegistry()
 Q_ = ureg.Quantity
 
 #: hbar in the band's native units, eV**0.5 amu**0.5 Angstrom.
-HBAR = Q_(1, "hbar").to("(eV * dalton)**0.5 * angstrom").magnitude
+HBAR = _constants.HBAR / (_constants.ELECTRON_VOLT * _constants.TIME_UNIT)
 #: Boltzmann constant in eV / K.
-KB = Q_(1, "boltzmann_constant").to("eV / K").magnitude
+KB = _constants.BOLTZMANN / _constants.ELECTRON_VOLT
 #: Displacement past which an atom counts as moved, Angstrom.
 MOVED_CUTOFF = 0.1
+#: Quadrature nodes on each side of a barrier. With them, rounding limits every
+#: splitting that does not underflow.
+NODES = 32
 
 #: CSV columns, units in the names.
 FIELDS = (
@@ -141,6 +147,26 @@ def _mass_weighted(dr: np.ndarray, masses: np.ndarray) -> float:
     return blue_norm2(np.sqrt(masses)[:, None] * dr)
 
 
+def _side_action(length: float, barrier: float, level: float) -> float:
+    """``sqrt(2 (V - level))`` integrated along one side of the barrier.
+
+    With ``V = barrier (3 t**2 - 2 t**3)`` the integrand grows as
+    ``sqrt(t - start)`` from the turning point. The Gauss-Jacobi weight holds
+    that factor. The remaining one is smooth, so the error falls geometrically
+    with the number of nodes.
+    """
+    if level >= barrier:
+        return 0.0
+    # The turning point without the cancellation of 1/2 - sin(pi/6 - 2 third).
+    third = math.asin(math.sqrt(level / barrier)) / 3
+    start = 2 * math.sin(third) * math.cos(math.pi / 6 - third)
+    half = (1 - start) / 2
+    nodes, weights = gauss_jacobi(NODES, 0.0, 0.5)
+    t = start + half * (1 + nodes)
+    smooth = np.sqrt((3 - 2 * start) * (t + start) - 2 * t**2)
+    return length * math.sqrt(2 * barrier) * half**1.5 * dot2(weights, smooth)
+
+
 def three_point_splitting(d1: float, d2: float, barrier: float, delta: float) -> float:
     """WKB splitting of a double well through reactant, saddle and product.
 
@@ -156,13 +182,9 @@ def three_point_splitting(d1: float, d2: float, barrier: float, delta: float) ->
     hw1 = HBAR * math.sqrt(6.0 * barrier / d1**2)
     hw2 = HBAR * math.sqrt(6.0 * (barrier - delta) / d2**2)
     level = max(0.5 * hw1, delta + 0.5 * hw2)
-    t = np.linspace(0.0, 1.0, 2001)
-    smooth = 3 * t**2 - 2 * t**3
-    s = np.concatenate([t * d1, d1 + t[1:] * d2])
-    v = np.concatenate([barrier * smooth, barrier + (delta - barrier) * smooth[1:]])
-    gap = np.sqrt(np.clip(2.0 * (v - level), 0.0, None))
-    action = float(np.trapezoid(gap, s)) / HBAR
-    return math.sqrt(hw1 * hw2) / math.pi * math.exp(-action)
+    action = _side_action(d1, barrier, level)
+    action += _side_action(d2, barrier - delta, level - delta)
+    return math.sqrt(hw1 * hw2) / math.pi * math.exp(-action / HBAR)
 
 
 def _band_values(neb_con: Path) -> dict[str, float] | None:
