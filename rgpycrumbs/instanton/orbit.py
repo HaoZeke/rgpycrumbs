@@ -3,7 +3,8 @@
 from dataclasses import dataclass
 
 import numpy as np
-from rgsafemath import blue_norm2_rows, dot2, repro_sum
+
+from rgpycrumbs._numerics import blue_norm2_rows, dot2, repro_sum
 
 
 @dataclass(frozen=True)

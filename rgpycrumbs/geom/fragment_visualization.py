@@ -16,8 +16,8 @@ import pyvista as pv
 from ase.atoms import Atoms
 from ase.data import covalent_radii
 from ase.neighborlist import build_neighbor_list, natural_cutoffs
-from rgsafemath import blue_norm2
 
+from rgpycrumbs._numerics import blue_norm2
 from rgpycrumbs.geom.fragments import DetectionMethod
 
 mpl.colormaps.register(cmcrameri_cm.batlow, force=True)

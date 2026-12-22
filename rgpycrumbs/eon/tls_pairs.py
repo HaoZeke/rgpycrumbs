@@ -22,9 +22,9 @@ Quantities carry units through pint; the CSV states them in its header.
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
+#   "rgpycrumbs>=1.18.1,<2",
 #   "click",
 #   "numpy",
-#   "rgsafemath>=0.9",
 #   "pint>=0.24",
 #   "rich",
 #   "ase",
@@ -45,8 +45,9 @@ from pathlib import Path
 import click
 import numpy as np
 import pint
-from rgsafemath import blue_norm2, blue_norm2_rows
 from rich.logging import RichHandler
+
+from rgpycrumbs._numerics import blue_norm2, blue_norm2_rows
 
 log = logging.getLogger("rich")
 

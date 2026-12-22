@@ -6,7 +6,8 @@ from enum import Enum, auto
 import numpy as np
 from ase import Atoms
 from ase.build import minimize_rotation_and_translation
-from rgsafemath import blue_norm2
+
+from rgpycrumbs._numerics import blue_norm2
 
 # Attempt to import IRA once at the module level
 try:

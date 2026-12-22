@@ -3,10 +3,10 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
+#   "rgpycrumbs>=1.18.1,<2",
 #   "ase>=3.23",
 #   "click",
 #   "numpy",
-#   "rgsafemath>=0.9",
 #   "matplotlib",
 #   "xyzrender==0.3.8",
 # ]
@@ -23,7 +23,8 @@ import numpy as np
 from ase.io import read, write
 from ase.units import _amu, _e, _hbar, invcm
 from ase.vibrations import Vibrations
-from rgsafemath import blue_norm2_rows
+
+from rgpycrumbs._numerics import blue_norm2_rows
 
 
 def internal_modes(atoms, hessian):

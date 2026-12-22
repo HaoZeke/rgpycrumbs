@@ -32,8 +32,9 @@ from chemparseplot.parse.eon.con_io import (
     write_atoms_as_con,
     write_con_frames,
 )
-from rgsafemath import blue_norm2
 from scipy.signal import find_peaks
+
+from rgpycrumbs._numerics import blue_norm2
 
 log = logging.getLogger(__name__)
 

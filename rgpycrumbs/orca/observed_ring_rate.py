@@ -7,7 +7,6 @@
 #   "ase",
 #   "click",
 #   "numpy",
-#   "rgsafemath>=0.9",
 #   "readcon",
 #   "scipy",
 # ]
@@ -21,7 +20,6 @@ from pathlib import Path
 
 import click
 import numpy as np
-from rgsafemath import blue_norm2, blue_norm2_rows, dot2, repro_sum
 from scipy import constants
 from scipy.interpolate import CubicSpline
 from scipy.optimize import minimize_scalar
@@ -29,6 +27,7 @@ from scipy.sparse import block_diag, bmat, coo_matrix, csc_matrix, eye, kron
 from scipy.sparse.linalg import splu
 
 from rgpycrumbs._aux import ensure_import, sha256_file
+from rgpycrumbs._numerics import blue_norm2, blue_norm2_rows, dot2, repro_sum
 
 
 def _json_default(value):

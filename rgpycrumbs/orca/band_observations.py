@@ -2,7 +2,7 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["ase", "click", "numpy", "rgsafemath>=0.9", "readcon"]
+# dependencies = ["rgpycrumbs>=1.18.1,<2", "ase", "click", "numpy", "readcon"]
 # ///
 
 import hashlib
@@ -16,7 +16,8 @@ import click
 import numpy as np
 import readcon
 from ase.io.orca import read_geom_orcainp
-from rgsafemath import blue_norm2_rows
+
+from rgpycrumbs._numerics import blue_norm2_rows
 
 
 def archive_records(path):

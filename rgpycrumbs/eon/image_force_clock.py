@@ -2,7 +2,7 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["click", "numpy", "rgsafemath>=0.9", "scipy"]
+# dependencies = ["rgpycrumbs>=1.18.1,<2", "click", "numpy", "scipy"]
 # ///
 
 import hashlib
@@ -14,11 +14,12 @@ from pathlib import Path
 
 import click
 import numpy as np
-from rgsafemath import angle_rad, blue_norm2, blue_norm2_rows, dot2
 from scipy.integrate import quad
 from scipy.interpolate import CubicSpline
 from scipy.optimize import brentq, minimize_scalar
 from scipy.spatial import cKDTree
+
+from rgpycrumbs._numerics import angle_rad, blue_norm2, blue_norm2_rows, dot2
 
 
 def uphill_tangents(chords, energy):

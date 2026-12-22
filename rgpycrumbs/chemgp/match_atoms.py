@@ -5,10 +5,9 @@
 #   "click",
 #   "ase>=3.22",
 #   "numpy",
-#   "rgsafemath>=0.9",
 #   "chemparseplot>=1.19.0,<2",
 #   "readcon>=0.17.1",
-#   "rgpycrumbs",
+#   "rgpycrumbs>=1.18.1,<2",
 # ]
 # ///
 """Match atoms in structure file to target coordinates.
@@ -26,7 +25,8 @@ from pathlib import Path
 import click
 import numpy as np
 from ase.io import read
-from rgsafemath import blue_norm2_rows
+
+from rgpycrumbs._numerics import blue_norm2_rows
 
 # --- Logging ---
 logging.basicConfig(

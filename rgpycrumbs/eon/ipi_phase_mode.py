@@ -2,7 +2,7 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["click", "defusedxml", "ipi>=3", "numpy", "rgsafemath>=0.7"]
+# dependencies = ["rgpycrumbs>=1.18.1,<2", "click", "defusedxml", "ipi>=3", "numpy"]
 # ///
 
 import contextlib
@@ -18,7 +18,8 @@ import numpy as np
 from defusedxml.ElementTree import parse
 from ipi.engine.simulation import Simulation
 from ipi.utils.tools import instanton_postproc as native
-from rgsafemath import blue_norm2
+
+from rgpycrumbs._numerics import blue_norm2
 
 
 def phase_mode(checkpoint, frequencies, native_report):

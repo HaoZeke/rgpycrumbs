@@ -8,7 +8,6 @@
 #   "click",
 #   "defusedxml",
 #   "numpy",
-#   "rgsafemath>=0.7",
 #   "readcon",
 #   "scipy",
 # ]
@@ -22,9 +21,9 @@ from pathlib import Path
 
 import click
 import numpy as np
-from rgsafemath import blue_norm2
 
 from rgpycrumbs._aux import sha256_file
+from rgpycrumbs._numerics import blue_norm2
 
 
 def fields(lines, heading):

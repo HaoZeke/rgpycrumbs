@@ -5,7 +5,8 @@ from typing import NamedTuple
 
 import numpy as np
 from numpy.typing import ArrayLike
-from rgsafemath import log1mexp, repro_sum
+
+from rgpycrumbs._numerics import log1mexp, repro_sum
 
 
 class HarmonicLogRates(NamedTuple):

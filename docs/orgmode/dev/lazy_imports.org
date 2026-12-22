@@ -58,6 +58,27 @@ compares the energy profile in the exported CSV with the readcon-db
 calculation and checks the fitted field, the references and the
 manifest for both views.
 
+* Compute without the compiled kernels
+
+[[https://rgsafemath.rgoswami.me/][rgsafemath]] supplies the norms, angles, dot products and sums. It is
+a core dependency with a compiled module. Import its kernels from
+=rgpycrumbs._numerics=, never from the library itself. Where the
+compiled module does not load, =_numerics= takes the same names from
+=rgpycrumbs._numpy_kernels=. These need NumPy alone, and
+=tests/test_numerics_fallback.py= holds both sets to one table of
+rounding bounds and special values. =BACKEND= names the set in use.
+
+#+begin_src python
+from rgpycrumbs._numerics import BACKEND, blue_norm2
+
+assert BACKEND in {"rgsafemath", "numpy"}
+# Neither set squares 3 * 2**700, which would overflow.
+assert blue_norm2([3 * 2.0**700, 4 * 2.0**700]) == 5 * 2.0**700
+#+end_src
+
+A kernel that =_numerics= does not list yet needs its NumPy version and
+an entry in that test file first.
+
 * Related
 
 - [[file:cli_architecture.org][CLI Architecture]] - How lazy imports work in PEP 723 scripts

@@ -2,7 +2,7 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["click", "numpy", "rgsafemath>=0.7"]
+# dependencies = ["rgpycrumbs>=1.18.1,<2", "click", "numpy"]
 # ///
 
 import hashlib
@@ -11,7 +11,8 @@ from pathlib import Path
 
 import click
 import numpy as np
-from rgsafemath import blue_norm2, dot2
+
+from rgpycrumbs._numerics import blue_norm2, dot2
 
 
 def action_drive(
