@@ -20,6 +20,7 @@ from ipi.engine.simulation import Simulation
 from ipi.utils.tools import instanton_postproc as native
 
 from rgpycrumbs._numerics import blue_norm2
+from rgpycrumbs._paths import phase_derivative
 
 
 def phase_mode(checkpoint, frequencies, native_report):
@@ -70,9 +71,7 @@ def phase_mode(checkpoint, frequencies, native_report):
     if not np.allclose(modes, printed[6:], rtol=1e-8, atol=1e-5):
         raise ValueError("native spectrum does not match the reconstructed Hessian")
 
-    wave = np.fft.fftfreq(count) * (2j * np.pi)
-    tangent = np.fft.ifft(wave[:, None] * np.fft.fft(path, axis=0), axis=0).real
-    tangent = (tangent * np.sqrt(mass)).ravel()
+    tangent = (phase_derivative(path) * np.sqrt(mass)).ravel()
     length = blue_norm2(tangent)
     if length == 0:
         raise ValueError("a collapsed orbit has no imaginary-time tangent")

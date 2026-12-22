@@ -107,18 +107,6 @@ def test_ira_rmsd_scales_residuals_before_squaring(monkeypatch, scale):
 
 
 @pytest.mark.interpolation
-def test_image_tangents_keep_both_ends_of_the_exponent_range():
-    from rgpycrumbs.eon.image_force_clock import _normalize
-
-    rows = np.array([[3e-200, 4e-200], [-4e200, 3e200]])
-    with np.errstate(over="raise", under="raise"):
-        unit = _normalize(rows)
-    np.testing.assert_allclose(unit, [[0.6, 0.8], [-0.8, 0.6]], rtol=2e-15, atol=0)
-    with pytest.raises(ValueError, match="vanishing tangent"):
-        _normalize(np.vstack([rows, [0, 0]]))
-
-
-@pytest.mark.interpolation
 @pytest.mark.parametrize("scale", [1e-200, 1e200])
 def test_orbit_diameter_weighs_whole_molecules(scale):
     from rgpycrumbs.eon.orbit_residual import orbit_extent

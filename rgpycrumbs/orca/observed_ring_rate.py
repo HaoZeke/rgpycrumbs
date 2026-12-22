@@ -27,7 +27,8 @@ from scipy.sparse.linalg import splu
 
 from rgpycrumbs._aux import ensure_import, json_default, sha256_file
 from rgpycrumbs._constants import TIME_UNIT, WAVENUMBER
-from rgpycrumbs._numerics import blue_norm2, blue_norm2_rows, dot2, repro_sum
+from rgpycrumbs._numerics import blue_norm2, dot2, repro_sum
+from rgpycrumbs._paths import path_lengths
 from rgpycrumbs.kinetics import log_finite_bead_partition, log_inertia_det
 
 
@@ -264,7 +265,7 @@ def main(case, reactant_spectrum, reactant_geometry):
     root = np.sqrt(masses)[:, None]
     weighted = xyz * root
     images = (np.stack([f.xyz for f in band]) * root).reshape(len(band), d)
-    knots = np.r_[0, np.cumsum(blue_norm2_rows(np.diff(images, axis=0)))]
+    knots = path_lengths(images)
     parameters, fit_error = path_parameters(knots, images, weighted.reshape(n, d))
     energies, h, turning = image_observations(
         inputs["engrad-launches.tgz"],

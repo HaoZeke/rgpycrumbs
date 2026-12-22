@@ -14,6 +14,7 @@ import numpy as np
 from scipy.interpolate import CubicSpline
 
 from rgpycrumbs._numerics import blue_norm2_rows
+from rgpycrumbs._paths import path_lengths
 
 
 @click.command()
@@ -50,11 +51,9 @@ def main(blocks, seed, output, keep):
         raise click.ClickException(
             "retain four or more distinct ascending knots including both ends"
         )
-    metric = np.sqrt(np.repeat(masses, 3))
-    lengths = blue_norm2_rows(np.diff(points, axis=0) * metric)
-    if not np.isfinite(lengths).all() or np.any(lengths <= 0):
+    knots = path_lengths(points, np.sqrt(np.repeat(masses, 3)))
+    if not np.isfinite(knots).all() or np.any(np.diff(knots) <= 0):
         raise click.ClickException("expected finite positive mass-weighted chord lengths")
-    knots = np.r_[0.0, np.cumsum(lengths)]
     kept = list(keep)
     fitted = CubicSpline(knots[kept], hessians[kept], axis=0, bc_type="not-a-knot")(knots)
     fitted[kept] = hessians[kept]

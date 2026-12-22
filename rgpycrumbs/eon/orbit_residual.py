@@ -25,7 +25,8 @@ import numpy as np
 
 from rgpycrumbs._aux import json_default, sha256_file
 from rgpycrumbs._constants import BOLTZMANN, HBAR, TIME_UNIT
-from rgpycrumbs._numerics import blue_norm2, blue_norm2_rows, dot2
+from rgpycrumbs._numerics import blue_norm2, blue_norm2_rows
+from rgpycrumbs._paths import phase_derivative, row_dots
 
 
 def _same_values(left, right) -> bool:
@@ -108,24 +109,13 @@ def decompose_fourier_residual(positions, residual, masses):
         )
 
     # Differentiating with respect to phase gives the same unit tangent as time.
-    beads = len(coordinates)
-    harmonics = np.fft.rfftfreq(beads, d=1 / beads)
-    if beads % 2 == 0:
-        harmonics[-1] = 0  # The Nyquist cosine has zero slope at every sample.
-    spectrum = np.fft.rfft(coordinates - coordinates[0], axis=0)
-    velocity = np.fft.irfft(2j * np.pi * harmonics[:, None] * spectrum, n=beads, axis=0)
     root_mass = np.sqrt(mass)
-    weighted_velocity = velocity * root_mass
+    weighted_velocity = phase_derivative(coordinates) * root_mass
     speed = blue_norm2_rows(weighted_velocity)
-    active = speed > np.finfo(float).eps * beads * speed.max()
+    active = speed > np.finfo(float).eps * len(coordinates) * speed.max()
     tangent = weighted_velocity[active] / speed[active, None]
     weighted_force = force[active] / root_mass
-    parallel = (
-        np.array([dot2(f, t) for f, t in zip(weighted_force, tangent, strict=True)])[
-            :, None
-        ]
-        * tangent
-    )
+    parallel = row_dots(weighted_force, tangent)[:, None] * tangent
     normal = weighted_force - parallel
 
     def components(weighted):
