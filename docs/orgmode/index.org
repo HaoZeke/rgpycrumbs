@@ -152,6 +152,7 @@ digraph G {
      tools/landfold/index
      tools/orca/index
      tools/geom/index
+     tools/instanton/index
      tools/uma/index
      tools/surrogate/index
      tools/qmcpack/index

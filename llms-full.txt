@@ -759,9 +759,11 @@ Draw rings, track a centre as it crosses a bond or compare structures by fragmen
 
 ### instanton
 
-Check how sampling a periodic orbit affects its residuals.
+Compute the action and the residual of a spectral instanton orbit from its measured energies and forces.
 
 `audit-orbit`.
+
+[Worked examples for instanton](https://rgpycrumbs.rgoswami.me/tools/instanton/)
 
 ### landfold
 
@@ -2505,7 +2507,7 @@ Stdout repeats the inverse temperatures and reference values, then
 Consider a hop over a 0.02 eV barrier. A 250 cm⁻¹ vibration gives way
 to an unstable mode at the saddle, recorded as −80 cm⁻¹. The
 600 cm⁻¹ vibration has the same frequency at both ends of the
-calculation and cancels. With SciPy installed, try three temperatures.
+calculation and cancels. Try three temperatures.
 
 ```python
 import numpy as np
@@ -2596,7 +2598,8 @@ Source: https://rgpycrumbs.rgoswami.me/tools/eon/image_force_clock
 The command `rgpycrumbs eon image-force-clock` takes prepared path images
 and gradients and compares two projections of the inverted potential
 gradient. One uses the derivative of the cubic coordinate spline. The
-other uses the improved energy-weighted image tangent and one-sided end
+other uses the energy-weighted image tangent of
+[Henkelman and Jónsson (2000)](https://doi.org/10.1063/1.1323224) and one-sided end
 chords. Both interpolate the signed force in mass-weighted arc length.
 
 ### A half period with a known answer
@@ -2690,7 +2693,12 @@ rgpycrumbs eon lineb-alignment measured-bands.jsonl --images 5 \
 
 The report gives the action and perpendicular drive at each internal
 image under alignment to the first image and successive alignment to
-the preceding image. The rotation component is the projection of the
+the preceding image. Each alignment is the proper rotation with the least
+mass-weighted distance ([Umeyama 1991](https://doi.org/10.1109/34.88573)). The drive is
+perpendicular to the energy-weighted tangent of
+[Henkelman and Jónsson (2000)](https://doi.org/10.1063/1.1323224). Three equal
+energies in a row leave that tangent undefined, and the command stops.
+The rotation component is the projection of the
 drive onto the infinitesimal rigid rotations about the image center of
 mass. The remainder lies orthogonal to those rotations. The surface
 term uses the measured electronic gradient and the two adjacent chord
@@ -5240,6 +5248,104 @@ positions, mass-normalized Cartesian mode, display vectors and view rotation.
 It also records the signed internal spectrum in inverse centimetres and
 SHA-256 hashes of the geometry and each displaced force record.
 
+## Spectral instanton orbits
+
+Source: https://rgpycrumbs.rgoswami.me/tools/instanton/
+
+A spectral instanton solver writes each coordinate of a tunnelling orbit as a cosine series in the imaginary time τ. The solver evaluates the energy and the forces at the nodes of half a period. The `instanton audit-orbit` command reads those evaluations and computes the action and the stationarity residual from them. It calls neither the solver nor the potential.
+
+### Audit an orbit file
+
+An orbit file is a CON file with one frame for each node. It records the temperature, the number of cosines and the energy zero, so the command needs no other input. The [chemparseplot reference](https://chemparseplot.rgoswami.me/reference/spectral_orbit.html) describes the format and the functions that read and write it.
+
+```bash
+rgpycrumbs instanton audit-orbit orbit.con --plot orbit.pdf
+```
+
+The command stops with a message when nodes of the orbit have no evaluation, and lists their numbers. It also stops when the nodes are not evenly spaced in imaginary time.
+
+### Audit a batch of evaluations
+
+The Slurm host of `spectral-instanton` writes `geom-<i>.con` and `result-<i>.txt` for each node into one directory. These files do not hold the settings of the orbit, so give them as options.
+
+```bash
+rgpycrumbs instanton audit-orbit batch-00012 --beta 1503.7 --cosines 26 \
+    --reference-ev -1243.107 --plot orbit.pdf
+```
+
+`--beta` is the inverse temperature 1/(k_{B}T) in Hartree⁻¹. At 210 K it is 1503.7. The nodes of a batch are taken to be evenly spaced from τ = 0 to half a period.
+
+### Read the report
+
+The command prints one JSON object. With ħ = 1, the action of an orbit x(τ) with period β is the integral of ½ẋᵀMẋ + V(x) − V_{ref} over one period.
+
+| Key | Unit | Meaning |
+|---|---|---|
+| `action_over_hbar` | none | Kinetic plus potential action over the full period |
+| `kinetic_action_over_hbar` | none | Kinetic part of the action |
+| `max_mass_weighted_residual` | Hartree^{1/2} | Largest derivative of the action with respect to a mass-weighted coefficient √m c_{k} |
+| `max_potential_rise_ev` | eV | Highest potential energy above the reference |
+| `reconstruction_error_bohr` | Bohr | Largest distance between a node and the cosine series |
+| `beta_hartree_inverse`, `cosines`, `orbit_nodes`, `reference_ev` | as named | Settings of the calculation |
+
+The residual is zero for a stationary orbit. The command refuses an orbit whose reconstruction error exceeds 10⁻⁸ Bohr, because its nodes then do not belong to a series with the given number of cosines.
+
+For an orbit file the report also has these keys:
+
+| Key | Meaning |
+|---|---|
+| `status` | `converged` or `incomplete`, as the solver declared it |
+| `temperature_K` | Temperature of the orbit |
+| `reported_residual` | Residual that the solver reported, with its norm and unit |
+| `fluctuation_nodes` | Size of the separate grid for the fluctuation determinant |
+| `producer` | Program that wrote the file |
+
+`--transfer-ids 3 1 2` measures a proton transfer in a rectangular cell. The three numbers are the CON atom identifiers of the hydrogen, the donor and the acceptor. The report then has the range of the acceptor distance minus the donor distance and the length of the proton path, both in Å.
+
+### Use the functions in Python
+
+`rgpycrumbs.instanton.orbit` works on arrays in atomic units. This example checks it on a parabolic barrier of height 0.02 Hartree. At the temperature where the frequency of the barrier equals 2π/β, a single cosine of any amplitude is a stationary orbit and its action is β times the height.
+
+```python
+import numpy as np
+from rgpycrumbs.instanton.orbit import reconstruct_orbit, synthesize_orbit
+
+beta, mass, height = 1500.0, 1837.0, 0.02
+omega = 2 * np.pi / beta
+phase = np.linspace(0, 0.5, 17)
+x = 0.6 * np.cos(2 * np.pi * phase)[:, None]
+energy = height - 0.5 * mass * omega**2 * x[:, 0] ** 2
+gradient = -mass * omega**2 * x
+
+report = reconstruct_orbit(
+    x, energy, gradient, [mass], beta=beta, cosines=8, reference=0.0, phase=phase
+)
+print(f"{report.action:.6f} {report.residual:.0e}")
+```
+
+The action is 30.000000, and the residual is at the level of rounding.
+
+The grid that determines the coefficients can be smaller than the grid on which a fluctuation determinant is evaluated. `synthesize_orbit` places the orbit on any set of imaginary times:
+
+```python
+fine = synthesize_orbit(report.coefficients, np.linspace(0, 0.5, 129))
+```
+
+#### Two conventions for the coefficients
+
+Solvers normalize the cosine series in two ways. Both functions take the name of the convention in `basis`.
+
+- `cosine`, the default, means x(τ) = Σ c_{k} cos(2πkτ/β), with k from 0.
+- `orthonormal-cosine` multiplies every cosine with k > 0 by √2. Its coefficients are smaller by the same factor.
+
+The action does not depend on this choice. The residual always refers to the coefficients of the `cosine` convention.
+
+### Options
+
+```shell
+rgpycrumbs instanton audit-orbit --help
+```
+
 ## UMA AOTI packages
 
 Source: https://rgpycrumbs.rgoswami.me/tools/uma/
@@ -7356,6 +7462,32 @@ The ring commands track a centre across a junction. The atlas check
 compares the energy profile in the exported CSV with the readcon-db
 calculation and checks the fitted field, the references and the
 manifest for both views.
+
+### Compute without the compiled kernels
+
+[rgsafemath](https://rgsafemath.rgoswami.me/) supplies the norms, angles, dot products and sums. It is
+a core dependency with a compiled module. Import its kernels from
+`rgpycrumbs._numerics`, never from the library itself. Where the
+compiled module does not load, `_numerics` takes the same names from
+`rgpycrumbs._numpy_kernels`. These need NumPy alone, and
+`tests/test_numerics_fallback.py` holds both sets to one table of
+rounding bounds and special values. `BACKEND` names the set in use.
+
+```python
+from rgpycrumbs._numerics import BACKEND, blue_norm2
+
+assert BACKEND in {"rgsafemath", "numpy"}
+# Neither set squares 3 * 2**700, which would overflow.
+assert blue_norm2([3 * 2.0**700, 4 * 2.0**700]) == 5 * 2.0**700
+```
+
+`_numerics.gauss_jacobi` returns the nodes and weights of a Gauss-Jacobi
+rule. [gauss-jacobi-quad](https://pypi.org/project/gauss-jacobi-quad/) computes them where it is installed. It is not a
+core dependency, so a script that integrates names it in its own header.
+Without it, NumPy solves the eigenvalue problem of the same rule.
+
+A kernel that `_numerics` does not list yet needs its NumPy version and
+an entry in that test file first.
 
 ### Related
 

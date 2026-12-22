@@ -50,9 +50,11 @@ Draw rings, track a centre as it crosses a bond or compare structures by fragmen
 
 * instanton
 
-Check how sampling a periodic orbit affects its residuals.
+Compute the action and the residual of a spectral instanton orbit from its measured energies and forces.
 
 ~audit-orbit~.
+
+[[file:../tools/instanton/index.org][Worked examples for instanton]]
 
 * landfold
 
