@@ -48,7 +48,9 @@ def test_finite_bead_partition_across_temperature_scales():
     expected = -math.fsum(
         math.log(2 * math.sinh(16 * math.asinh(x / 32))) for x in quanta.flat
     )
-    assert log_finite_bead_partition(quanta, 16) == pytest.approx(expected, rel=2e-15)
+    assert log_finite_bead_partition(quanta, 16) == pytest.approx(
+        expected, rel=2e-15, abs=0
+    )
 
 
 @pytest.mark.align
@@ -60,7 +62,9 @@ def test_aligned_rmsd_counts_atoms_instead_of_components(scale):
 
     ref = Atoms("HH", positions=np.zeros((2, 3)))
     other = Atoms("HH", positions=np.array([[3.0, 4.0, 0.0], [0.0, 0.0, 0.0]]) * scale)
-    assert _rmsd_atoms(ref, other) / scale == pytest.approx(5 / math.sqrt(2), rel=1e-15)
+    assert _rmsd_atoms(ref, other) / scale == pytest.approx(
+        5 / math.sqrt(2), rel=1e-15, abs=0
+    )
 
 
 @pytest.mark.pure
@@ -81,9 +85,9 @@ def test_endpoint_force_scale_leaves_tangential_drive_unchanged(strength):
     )
     for endpoint in drive["endpoints"]:
         assert endpoint["equipotential_tangent"] == pytest.approx(
-            3.0 * math.sqrt(2), rel=1e-15
+            3.0 * math.sqrt(2), rel=1e-15, abs=0
         )
-        assert endpoint["norm"] == pytest.approx(math.sqrt(34.0), rel=1e-15)
+        assert endpoint["norm"] == pytest.approx(math.sqrt(34.0), rel=1e-15, abs=0)
 
 
 @pytest.mark.align
@@ -125,9 +129,11 @@ def test_orbit_diameter_weighs_whole_molecules(scale):
     with np.errstate(over="raise", under="raise"):
         extent = orbit_extent(positions, [1, 4])
     assert extent["distinct_geometries"] == 2
-    assert extent["max_atom_excursion_angstrom"] / scale == pytest.approx(3, rel=1e-15)
+    assert extent["max_atom_excursion_angstrom"] / scale == pytest.approx(
+        3, rel=1e-15, abs=0
+    )
     assert extent["mass_weighted_diameter_angstrom_sqrt_u"] / scale == pytest.approx(
-        5, rel=1e-15
+        5, rel=1e-15, abs=0
     )
 
 
@@ -142,11 +148,13 @@ def test_residual_projection_is_independent_of_force_units(scale):
     with np.errstate(over="raise", under="raise"):
         report = decompose_fourier_residual(positions, forces, [1, 1])
     assert report["normal_fraction_squared_inverse_mass_norm"] == pytest.approx(
-        16 / 25, rel=2e-15
+        16 / 25, rel=2e-15, abs=0
     )
     for label, component in (("tangential", 3), ("normal", 4)):
         stats = report[label]
-        assert stats["max_eV_per_angstrom"] / scale == pytest.approx(component, rel=2e-15)
+        assert stats["max_eV_per_angstrom"] / scale == pytest.approx(
+            component, rel=2e-15, abs=0
+        )
         assert stats["rms_eV_per_angstrom"] / scale == pytest.approx(
-            component / math.sqrt(2), rel=2e-15
+            component / math.sqrt(2), rel=2e-15, abs=0
         )
