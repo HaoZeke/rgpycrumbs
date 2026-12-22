@@ -6586,29 +6586,29 @@ Machine-readable snapshot (including longitudinal history): [stats.json](https:/
 
 | Metric | Value | Scope |
 |---|---|---|
-| **Total Downloads** | **12,248** | PyPI + conda-forge + GitHub + Zenodo |
-| **GitHub Community** | **4 stars \| 0 forks** | 36 releases (v1.17.0) |
+| **Total Downloads** | **13,999** | PyPI + conda-forge + GitHub + Zenodo |
+| **GitHub Community** | **4 stars \| 0 forks** | 42 releases (v1.19.0) |
 | **Scholarly Citations** | **0** | 1 tracked DOI(s) |
-| **Docs Traffic (30d)** | **672,642 views** | 233,753 visitor-days (Antics) |
+| **Docs Traffic (30d)** | **1,736,681 views** | 265,601 visitor-days (Antics) |
 
 ![Bar chart of rgpycrumbs cumulative downloads by distribution channel](/_static/adoption_summary.svg)
 
-*Cumulative tracked downloads as of 2026-12-17 UTC (updated weekly via GitHub Actions).*
+*Cumulative tracked downloads as of 2026-12-21 UTC (updated weekly via GitHub Actions).*
 
 ### Package Registries & Releases
 
 | Channel | Package / Artifact | Latest | Total Downloads | Recent / Notes |
 |---|---|---|---|---|
-| [PyPI](https://pypi.org/project/rgpycrumbs/) | `rgpycrumbs` | `1.17.0` | 9,613 | 1,517 (30d), 66 releases |
-| [conda-forge](https://anaconda.org/conda-forge/rgpycrumbs) | `rgpycrumbs` | `1.16.1` | 2,432 | 8 versions (noarch) |
-| [GitHub Releases](https://github.com/HaoZeke/rgpycrumbs/releases) | `Release assets & installers` | `v1.17.0` | 128 | 36 tagged releases |
+| [PyPI](https://pypi.org/project/rgpycrumbs/) | `rgpycrumbs` | `1.19.0` | 11,249 | 3,084 (30d), 72 releases |
+| [conda-forge](https://anaconda.org/conda-forge/rgpycrumbs) | `rgpycrumbs` | `1.16.1` | 2,510 | 8 versions (noarch) |
+| [GitHub Releases](https://github.com/HaoZeke/rgpycrumbs/releases) | `Release assets & installers` | `v1.19.0` | 158 | 42 tagged releases |
 
 ### Scholarly Impact & Reproducibility Archives
 
 | Source | Identifier | Citations / Downloads | Views / Notes |
 |---|---|---|---|
 | rgpycrumbs (Zenodo) | [doi:10.5281/zenodo.18529798](https://doi.org/10.5281/zenodo.18529798) | 0 (Crossref) / 0 (OpenAlex) | paper |
-| Zenodo Concept Archive | [doi:10.5281/zenodo.18529798](https://doi.org/10.5281/zenodo.18529798) | 75 unique downloads | 781 unique views all versions |
+| Zenodo Concept Archive | [doi:10.5281/zenodo.18529798](https://doi.org/10.5281/zenodo.18529798) | 82 unique downloads | 894 unique views all versions |
 
 ### Documentation Traffic
 
@@ -6616,21 +6616,21 @@ Documentation pages on `rgpycrumbs.rgoswami.me` use cookieless, privacy-respecti
 
 | Metric (30d snapshot) | Count |
 |---|---|
-| Visitor-days | 233,753 |
-| Pageviews | 672,642 |
+| Visitor-days | 265,601 |
+| Pageviews | 1,736,681 |
 
 | Top Documentation Pages | Visitor-days | Pageviews |
 |---|---|---|
-| `Crawler` | 111,162 | 381,342 |
-| `/autoapi/rgpycrumbs` | 34,175 | 44,335 |
-| `/dev/tools` | 6,127 | 19,271 |
-| `/dev/autoapi` | 4,608 | 15,869 |
-| `/tools/chemgp` | 9,214 | 14,081 |
+| `Crawler` | 130,430 | 792,616 |
+| `/prefix/tools` | 856 | 48,794 |
+| `/autoapi/rgpycrumbs` | 31,541 | 45,284 |
+| `/prefix/autoapi` | 615 | 37,808 |
+| `/geom/tools` | 810 | 37,798 |
 
 ### Updating These Statistics
 
 This page and `docs/source/_static/stats.json` are regenerated automatically each week by `.github/workflows/update_stats.yml` using `TurtleTech-ehf/meerkat`.
-Last updated: **2026-12-17T00:24:40Z**.
+Last updated: **2026-12-21T13:42:43Z**.
 
 ## Contributing to `rgpycrumbs`
 
