@@ -21,6 +21,13 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def json_default(value):
+    """Give :mod:`json` the Python number of a NumPy scalar."""
+    if getattr(value, "ndim", None) == 0:
+        return value.item()
+    raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
+
+
 # ---------------------------------------------------------------------------
 # Dependency registry
 # ---------------------------------------------------------------------------

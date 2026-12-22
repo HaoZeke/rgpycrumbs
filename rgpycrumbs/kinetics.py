@@ -1,11 +1,13 @@
 """Harmonic rate analysis from stationary-point vibrational spectra."""
 
+import math
 import operator
 from typing import NamedTuple
 
 import numpy as np
 from numpy.typing import ArrayLike
 
+from rgpycrumbs._constants import BOLTZMANN, ELECTRON_VOLT, LIGHT_SPEED_CM, PLANCK
 from rgpycrumbs._numerics import log1mexp, repro_sum
 
 
@@ -28,8 +30,6 @@ def harmonic_log_rates(
     barrier in eV and a scalar or array of temperatures in kelvin. Project
     out rigid modes first. Symmetry and rotational factors are external.
     """
-    from scipy.constants import Boltzmann, c, electron_volt, h
-
     temperature = np.asarray(temperature_k, dtype=float)
     reactant = np.asarray(reactant_cm, dtype=float)
     saddle = np.asarray(saddle_cm, dtype=float)
@@ -51,10 +51,10 @@ def harmonic_log_rates(
             "expected a finite saddle spectrum with exactly one unstable mode"
         )
 
-    kt = Boltzmann * temperature
-    beta_barrier = barrier_ev * electron_volt / kt
-    reactant_hz = 100 * c * reactant
-    saddle_hz = 100 * c * saddle[saddle > 0]
+    kt = BOLTZMANN * temperature
+    beta_barrier = barrier_ev * ELECTRON_VOLT / kt
+    reactant_hz = LIGHT_SPEED_CM * reactant
+    saddle_hz = LIGHT_SPEED_CM * saddle[saddle > 0]
 
     # A shared mode can be many orders of magnitude larger than the
     # activation free energy. Accumulate both spectra before rounding.
@@ -64,10 +64,10 @@ def harmonic_log_rates(
     signs[reactant_hz.size :] = -1.0
 
     def quantum_rate(thermal, barrier):
-        x = h * frequencies / thermal
+        x = PLANCK * frequencies / thermal
         tail = np.fromiter(map(log1mexp, x), dtype=float, count=x.size)
         return repro_sum(
-            np.r_[np.log(thermal / h), -barrier, signs * (0.5 * x), signs * tail]
+            np.r_[np.log(thermal / PLANCK), -barrier, signs * (0.5 * x), signs * tail]
         )
 
     quantum = np.fromiter(
@@ -76,6 +76,17 @@ def harmonic_log_rates(
         count=temperature.size,
     ).reshape(temperature.shape)
     return HarmonicLogRates(classical, quantum)
+
+
+def crossover_temperature(wavenumber_cm: float) -> float:
+    """Temperature in kelvin below which a barrier supports an instanton.
+
+    This is ``hbar |omega| / (2 pi k_B)`` for the unstable mode in cm⁻¹
+    (Affleck, Phys. Rev. Lett. 46, 388 (1981), doi:10.1103/PhysRevLett.46.388).
+    """
+    if not math.isfinite(wavenumber_cm) or wavenumber_cm == 0:
+        raise ValueError("expected a finite nonzero wavenumber")
+    return PLANCK * LIGHT_SPEED_CM * abs(wavenumber_cm) / (2 * math.pi * BOLTZMANN)
 
 
 def require_finite_columns(table, columns, *, label="table") -> None:
@@ -116,3 +127,23 @@ def log_finite_bead_partition(beta_hbar_omega, beads):
     if not np.isfinite(result):
         raise ValueError("non-finite bead partition")
     return result
+
+
+def log_inertia_det(positions: ArrayLike, masses: ArrayLike) -> float:
+    """Log determinant of the inertia tensor of a molecule or a full ring.
+
+    Each of the P beads of a ring has the weight 1/P. Half the difference of
+    two determinants is the log ratio of two classical rotational partition
+    functions.
+    """
+    masses = np.asarray(masses, dtype=float)
+    positions = np.asarray(positions, dtype=float).reshape(-1, len(masses), 3)
+    centered = positions - np.average(positions.mean(axis=0), axis=0, weights=masses)
+    second = np.einsum("pni,n,pnj->ij", centered, masses, centered) / len(positions)
+    moments = np.zeros(3)
+    if np.isfinite(second).all():
+        moments = np.linalg.eigvalsh(np.trace(second) * np.eye(3) - second)
+    # Rounding leaves a linear molecule a moment far below this bound.
+    if moments[0] <= 1e-12 * moments[-1]:
+        raise ValueError("expected a nonlinear molecule with positive moments of inertia")
+    return float(np.log(moments).sum())

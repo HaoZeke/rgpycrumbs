@@ -8,7 +8,6 @@
 #   "click",
 #   "numpy",
 #   "readcon>=0.18",
-#   "scipy",
 # ]
 # ///
 
@@ -17,22 +16,10 @@ from pathlib import Path
 
 import click
 import numpy as np
-from scipy import constants
 
 from rgpycrumbs._aux import sha256_file
-from rgpycrumbs.kinetics import log_finite_bead_partition
-
-
-def log_inertia_det(positions, masses):
-    """Inertia of a molecule or full ring, with each replica weighted by 1/P."""
-    positions = np.asarray(positions, dtype=float).reshape(-1, len(masses), 3)
-    center = np.average(positions.mean(axis=0), axis=0, weights=masses)
-    centered = positions - center
-    second = np.einsum("pni,n,pnj->ij", centered, masses, centered) / len(positions)
-    moments = np.linalg.eigvalsh(np.trace(second) * np.eye(3) - second)
-    if not np.all(np.isfinite(moments) & (moments > 0)):
-        raise ValueError("expected a nonlinear molecule with positive moments of inertia")
-    return np.log(moments).sum()
+from rgpycrumbs._constants import TIME_UNIT, WAVENUMBER
+from rgpycrumbs.kinetics import log_finite_bead_partition, log_inertia_det
 
 
 def molecular_rate(level, minimum, atoms, ring):
@@ -66,7 +53,6 @@ def molecular_rate(level, minimum, atoms, ring):
             "reactant and flux must use the same electronic energy reference"
         )
     controls = level["controls"]
-    time_s = 1e-10 * np.sqrt(constants.atomic_mass / constants.electron_volt)
     thermal = controls["boltzmann"] * temperature
     if (
         isinstance(temperature, bool)
@@ -79,8 +65,7 @@ def molecular_rate(level, minimum, atoms, ring):
         raise ValueError("expected positive thermal energy and Planck constant")
     beta = 1 / thermal
     # Each internal oscillator contributes [2 sinh(P asinh(beta hbar omega / 2P))]^-1.
-    omega = 2 * np.pi * constants.c * 100 * freq * time_s
-    log_q_vib = log_finite_bead_partition(beta * controls["hbar"] * omega, p)
+    log_q_vib = log_finite_bead_partition(beta * controls["hbar"] * WAVENUMBER * freq, p)
     # For each rigid direction the non-centroid spring frequencies yield
     # product_{k=1}^{P-1} [2 sin(pi k/P)]^-1 = 1/P.
     log_q_rigid_springs = -6 * np.log(p)
@@ -88,7 +73,9 @@ def molecular_rate(level, minimum, atoms, ring):
         log_inertia_det(ring, masses) - log_inertia_det(atoms.positions, masses)
     )
     log_flux = rate["log_k_times_Zr"] + beta * minimum["electronic_energy_eV"]
-    log_rate = log_flux - log_q_vib - log_q_rigid_springs + log_rotation - np.log(time_s)
+    log_rate = (
+        log_flux - log_q_vib - log_q_rigid_springs + log_rotation - np.log(TIME_UNIT)
+    )
     if not np.isfinite(log_rate):
         raise ValueError("nonfinite normalized rate")
     return {
@@ -99,7 +86,7 @@ def molecular_rate(level, minimum, atoms, ring):
         "log_Q_vib": log_q_vib,
         "log_Q_rigid_springs": log_q_rigid_springs,
         "log_rotation_ratio": log_rotation,
-        "time_unit_s": time_s,
+        "time_unit_s": TIME_UNIT,
         "path_multiplicity": 1,
     }
 

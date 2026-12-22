@@ -255,7 +255,6 @@ ban-relative-imports = "all"
 "rgpycrumbs/interpolation.py" = [
   "PLC0415",
 ] # deferred imports for ensure_import
-"rgpycrumbs/kinetics.py" = [ "PLC0415" ] # scipy is optional, imported on use
 "rgpycrumbs/locks.py" = [ "PLC0415" ]
 "run_cov.py" = [ "S603", "S607", "T201" ]
 "scripts/**/*" = [
