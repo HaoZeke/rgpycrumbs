@@ -13,11 +13,11 @@ import pytest
 readcon = pytest.importorskip("readcon")
 spectral = pytest.importorskip("chemparseplot.parse.spectral_instanton")
 
-from chemparseplot.units import Q_  # noqa: E402
-from click.testing import CliRunner  # noqa: E402
+from chemparseplot.units import Q_
+from click.testing import CliRunner
 
-from rgpycrumbs._constants import BOLTZMANN, HARTREE  # noqa: E402
-from rgpycrumbs.instanton.audit_orbit import main  # noqa: E402
+from rgpycrumbs._constants import BOLTZMANN, HARTREE
+from rgpycrumbs.instanton.audit_orbit import main
 
 needs_orbit_files = pytest.mark.skipif(
     not hasattr(spectral, "read_orbit"),
