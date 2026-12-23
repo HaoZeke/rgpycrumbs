@@ -9,6 +9,7 @@
 # dependencies = [
 #   "click",
 #   "ase",
+#   "numpy",
 #   "rich",
 #   "chemparseplot[neb]>=1.19.0,<2",
 #   "readcon>=0.17.1",
