@@ -125,6 +125,8 @@ rgpycrumbs    = { path = ".", editable = true }
 rich          = ">=13.0"
 scipy         = ">=1.11"
 readcon       = ">=0.18"
+# Converts CON files in other units, as in the environments of the NEB scripts.
+readcon-db = ">=0.3.1"
 # Not on PyPI; the pin is the readcon-ops head that rgpycrumbs aligns against.
 readcon-ops = { git = "https://github.com/lode-org/readcon-ops.git", rev = "d05ab65b4f15b5fe0019cb684e060a3c3e60b948" }
 
