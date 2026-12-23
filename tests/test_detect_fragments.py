@@ -2,6 +2,9 @@ from tests.conftest import skip_if_not_env
 
 skip_if_not_env("fragments")
 
+import subprocess
+import sys
+
 import numpy as np
 import pytest
 from ase.atoms import Atoms
@@ -91,3 +94,14 @@ def test_sparse_graph_resolution():
     assert n == 2
     assert labels[0] == labels[2]
     assert labels[3] != labels[0]
+
+
+def test_importing_the_command_leaves_the_root_logger_alone():
+    """A handler of the command would print into the output of its host."""
+    code = (
+        "import logging\n"
+        "import rgpycrumbs.geom.detect_fragments\n"
+        "root = logging.getLogger()\n"
+        "assert (root.handlers, root.level) == ([], logging.WARNING)\n"
+    )
+    subprocess.run([sys.executable, "-c", code], check=True)

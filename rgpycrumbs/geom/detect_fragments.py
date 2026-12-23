@@ -79,15 +79,6 @@ def _visualize_with_pyvista(*args, **kwargs):
     return visualize_with_pyvista(*args, **kwargs)
 
 
-# --- Setup ---
-logging.basicConfig(
-    level="INFO",
-    format="%(message)s",
-    datefmt="[%X]",
-    handlers=[RichHandler(rich_tracebacks=True, show_path=False)],
-)
-
-
 def print_results(
     console: Console,
     atoms: Atoms,
@@ -247,4 +238,10 @@ def batch(directory, method, pattern, output, min_dist):
 
 
 if __name__ == "__main__":
+    logging.basicConfig(
+        level="INFO",
+        format="%(message)s",
+        datefmt="[%X]",
+        handlers=[RichHandler(rich_tracebacks=True, show_path=False)],
+    )
     main()
