@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import warnings
+from importlib.machinery import EXTENSION_SUFFIXES
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -194,14 +195,21 @@ def _has_cuda() -> bool:
 
 
 def _get_dep_cache_dir() -> Path:
-    """Return the per-user dependency cache directory.
+    """Return the dependency cache directory of this user and interpreter.
 
-    Defaults to ``$XDG_CACHE_HOME/rgpycrumbs/deps/``
-    (typically ``~/.cache/rgpycrumbs/deps/``).
+    Defaults to ``$XDG_CACHE_HOME/rgpycrumbs/deps/TAG/``
+    (typically ``~/.cache/rgpycrumbs/deps/TAG/``). ``TAG`` names the compiled
+    modules this interpreter loads, such as ``cpython-312-x86_64-linux-gnu``.
+    No other Python version can import them, and machines of different
+    architectures can share one home directory.
+
+    .. versionchanged:: 1.20.0
+       Each interpreter has its own directory.
     """
     xdg = os.environ.get("XDG_CACHE_HOME", "")
     base = Path(xdg) if xdg else Path.home() / ".cache"
-    return base / "rgpycrumbs" / "deps"
+    tag = EXTENSION_SUFFIXES[0].split(".")[1]
+    return base / "rgpycrumbs" / "deps" / tag
 
 
 def _resolve_pip_spec(module_name: str) -> str:

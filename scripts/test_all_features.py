@@ -54,8 +54,10 @@ def test_auto_deps_error():
         pass
 
     # Also check cache directory
-    cache_dir = Path.home() / ".cache" / "rgpycrumbs" / "deps"
-    if cache_dir.exists() and (cache_dir / "jax").exists():
+    from rgpycrumbs._aux import _get_dep_cache_dir
+
+    cache_dir = _get_dep_cache_dir()
+    if (cache_dir / "jax").exists():
         jax_available = True
         print(f"  JAX found in cache: {cache_dir / 'jax'}")
 

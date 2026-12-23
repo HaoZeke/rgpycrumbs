@@ -225,10 +225,13 @@ When =RGPYCRUMBS_AUTO_DEPS=1= is set:
 Auto-installed packages are cached in:
 
 #+begin_src bash
-~/.cache/rgpycrumbs/deps/
+~/.cache/rgpycrumbs/deps/TAG/
 #+end_src
 
-This cache is shared across all Python environments.
+~TAG~ names the interpreter, for example ~cpython-312-x86_64-linux-gnu~.
+All environments of one Python version share the directory.
+Another Python version installs its own copies.
+Packages that a release before 1.20.0 installed lie directly in ~deps/~ and are no longer read.
 
 ** Disabling Auto-Install
 
