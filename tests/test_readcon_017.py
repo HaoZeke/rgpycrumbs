@@ -117,7 +117,7 @@ def test_translation_keeps_displacement_and_force_bits(tmp_path: Path):
     atoms = frame.to_ase()
     atoms.translate([0.2, -0.1, 0.05])
     dest = tmp_path / "shifted.con"
-    _write_output_frame(dest, atoms, frame, None, preserve_source=False)
+    _write_output_frame(dest, atoms, frame)
     back = read_first_frame(dest)
     assert back.has_displacements
     assert back.has_forces
@@ -139,7 +139,7 @@ def test_rotation_drops_forces_and_displacements(tmp_path: Path):
     positions[1, 1] = positions[1, 1] - 0.2
     atoms.set_positions(positions)
     dest = tmp_path / "rotated.con"
-    _write_output_frame(dest, atoms, frame, None, preserve_source=False)
+    _write_output_frame(dest, atoms, frame)
     back = read_first_frame(dest)
     assert back.has_forces is False
     assert back.has_displacements is False

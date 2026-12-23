@@ -8,6 +8,7 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
+import numpy as np
 import pytest
 from click.testing import CliRunner
 
@@ -23,7 +24,6 @@ from rgpycrumbs.eon.con_splitter import (
     _energy_from_atoms,
     _is_con_path,
     _read_trajectory_frames,
-    _with_energy,
     _write_fresh_geometry,
     _write_output_frame,
     con_splitter,
@@ -81,17 +81,6 @@ def test_energy_from_atoms_info_calc_and_invalid():
     assert _energy_from_atoms(_h_atoms()) is None
 
 
-def test_with_energy_skips_unchanged_frame(tmp_path: Path):
-    _write_band(tmp_path / "one.con", [(1.0, 0.0)])
-    frame = readcon.read_con(str(tmp_path / "one.con"))[0]
-    assert _with_energy(frame, None) is frame
-    assert _with_energy(frame, 1.0) is frame
-    updated = _with_energy(frame, -4.0)
-    assert updated is not frame
-    assert updated.energy == pytest.approx(-4.0)
-    assert frame.energy == pytest.approx(1.0)
-
-
 def test_write_fresh_geometry_sets_energy(tmp_path: Path):
     atoms = _h_atoms(z=0.25)
     dest = tmp_path / "one.con"
@@ -105,7 +94,7 @@ def test_write_fresh_geometry_sets_energy(tmp_path: Path):
 def test_write_fresh_geometry_uses_atoms_info_energy(tmp_path: Path):
     atoms = _h_atoms(z=0.5, energy=1.125)
     dest = tmp_path / "info.con"
-    _write_output_frame(dest, atoms, None, None, preserve_source=False)
+    _write_output_frame(dest, atoms, None)
     assert readcon.read_con(str(dest))[0].energy == pytest.approx(1.125)
 
 
@@ -114,13 +103,13 @@ def test_write_output_frame_translation_keeps_sections(tmp_path: Path):
     frame = readcon.read_con(str(tmp_path / "src.con"))[0]
     plain = tmp_path / "plain.con"
     atoms = frame.to_ase()
-    _write_output_frame(plain, atoms, frame, None, preserve_source=True)
+    _write_output_frame(plain, atoms, frame)
     assert readcon.read_con(str(plain))[0].energy == pytest.approx(2.0)
 
     moved = atoms.copy()
     moved.translate([0.0, 0.0, 1.25])
     updated = tmp_path / "moved.con"
-    _write_output_frame(updated, moved, frame, None, preserve_source=False)
+    _write_output_frame(updated, moved, frame)
     back = readcon.read_con(str(updated))[0]
     assert back.energy == pytest.approx(2.0)
     assert back.to_ase().get_positions()[0, 2] == pytest.approx(1.25)
@@ -239,6 +228,138 @@ def test_split_con_with_centering_preserves_energy(tmp_path: Path):
         readcon.read_con(str(p))[0].energy for p in sorted(out.glob("ipath_*.con"))
     ]
     assert energies == pytest.approx([0.0, 1.0, 2.0])
+
+
+# CODATA 2018, the constants of the CON unit table.
+_EV_PER_HARTREE = 27.211386245988
+_ANGSTROM_PER_BOHR = 0.529177210903
+_SKEWED = [[9.0, 0.0, 0.0], [1.5, 8.0, 0.0], [0.5, 1.0, 10.0]]
+_MOLECULE = np.array([[1.0, 1.0, 1.0], [2.1, 1.0, 1.0], [1.0, 2.3, 1.1], [1.2, 1.1, 2.4]])
+
+
+def _turn(angle: float) -> np.ndarray:
+    c, s = np.cos(angle), np.sin(angle)
+    return np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
+
+
+def _write_path(
+    path: Path, *, length: str, energy: str, cell=None, periodic: bool = True
+) -> None:
+    """Three turned images whose numbers are written in the given units."""
+    lattice = np.diag([12.0, 13.0, 14.0]) if cell is None else np.asarray(cell)
+    frames = []
+    for image, angle in enumerate((0.0, 0.4, 0.9)):
+        positions = _MOLECULE @ _turn(angle).T + [0.1 * image, 0.0, 0.0]
+        positions[1, 0] += 0.05 * image
+        atoms = [
+            readcon.Atom(
+                symbol=symbol,
+                x=positions[row, 0],
+                y=positions[row, 1],
+                z=positions[row, 2],
+                atom_id=row,
+                mass=mass,
+                fx=0.1 * row,
+                fy=-0.2,
+                fz=0.05,
+            )
+            for row, (symbol, mass) in enumerate(
+                (("C", 12.011), ("H", 1.008), ("H", 1.008), ("H", 1.008))
+            )
+        ]
+        metadata = {
+            "units": {"length": length, "energy": energy},
+            "energy": -1.5 + 0.25 * image,
+            "pbc": [periodic] * 3,
+            "lattice_vectors": lattice.tolist(),
+        }
+        frames.append(readcon.ConFrame([1.0] * 3, [90.0] * 3, atoms, metadata=metadata))
+    readcon.write_con(str(path), frames)
+
+
+def _split(band: Path, out: Path, *options: str) -> list:
+    result = CliRunner().invoke(
+        con_splitter,
+        [str(band), "--images-per-path", "3", "--output-dir", str(out), *options],
+    )
+    assert result.exit_code == 0, result.output
+    return [readcon.read_con(str(path))[0] for path in sorted(out.glob("ipath_*.con"))]
+
+
+@pytest.mark.parametrize("align", ["none", "endpoints", "all"])
+@pytest.mark.parametrize(
+    ("length", "energy", "angstrom", "electronvolt"),
+    [
+        ("angstrom", "eV", 1.0, 1.0),
+        ("angstrom", "hartree", 1.0, _EV_PER_HARTREE),
+        ("bohr", "hartree", _ANGSTROM_PER_BOHR, _EV_PER_HARTREE),
+    ],
+)
+def test_split_images_keep_energy_and_shape_in_any_unit(
+    tmp_path: Path, align, length, energy, angstrom, electronvolt
+):
+    band = tmp_path / "neb.con"
+    _write_path(band, length=length, energy=energy, periodic=False)
+    sources = readcon.read_con(str(band))
+    images = _split(band, tmp_path / "split", "--align-type", align)
+    assert len(images) == 3
+    for index, (source, image) in enumerate(zip(sources, images, strict=True)):
+        atoms = image.to_ase()
+        assert atoms.info["energy"] == pytest.approx(
+            (-1.5 + 0.25 * index) * electronvolt, rel=1e-12
+        )
+        expected = source.to_ase()
+        assert expected.positions[1, 0] == pytest.approx(
+            np.asarray(source.xyz)[1, 0] * angstrom, rel=1e-12
+        )
+        np.testing.assert_allclose(
+            atoms.get_all_distances(), expected.get_all_distances(), atol=1e-9
+        )
+    turned = {"none": (), "endpoints": (2,), "all": (1, 2)}[align]
+    for index in range(3):
+        kept = np.array_equal(images[index].xyz, sources[index].xyz)
+        assert kept == (index not in turned)
+        assert images[index].has_forces == (index not in turned)
+
+
+def test_centering_moves_an_image_in_its_own_length_unit(tmp_path: Path):
+    band = tmp_path / "neb.con"
+    _write_path(band, length="bohr", energy="hartree")
+    images = _split(band, tmp_path / "split", "--center")
+    first = images[0].to_ase()
+    middle = np.array([6.0, 6.5, 7.0]) * _ANGSTROM_PER_BOHR
+    np.testing.assert_allclose(first.get_center_of_mass(), middle, atol=1e-10)
+    for source, image in zip(readcon.read_con(str(band)), images, strict=True):
+        assert image.metadata["units"]["length"] == "bohr"
+        assert image.energy == source.energy
+        assert np.array_equal(image.forces_array(), source.forces_array())
+        step = np.asarray(image.xyz) - np.asarray(source.xyz)
+        np.testing.assert_allclose(step, np.tile(step[0], (4, 1)), atol=1e-10)
+
+
+@pytest.mark.parametrize("options", [(), ("--center",), ("--align-type", "all")])
+@pytest.mark.parametrize("length", ["angstrom", "bohr"])
+def test_a_new_box_replaces_the_stored_lattice(tmp_path: Path, length, options):
+    band = tmp_path / "neb.con"
+    _write_path(band, length=length, energy="eV", cell=_SKEWED)
+    images = _split(
+        band, tmp_path / "split", "--box-diagonal", "20", "21", "22", *options
+    )
+    for index, image in enumerate(images):
+        atoms = image.to_ase()
+        np.testing.assert_allclose(atoms.cell, np.diag([20.0, 21.0, 22.0]), atol=1e-10)
+        assert atoms.info["energy"] == pytest.approx(-1.5 + 0.25 * index, rel=1e-12)
+
+
+def test_centering_keeps_a_skewed_cell(tmp_path: Path):
+    band = tmp_path / "neb.con"
+    _write_path(band, length="angstrom", energy="eV", cell=_SKEWED)
+    images = _split(band, tmp_path / "split", "--center")
+    for image in images:
+        np.testing.assert_allclose(image.to_ase().cell, _SKEWED, atol=1e-10)
+    np.testing.assert_allclose(
+        images[0].to_ase().get_center_of_mass(), np.sum(_SKEWED, axis=0) / 2, atol=1e-10
+    )
 
 
 def test_split_rejects_too_few_frames_and_bad_index(tmp_path: Path):
