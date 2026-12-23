@@ -1,1 +1,0 @@
-The rate programs share one table of CODATA 2022 constants and no longer need SciPy for them. ``orca observed-ring-rate`` and ``eon ipi-molecular-rate`` use the same finite-bead partition function as the other rate programs, which keeps full precision for soft modes and long rings.

@@ -1,3 +1,58 @@
+rgpycrumbs 1.20.0 (2026-12-23)
+==============================
+
+Added
+-----
+
+- Compute norms, angles, sums and rates where the compiled ``rgsafemath``
+  module does not load. NumPy versions of its kernels then take over. They
+  meet the same rounding bounds and return the same special values.
+- ``instanton audit-orbit`` also reads an orbit file, which records the temperature, the number of cosines, the energy zero and the nodes that a solver evaluated. ``rgpycrumbs.instanton.orbit.synthesize_orbit`` places an orbit on any grid of imaginary times, and ``reconstruct_orbit`` accepts both conventions for cosine coefficients.
+
+
+Developer
+---------
+
+- Path lengths, image tangents, rotations and phase derivatives have one implementation in ``rgpycrumbs._paths``. The band and orbit programs call it instead of their own copies.
+
+
+Changed
+-------
+
+- Require rgsafemath 0.10.1. In version 0.9.0 angles below about 1e-154 radians lose digits, and at 1e-162 they become zero.
+- The plotting commands ask for chemparseplot 1.20.0, which reads orbit files and the mode of every iteration of a saddle search.
+- The rate programs share one table of CODATA 2022 constants and no longer need SciPy for them. ``orca observed-ring-rate`` and ``eon ipi-molecular-rate`` use the same finite-bead partition function as the other rate programs, which keeps full precision for soft modes and long rings.
+
+
+Fixed
+-----
+
+- Draw the turtle in the footer of the manual completely. The last curve
+  of each front leg lacked a control point, so browsers stopped drawing
+  there, and Chromium logged two errors on every page.
+- Importing ``rgpycrumbs.geom.detect_fragments`` leaves the root logger of the importing process alone. Its handler wrote the log lines of other packages to standard output.
+- Keep the text of the Meerkat badge in the footer of the manual inside
+  its border, also where the system font is wide.
+- Packages that ``ensure_import`` installs at run time go to a directory of their own
+  for each Python version, ``~/.cache/rgpycrumbs/deps/TAG``.
+  With one directory for all versions, a compiled package such as h5py that was
+  installed under Python 3.11 failed to import under 3.12.
+  Packages installed by an earlier release are installed again on first use, and the
+  old files directly in ``deps`` can be deleted.
+- The rotational factor of a molecular rate refuses a linear molecule along every axis. Off a coordinate axis, rounding could leave its third moment of inertia positive and return a rate.
+- ``eon con-splitter --box-diagonal`` also replaces the cell of a CON file when no
+  other option is given, and when the file stores its lattice vectors.
+  ``--center`` no longer turns a skewed cell into a rectangular one.
+- ``eon con-splitter`` keeps the units of a CON file. An image that an alignment
+  turned or reordered was written with its energy as a number in the unit of the
+  source but labelled as eV. ``--center`` works in the length unit of the file.
+- ``eon tls-pairs`` integrates the action under a barrier with a Gauss-Jacobi rule that contains the square-root turning points. The trapezoidal sum it replaces left relative errors up to 3e-4 in the tunnel splitting.
+- ``rgpycrumbs eon plt-saddle --plot-type mode-evolution`` plots how the
+  mode of every iteration aligns with the final one, from the
+  ``mode_NNN.dat`` files of eOn. It saved an image that only said that
+  these modes were not available.
+
+
 rgpycrumbs 1.19.0 (2026-12-20)
 ==============================
 

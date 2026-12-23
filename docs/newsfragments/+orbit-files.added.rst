@@ -1,1 +1,0 @@
-``instanton audit-orbit`` also reads an orbit file, which records the temperature, the number of cosines, the energy zero and the nodes that a solver evaluated. ``rgpycrumbs.instanton.orbit.synthesize_orbit`` places an orbit on any grid of imaginary times, and ``reconstruct_orbit`` accepts both conventions for cosine coefficients.
