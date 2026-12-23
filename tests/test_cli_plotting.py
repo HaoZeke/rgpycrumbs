@@ -675,28 +675,49 @@ class TestPltSaddlePlotting:
         assert result.exit_code == 0, f"Exit {result.exit_code}: {result.output}"
         assert output.exists()
 
-    def test_mode_evolution(self, tmp_path):
-        """Test mode-evolution plot (shows placeholder when per-iter modes unavailable)."""
+    def test_mode_evolution(self, tmp_path, monkeypatch):
+        """The mode turns by ten degrees per iteration toward the last one."""
+        from chemparseplot.parse.eon.dimer_trajectory import DimerTrajectoryData
+
+        if "iteration_modes" not in DimerTrajectoryData.__dataclass_fields__:
+            pytest.skip("chemparseplot does not read the mode of every iteration")
         main = self._import_main()
-        job_dir = _make_climb_dir(tmp_path)
+        job_dirs = []
+        for name, last in (("dimer", 9), ("lanczos", 6)):
+            (tmp_path / name).mkdir()
+            job_dir = _make_climb_dir(tmp_path / name).rename(tmp_path / name / name)
+            for iteration in range(last + 1):
+                angle = np.radians(10.0 * (last - iteration))
+                mode = np.zeros((8, 3))
+                mode[0, :2] = np.cos(angle), np.sin(angle)
+                np.savetxt(job_dir / f"mode_{iteration:03d}.dat", mode, delimiter="\t")
+            job_dirs += ["--job-dir", str(job_dir)]
         output = tmp_path / "saddle_mode.png"
-        runner = CliRunner()
-        result = runner.invoke(
+        monkeypatch.setattr(plt, "close", lambda *_: None)
+        before = set(plt.get_fignums())
+        result = CliRunner().invoke(
             main,
-            [
-                "--job-dir",
-                str(job_dir),
-                "--plot-type",
-                "mode-evolution",
-                "-o",
-                str(output),
-                "--dpi",
-                "72",
-            ],
+            [*job_dirs, "--plot-type", "mode-evolution", "-o", str(output)],
         )
-        plt.close("all")
         assert result.exit_code == 0, f"Exit {result.exit_code}: {result.output}"
         assert output.exists()
+        (number,) = set(plt.get_fignums()) - before
+        ax = plt.figure(number).axes[0]
+        monkeypatch.undo()
+        plt.close(number)
+        lines = [line for line in ax.lines if not line.get_label().startswith("_")]
+        assert [line.get_label() for line in lines] == ["dimer", "lanczos"]
+        for line, last in zip(lines, (9, 6), strict=True):
+            iterations = np.arange(last + 1)
+            np.testing.assert_array_equal(line.get_xdata(), iterations)
+            # Two normalisations of 3.5 rounding units each, the product with
+            # one, and the coordinates of the modes with 1.5.
+            np.testing.assert_allclose(
+                line.get_ydata(),
+                np.cos(np.radians(10.0 * (last - iterations))),
+                rtol=0,
+                atol=10 * 2.0**-53,
+            )
 
     def test_verbose_flag(self, tmp_path):
         """Test verbose output."""

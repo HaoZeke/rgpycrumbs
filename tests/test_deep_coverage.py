@@ -1619,7 +1619,8 @@ class TestPltSaddleDeep:
         )
 
     @pytest.mark.skipif(not _HAS_PLT_NEB, reason="needs chemparseplot")
-    def test_mode_evolution(self, tmp_path):
+    def test_mode_evolution_needs_the_mode_of_every_iteration(self, tmp_path):
+        """The mode at the saddle point alone gives no plot and no file."""
         from rgpycrumbs.eon.plt_saddle import main
 
         h2o = molecule("H2O")
@@ -1652,6 +1653,9 @@ class TestPltSaddleDeep:
                 str(tmp_path / "mode.pdf"),
             ],
         )
+        assert result.exit_code != 0
+        assert "mode-evolution needs" in result.output
+        assert not (tmp_path / "mode.pdf").exists()
 
 
 @pytest.mark.skipif(not _HAS_PLT_MIN, reason="plt_min not importable")

@@ -34,6 +34,7 @@ using the generalized (s, d) reaction valley projection. Supports:
 # Optional deps (jax for landscapes) via uv PEP 723 or RGPYCRUMBS_AUTO_DEPS=1.
 
 import logging
+from itertools import cycle
 from pathlib import Path
 from typing import Any
 
@@ -76,6 +77,8 @@ except ImportError:
 
 from chemparseplot.parse.eon.dimer_trajectory import load_dimer_trajectory
 from chemparseplot.plot.optimization import (
+    OVERLAY_COLORS,
+    plot_dimer_mode_evolution,
     plot_single_ended_convergence,
     plot_single_ended_profile,
     render_single_ended_landscape,
@@ -141,8 +144,6 @@ def plot_saddle_from_settings(settings: dict[str, Any]) -> Path | None:
         )
         labels = overlay_labels(job_dir, label)
 
-    traj = trajs[0]  # primary trajectory for single-traj plot types
-
     active_theme = get_theme(theme)
     setup_global_theme(active_theme)
 
@@ -175,7 +176,7 @@ def plot_saddle_from_settings(settings: dict[str, Any]) -> Path | None:
     elif plot_type == "convergence":
         _plot_convergence(trajs, labels, output, dpi)
     elif plot_type == "mode-evolution":
-        _plot_mode_evolution(traj, output, dpi)
+        _plot_mode_evolution(trajs, labels, output, dpi)
 
     log.info("Saved %s", output)
 
@@ -389,28 +390,35 @@ def _plot_convergence(trajs, labels, output, dpi):
     plot_single_ended_convergence(trajs, labels, output, dpi)
 
 
-def _plot_mode_evolution(traj, output, dpi):
-    if traj.mode_vector is None:
-        log.warning("No mode.dat found; cannot plot mode evolution")
-        return
+def _iteration_modes(traj, label):
+    """Modes of one search by iteration."""
+    modes = getattr(traj, "iteration_modes", None)
+    if modes is None:
+        raise ValueError("mode-evolution needs a newer chemparseplot")
+    if len(modes) < 2:
+        raise FileNotFoundError(
+            f"{label}: mode-evolution needs mode_NNN.dat of at least two iterations. "
+            "eOn writes these files with write_movies = true."
+        )
+    return modes
 
-    # Mode evolution requires per-iteration mode vectors.
-    # Currently only the final mode is available from mode.dat.
-    # When per-iteration modes are saved, this will use them.
-    log.warning(
-        "Per-iteration mode vectors not yet available from eOn output. "
-        "Showing final mode only."
-    )
+
+def _plot_mode_evolution(trajs, labels, output, dpi):
+    searches = [
+        (_iteration_modes(traj, label), label)
+        for traj, label in zip(trajs, labels, strict=False)
+    ]
     fig, ax = plt.subplots(figsize=(5.37, 4), dpi=dpi)
-    ax.text(
-        0.5,
-        0.5,
-        "Per-iteration mode vectors\nnot yet available",
-        ha="center",
-        va="center",
-        transform=ax.transAxes,
-        fontsize=12,
-    )
+    for (modes, label), color in zip(searches, cycle(OVERLAY_COLORS), strict=False):
+        plot_dimer_mode_evolution(
+            ax,
+            list(modes.values()),
+            iterations=list(modes),
+            color=color,
+            label=label,
+        )
+    if len(searches) > 1:
+        ax.legend()
     fig.savefig(str(output), dpi=dpi, bbox_inches="tight")
     plt.close(fig)
 
