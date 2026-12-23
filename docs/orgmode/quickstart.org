@@ -235,7 +235,7 @@ generation.
 
 #+begin_src bash
 # Split a multi-image .con trajectory into individual frames
-rgpycrumbs eon con-splitter neb_final_path.con -o initial_images
+rgpycrumbs eon con-splitter neb_final_path.con --images-per-path 7 --output-dir initial_images
 #+end_src
 
 This creates ~initial_images/ipath_000.con~, ~ipath_001.con~, etc., suitable

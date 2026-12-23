@@ -331,7 +331,7 @@ generation.
 
 ```bash
 # Split a multi-image .con trajectory into individual frames
-rgpycrumbs eon con-splitter neb_final_path.con -o initial_images
+rgpycrumbs eon con-splitter neb_final_path.con --images-per-path 7 --output-dir initial_images
 ```
 
 This creates `initial_images/ipath_000.con`, `ipath_001.con`, etc., suitable
@@ -2320,8 +2320,11 @@ rgpycrumbs eon con-splitter --help
 To split a trajectory file:
 
 ```shell
-rgpycrumbs eon con-splitter neb_final_path.con -o initial_images
+rgpycrumbs eon con-splitter neb_final_path.con --images-per-path 7 --output-dir initial_images
 ```
+
+A path has `--images-per-path` images. The command takes the last complete path
+of the trajectory, or the one chosen with `--path-index`.
 
 This creates a directory named `initial_images` containing `ipath_000.con`,
 `ipath_001.con`, etc., along with an `ipath.dat` file listing their paths which
@@ -2332,6 +2335,17 @@ feeds into eOn via:
 initial_path_in = ipath.dat
 minimize_endpoints_for_ipath = False
 ```
+
+### Units and Sections
+
+An image of a `.con` file that is not turned or reordered keeps the units of
+that file, its energy, and its forces, velocities, displacements and spreads. A
+translation changes only the positions, a new box only the cell. Without either,
+the output holds the same numbers as the input.
+
+An alignment that turns or reorders an image makes the stored vectors invalid.
+The image is then written in Å and eV with its energy and without forces,
+displacements and spreads.
 
 ### Refinement Strategies
 
@@ -2356,10 +2370,11 @@ the entire path.
 
 #### Centering and Unit Cell Management
 
-The `--center` flag translates the center of mass of each image to the origin.
-Use `--box-diagonal` to override the simulation cell dimensions (e.g., `20 20
-20`), which ensures all generated images share an identical vacuum box for
-eOn calculations.
+The `--center` flag moves the center of mass of the first image to the middle of
+its cell. Every image gets the same shift and keeps its cell. Use
+`--box-diagonal` to replace the cell of every image by a rectangular box in Å
+(e.g., `20 20 20`), which ensures all generated images share an identical vacuum
+box for eOn calculations.
 
 ### Initial Path Generation from Generic Files
 
@@ -2417,7 +2432,7 @@ box, center of mass, and atom indexing before the NEB optimization begins.
 1. Use `--box-diagonal` to explicitly set cell dimensions:
 
    ```shell
-   rgpycrumbs eon con-splitter input.con --box-diagonal 25 25 25
+   rgpycrumbs eon con-splitter input.con --images-per-path 7 --box-diagonal 25 25 25
    ```
 
 2. Check that the input trajectory has valid cell information
@@ -3833,6 +3848,14 @@ rgpycrumbs eon plt-saddle --job-dir results/ --plot-type convergence
 
 Side-by-side plots of force norm and step size vs iteration.
 
+##### Mode Evolution
+
+```shell
+rgpycrumbs eon plt-saddle --job-dir results/ --plot-type mode-evolution
+```
+
+Plots the cosine of the angle between the mode of each iteration and the final mode. A value of one means that the mode no longer turns. Repeat `--job-dir` to compare searches.
+
 #### Options
 
 | Option | Default | Description |
@@ -3888,6 +3911,7 @@ Prefer `--config plot.toml` for surface-fit knobs (`auto_thin`, default off); se
 | `reactant.con` or `pos.con` | Yes | Initial structure |
 | `saddle.con` | No | Final saddle point |
 | `mode.dat` | No | Eigenvector at saddle |
+| `mode_NNN.dat` | `mode-evolution` | Eigenvector after iteration `NNN`, written with `write_movies=true` |
 
 #### See Also
 

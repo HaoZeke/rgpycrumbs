@@ -198,7 +198,7 @@ It needs no surface fit.
   To split a trajectory file:
   
   ```
-  rgpycrumbs eon con-splitter neb_final_path.con -o initial_images
+  rgpycrumbs eon con-splitter neb_final_path.con --images-per-path 7 --output-dir initial_images
   ```
   
   This will create a directory named `initial_images` containing `ipath_000.con`, `ipath_001.con`, etc., along with an `ipath.dat` file listing their paths.
