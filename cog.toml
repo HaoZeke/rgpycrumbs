@@ -1,6 +1,26 @@
+# Commit types and the version step each one asks for.
+# towncrier writes CHANGELOG.rst, so no changelog is generated here.
 branch_whitelist     = [ "main", "develop" ]
 disable_bump_commit  = true
 disable_changelog    = true
 from_latest_tag      = true
 ignore_merge_commits = true
 tag_prefix           = "v"
+
+[commit_types]
+build    = { changelog_title = "Build" }
+chore    = { changelog_title = "Maintenance", omit_from_changelog = true }
+ci       = { changelog_title = "Continuous integration" }
+docs     = { changelog_title = "Documentation" }
+feat     = { bump_minor = true, changelog_title = "Added" }
+fix      = { bump_patch = true, changelog_title = "Fixed" }
+perf     = { bump_patch = true, changelog_title = "Changed" }
+refactor = { changelog_title = "Changed" }
+release  = { changelog_title = "Releases", omit_from_changelog = true }
+revert   = { bump_patch = true, changelog_title = "Reverted" }
+security = { bump_patch = true, changelog_title = "Security" }
+style    = { changelog_title = "Style", omit_from_changelog = true }
+test     = { changelog_title = "Tests" }
+
+[changelog]
+path = "CHANGELOG.rst"
