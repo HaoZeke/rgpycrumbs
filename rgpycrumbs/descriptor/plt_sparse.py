@@ -15,7 +15,7 @@ Example::
 #   "numpy>=1.26",
 #   "pandas>=2.0",
 #   "matplotlib>=3.8.2",
-#   "chemparseplot>=1.19.0,<2",
+#   "chemparseplot>=1.20.0,<2",
 # ]
 # ///
 

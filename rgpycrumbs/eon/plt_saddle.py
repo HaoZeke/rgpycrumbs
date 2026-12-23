@@ -25,7 +25,7 @@ using the generalized (s, d) reaction valley projection. Supports:
 #   "rich",
 #   "ase",
 #   "polars",
-#   "chemparseplot[neb,plot]>=1.19.0,<2",
+#   "chemparseplot[neb,plot]>=1.20.0,<2",
 #   "xyzrender>=0.3.8",
 #   "readcon>=0.17.1",
 #   "rgpycrumbs>=1.18.1,<2",
@@ -392,9 +392,7 @@ def _plot_convergence(trajs, labels, output, dpi):
 
 def _iteration_modes(traj, label):
     """Modes of one search by iteration."""
-    modes = getattr(traj, "iteration_modes", None)
-    if modes is None:
-        raise ValueError("mode-evolution needs a newer chemparseplot")
+    modes = traj.iteration_modes
     if len(modes) < 2:
         raise FileNotFoundError(
             f"{label}: mode-evolution needs mode_NNN.dat of at least two iterations. "

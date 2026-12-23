@@ -11,7 +11,7 @@
 #   "ase",
 #   "numpy",
 #   "rich",
-#   "chemparseplot[neb]>=1.19.0,<2",
+#   "chemparseplot[neb]>=1.20.0,<2",
 #   "readcon>=0.17.1",
 #   "rgpycrumbs>=1.10.2",
 # ]

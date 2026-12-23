@@ -35,7 +35,7 @@ jobs:
       # not built from git.
       - name: NEB plotting skill
         run: >-
-          uv run --with "chemparseplot[neb,plot]>=1.18.0,<2" --with "readcon>=0.17.1"
+          uv run --with "chemparseplot[neb,plot]>=1.20.0,<2" --with "readcon>=0.17.1"
           --with matplotlib --with scipy --with jax --with "adjustText>=1.0"
           --with cmcrameri --with ase --with polars --with h5py
           --with "xyzrender>=0.1.3"

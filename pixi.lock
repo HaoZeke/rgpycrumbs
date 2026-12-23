@@ -252,7 +252,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/93/d8/ba13451aa6b745c49536e87b6bf8f629b950e84bd0e8308f7dc6883b67e2/cairocffi-1.7.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/98/67/9a25620cfe8714d1cbc824dfa137726f51c3f96907d03481d59dc4b9a826/filelock-4.7.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/98/cc/d6949ae90ff708e8b9f1889f4e6bdb74c31b2603fa29936a97b52dd784fa/ml_dtypes-0.7.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
-      - pypi: https://files.pythonhosted.org/packages/98/cf/91c3fa184a2d7170f2213592a34d9a6b3ca4dec008282fb41471ea706279/chemparseplot-1.19.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/99/55/db07de81b5c630da5cbf5c7df646580ca26dfaefa593667fc6f2fe016d2e/tabulate-0.10.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/9d/7a/d968e294073affff457b041c2be9868a40c1c71f4a35fcc1e45e5493067b/pytest_cov-7.1.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/9d/dc/dd0cba31b9dd3e28321152bb5099ee33b3c45aded4ae10f4a8318b306ed7/cyclopts-5.8.1-py3-none-any.whl
@@ -280,6 +279,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/f1/29/0b062084aa5e51146467743b002f04c9bcd185ba1f8444ffca89003d96d3/rgconf-0.6.0-cp312-cp312-manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/f3/6a/0fa5bfa0587d7d9285b6d07bfbd1b27bd73cfd934119bd58998e77550c4d/platformdirs-4.16.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/f5/43/762ac1c94ac146e6a4f8cca9b34e1cdf9e4a1bd8a4994ae733086d4c898d/jaxlib-0.12.1-cp312-cp312-manylinux_2_27_x86_64.whl
+      - pypi: https://files.pythonhosted.org/packages/f9/63/98b9bba589b25802aab2616081bfb7d24639a8093da92419e1edc1410e63/chemparseplot-1.20.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/fc/75/0576b03f7889ad25b5385b4f6c69e0543713425a6f193b056c9b0a2e65ce/formulaic-1.2.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/fe/5e/3be305568fe5f34448807976dc82fc151d76c3e0e03958f34770286278c1/flexparser-0.4-py3-none-any.whl
   default:
@@ -685,7 +685,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/7b/df/87120e2195f08d760bc5cf8a31cfa2381a6887517aa89453b23f1ae3354f/autodoc_pydantic-2.2.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/8d/d2/9e2d7f8b1dfe0e2b34c245986ebd55c4c553ea4ce6c47c443b332673253f/tomli-2.5.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/8f/64/7e0266f0c541e26df86c31d2add9be3dd9914ae83785ce0aba7cbb693667/pygments_styles-0.3.0-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/98/cf/91c3fa184a2d7170f2213592a34d9a6b3ca4dec008282fb41471ea706279/chemparseplot-1.19.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/a9/af/2d14e79fe962119d536f66428a01c8de169b22f70e1d96ae6abfd42dfe13/shibuya-2025.12.19-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/ad/08/5443b37573ad43445bf267192d6a94cea371cda48f256389859bd1a95a74/readcon-0.27.2-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/b4/d8/a95786b38de4c53324b6fc2a3c09cc2c8fd683cdff28abcd47b0b2bcbeda/cogapp-3.6.1-py3-none-any.whl
@@ -696,6 +695,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/e1/fb/e496f16fa11fbe2dbdd0b5e306ede153dfed050aae4766fc89d500720dc7/sphinx_last_updated_by_git-0.3.8-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/e7/04/7d2933821077fddc92d779eca1bed205f0fdfbd4187002df5d73129455a6/pychum-0.1.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/f3/6a/0fa5bfa0587d7d9285b6d07bfbd1b27bd73cfd934119bd58998e77550c4d/platformdirs-4.16.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/f9/63/98b9bba589b25802aab2616081bfb7d24639a8093da92419e1edc1410e63/chemparseplot-1.20.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/fe/5e/3be305568fe5f34448807976dc82fc151d76c3e0e03958f34770286278c1/flexparser-0.4-py3-none-any.whl
   eonmlflow:
     channels:
@@ -1073,7 +1073,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/8f/ab/8e304681420cc56e683084686a2957a072e2d8a62e5495e713ca719cedb0/gauss_jacobi_quad-0.5.1-cp39-abi3-manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/93/d8/ba13451aa6b745c49536e87b6bf8f629b950e84bd0e8308f7dc6883b67e2/cairocffi-1.7.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/94/b9/054489fa7552a0474b6a4251ac8a296998b7a50d0673791d01d7eb167ead/rgconf-0.6.0-cp313-cp313-manylinux_2_28_x86_64.whl
-      - pypi: https://files.pythonhosted.org/packages/98/cf/91c3fa184a2d7170f2213592a34d9a6b3ca4dec008282fb41471ea706279/chemparseplot-1.19.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/9d/7a/d968e294073affff457b041c2be9868a40c1c71f4a35fcc1e45e5493067b/pytest_cov-7.1.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/9d/dc/dd0cba31b9dd3e28321152bb5099ee33b3c45aded4ae10f4a8318b306ed7/cyclopts-5.8.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/9e/08/217f2289ceb16a4eafd9c9c6f69aa3221ef047a6abe4ff1ce5c8d6be87d8/resvg_py-0.5.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
@@ -1097,6 +1096,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/e2/00/199f7bf5e29d27214311dbf4f1127374ee612522dc78587518554f48469a/graphrc-1.3.8-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/ef/f8/45a4df9586584f0ed5e5f06b684e7b1e83fa1e38eb1b67efd73647c07f66/polars_runtime_32-2.2.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/f3/6a/0fa5bfa0587d7d9285b6d07bfbd1b27bd73cfd934119bd58998e77550c4d/platformdirs-4.16.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/f9/63/98b9bba589b25802aab2616081bfb7d24639a8093da92419e1edc1410e63/chemparseplot-1.20.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/fc/75/0576b03f7889ad25b5385b4f6c69e0543713425a6f193b056c9b0a2e65ce/formulaic-1.2.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/fe/5e/3be305568fe5f34448807976dc82fc151d76c3e0e03958f34770286278c1/flexparser-0.4-py3-none-any.whl
   fragments:
@@ -1444,7 +1444,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/8f/ab/8e304681420cc56e683084686a2957a072e2d8a62e5495e713ca719cedb0/gauss_jacobi_quad-0.5.1-cp39-abi3-manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/93/d8/ba13451aa6b745c49536e87b6bf8f629b950e84bd0e8308f7dc6883b67e2/cairocffi-1.7.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/94/b9/054489fa7552a0474b6a4251ac8a296998b7a50d0673791d01d7eb167ead/rgconf-0.6.0-cp313-cp313-manylinux_2_28_x86_64.whl
-      - pypi: https://files.pythonhosted.org/packages/98/cf/91c3fa184a2d7170f2213592a34d9a6b3ca4dec008282fb41471ea706279/chemparseplot-1.19.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/9d/7a/d968e294073affff457b041c2be9868a40c1c71f4a35fcc1e45e5493067b/pytest_cov-7.1.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/9e/08/217f2289ceb16a4eafd9c9c6f69aa3221ef047a6abe4ff1ce5c8d6be87d8/resvg_py-0.5.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/a1/d3/20a61a248feb1249cd81f83ce731f0bdf5170ed96a08a298f7081cda9e90/interface_meta-2.0.1-py3-none-any.whl
@@ -1464,6 +1463,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/df/ec/75a2224193c676e55e50c3f6a0cef475fee74e7536d4e0ee068b241710e2/xyzrender-0.4.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/e2/00/199f7bf5e29d27214311dbf4f1127374ee612522dc78587518554f48469a/graphrc-1.3.8-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/ef/f8/45a4df9586584f0ed5e5f06b684e7b1e83fa1e38eb1b67efd73647c07f66/polars_runtime_32-2.2.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+      - pypi: https://files.pythonhosted.org/packages/f9/63/98b9bba589b25802aab2616081bfb7d24639a8093da92419e1edc1410e63/chemparseplot-1.20.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/fc/75/0576b03f7889ad25b5385b4f6c69e0543713425a6f193b056c9b0a2e65ce/formulaic-1.2.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/fe/5e/3be305568fe5f34448807976dc82fc151d76c3e0e03958f34770286278c1/flexparser-0.4-py3-none-any.whl
   ptm:
@@ -1841,7 +1841,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/8f/ab/8e304681420cc56e683084686a2957a072e2d8a62e5495e713ca719cedb0/gauss_jacobi_quad-0.5.1-cp39-abi3-manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/93/d8/ba13451aa6b745c49536e87b6bf8f629b950e84bd0e8308f7dc6883b67e2/cairocffi-1.7.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/94/b9/054489fa7552a0474b6a4251ac8a296998b7a50d0673791d01d7eb167ead/rgconf-0.6.0-cp313-cp313-manylinux_2_28_x86_64.whl
-      - pypi: https://files.pythonhosted.org/packages/98/cf/91c3fa184a2d7170f2213592a34d9a6b3ca4dec008282fb41471ea706279/chemparseplot-1.19.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/9d/7a/d968e294073affff457b041c2be9868a40c1c71f4a35fcc1e45e5493067b/pytest_cov-7.1.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/9d/dc/dd0cba31b9dd3e28321152bb5099ee33b3c45aded4ae10f4a8318b306ed7/cyclopts-5.8.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/9e/08/217f2289ceb16a4eafd9c9c6f69aa3221ef047a6abe4ff1ce5c8d6be87d8/resvg_py-0.5.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
@@ -1866,6 +1865,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/e2/00/199f7bf5e29d27214311dbf4f1127374ee612522dc78587518554f48469a/graphrc-1.3.8-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/ef/f8/45a4df9586584f0ed5e5f06b684e7b1e83fa1e38eb1b67efd73647c07f66/polars_runtime_32-2.2.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/f3/6a/0fa5bfa0587d7d9285b6d07bfbd1b27bd73cfd934119bd58998e77550c4d/platformdirs-4.16.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/f9/63/98b9bba589b25802aab2616081bfb7d24639a8093da92419e1edc1410e63/chemparseplot-1.20.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/fc/75/0576b03f7889ad25b5385b4f6c69e0543713425a6f193b056c9b0a2e65ce/formulaic-1.2.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/fe/5e/3be305568fe5f34448807976dc82fc151d76c3e0e03958f34770286278c1/flexparser-0.4-py3-none-any.whl
   surfaces:
@@ -2100,7 +2100,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/8f/ab/8e304681420cc56e683084686a2957a072e2d8a62e5495e713ca719cedb0/gauss_jacobi_quad-0.5.1-cp39-abi3-manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/93/d8/ba13451aa6b745c49536e87b6bf8f629b950e84bd0e8308f7dc6883b67e2/cairocffi-1.7.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/94/b9/054489fa7552a0474b6a4251ac8a296998b7a50d0673791d01d7eb167ead/rgconf-0.6.0-cp313-cp313-manylinux_2_28_x86_64.whl
-      - pypi: https://files.pythonhosted.org/packages/98/cf/91c3fa184a2d7170f2213592a34d9a6b3ca4dec008282fb41471ea706279/chemparseplot-1.19.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/9d/7a/d968e294073affff457b041c2be9868a40c1c71f4a35fcc1e45e5493067b/pytest_cov-7.1.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/9d/dc/dd0cba31b9dd3e28321152bb5099ee33b3c45aded4ae10f4a8318b306ed7/cyclopts-5.8.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/9e/08/217f2289ceb16a4eafd9c9c6f69aa3221ef047a6abe4ff1ce5c8d6be87d8/resvg_py-0.5.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
@@ -2125,6 +2124,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/e2/00/199f7bf5e29d27214311dbf4f1127374ee612522dc78587518554f48469a/graphrc-1.3.8-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/ef/f8/45a4df9586584f0ed5e5f06b684e7b1e83fa1e38eb1b67efd73647c07f66/polars_runtime_32-2.2.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/f3/6a/0fa5bfa0587d7d9285b6d07bfbd1b27bd73cfd934119bd58998e77550c4d/platformdirs-4.16.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/f9/63/98b9bba589b25802aab2616081bfb7d24639a8093da92419e1edc1410e63/chemparseplot-1.20.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/fc/75/0576b03f7889ad25b5385b4f6c69e0543713425a6f193b056c9b0a2e65ce/formulaic-1.2.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/fe/5e/3be305568fe5f34448807976dc82fc151d76c3e0e03958f34770286278c1/flexparser-0.4-py3-none-any.whl
   test:
@@ -2359,7 +2359,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/8f/ab/8e304681420cc56e683084686a2957a072e2d8a62e5495e713ca719cedb0/gauss_jacobi_quad-0.5.1-cp39-abi3-manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/93/d8/ba13451aa6b745c49536e87b6bf8f629b950e84bd0e8308f7dc6883b67e2/cairocffi-1.7.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/94/b9/054489fa7552a0474b6a4251ac8a296998b7a50d0673791d01d7eb167ead/rgconf-0.6.0-cp313-cp313-manylinux_2_28_x86_64.whl
-      - pypi: https://files.pythonhosted.org/packages/98/cf/91c3fa184a2d7170f2213592a34d9a6b3ca4dec008282fb41471ea706279/chemparseplot-1.19.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/9d/7a/d968e294073affff457b041c2be9868a40c1c71f4a35fcc1e45e5493067b/pytest_cov-7.1.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/9d/dc/dd0cba31b9dd3e28321152bb5099ee33b3c45aded4ae10f4a8318b306ed7/cyclopts-5.8.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/9e/08/217f2289ceb16a4eafd9c9c6f69aa3221ef047a6abe4ff1ce5c8d6be87d8/resvg_py-0.5.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
@@ -2384,6 +2383,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/e2/00/199f7bf5e29d27214311dbf4f1127374ee612522dc78587518554f48469a/graphrc-1.3.8-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/ef/f8/45a4df9586584f0ed5e5f06b684e7b1e83fa1e38eb1b67efd73647c07f66/polars_runtime_32-2.2.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/f3/6a/0fa5bfa0587d7d9285b6d07bfbd1b27bd73cfd934119bd58998e77550c4d/platformdirs-4.16.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/f9/63/98b9bba589b25802aab2616081bfb7d24639a8093da92419e1edc1410e63/chemparseplot-1.20.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/fc/75/0576b03f7889ad25b5385b4f6c69e0543713425a6f193b056c9b0a2e65ce/formulaic-1.2.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/fe/5e/3be305568fe5f34448807976dc82fc151d76c3e0e03958f34770286278c1/flexparser-0.4-py3-none-any.whl
 packages:
@@ -8442,7 +8442,7 @@ packages:
   license: BSD-3-Clause
   license_family: BSD
   purls:
-  - pkg:pypi/markupsafe?source=compressed-mapping
+  - pkg:pypi/markupsafe?source=hash-mapping
   run_exports: {}
   size: 27697
   timestamp: 1794823807688
@@ -15231,96 +15231,6 @@ packages:
   - pylint>=2.6.0 ; extra == 'dev'
   - pyink ; extra == 'dev'
   requires_python: '>=3.10'
-- pypi: https://files.pythonhosted.org/packages/98/cf/91c3fa184a2d7170f2213592a34d9a6b3ca4dec008282fb41471ea706279/chemparseplot-1.19.0-py3-none-any.whl
-  name: chemparseplot
-  version: 1.19.0
-  sha256: 933fbdad08af26db6a362f7c5b5c3baf24789d7652f1d05bed476baa21330cbb
-  requires_dist:
-  - numpy>=1.26.2
-  - pint>=0.22
-  - rgsafemath>=0.9
-  - ase>=3.22 ; extra == 'all'
-  - cmcrameri>=1.7 ; extra == 'all'
-  - h5py>=3.0 ; extra == 'all'
-  - matplotlib>=3.8.2 ; extra == 'all'
-  - orca-pi>=0.1.0 ; extra == 'all'
-  - parsimonious>=0.10.0 ; extra == 'all'
-  - polars>=0.20 ; extra == 'all'
-  - pydseamslib>=2.11.1 ; extra == 'all'
-  - readcon-db>=0.3.1 ; extra == 'all'
-  - readcon>=0.17.1 ; extra == 'all'
-  - resvg-py>=0.5.0 ; extra == 'all'
-  - rgconf>=0.6.0 ; extra == 'all'
-  - rgpycrumbs>=1.17.2,<2 ; extra == 'all'
-  - scipy>=1.11 ; extra == 'all'
-  - solvis-tools>=0.1.5 ; extra == 'all'
-  - xyzrender>=0.3.8 ; extra == 'all'
-  - ase>=3.22 ; extra == 'compute'
-  - rgpycrumbs>=1.17.2,<2 ; extra == 'compute'
-  - scipy>=1.11 ; extra == 'compute'
-  - ase>=3.22 ; extra == 'doc'
-  - cmcrameri>=1.7 ; extra == 'doc'
-  - h5py>=3.0 ; extra == 'doc'
-  - ipykernel>=6 ; extra == 'doc'
-  - matplotlib-inline ; extra == 'doc'
-  - matplotlib>=3.8.2 ; extra == 'doc'
-  - mdit-py-plugins>=0.3.4 ; extra == 'doc'
-  - myst-nb>=1 ; extra == 'doc'
-  - myst-parser>=2 ; extra == 'doc'
-  - pandas>=2 ; extra == 'doc'
-  - plotnine>=0.13 ; extra == 'doc'
-  - polars>=0.20 ; extra == 'doc'
-  - readcon-db>=0.3.1 ; extra == 'doc'
-  - readcon>=0.17.1 ; extra == 'doc'
-  - rgconf>=0.6.0 ; extra == 'doc'
-  - rgpycrumbs>=1.17.2,<2 ; extra == 'doc'
-  - scipy>=1.11 ; extra == 'doc'
-  - shibuya>=2025.12.13 ; extra == 'doc'
-  - sphinx-autodoc2>=0.5 ; extra == 'doc'
-  - sphinx-copybutton>=0.5.2 ; extra == 'doc'
-  - sphinx-design>=0.6 ; extra == 'doc'
-  - sphinx-sitemap>=2.5.1 ; extra == 'doc'
-  - sphinx-togglebutton>=0.3.2 ; extra == 'doc'
-  - sphinx>=7.2.6 ; extra == 'doc'
-  - sphinxcontrib-apidoc>=0.4 ; extra == 'doc'
-  - sphinxcontrib-mermaid>=1.0 ; extra == 'doc'
-  - parsimonious>=0.10.0 ; extra == 'grammar'
-  - ruff>=0.1.6 ; extra == 'lint'
-  - ase>=3.22 ; extra == 'neb'
-  - h5py>=3.0 ; extra == 'neb'
-  - polars>=0.20 ; extra == 'neb'
-  - readcon-db>=0.3.1 ; extra == 'neb'
-  - readcon>=0.17.1 ; extra == 'neb'
-  - rgconf>=0.6.0 ; extra == 'neb'
-  - orca-pi>=0.1.0 ; extra == 'opi'
-  - cmcrameri>=1.7 ; extra == 'plot'
-  - matplotlib>=3.8.2 ; extra == 'plot'
-  - build>=0.10 ; extra == 'release'
-  - towncrier>=24.8.0 ; extra == 'release'
-  - twine>=7 ; extra == 'release'
-  - wheel>=0.40 ; extra == 'release'
-  - pydseamslib>=2.11.1 ; extra == 'rings'
-  - xyzrender>=0.3.8 ; extra == 'rings'
-  - solvis-tools>=0.1.5 ; extra == 'solvis'
-  - ase>=3.22 ; extra == 'test'
-  - h5py>=3.0 ; extra == 'test'
-  - jax[cpu]>=0.4 ; extra == 'test'
-  - matplotlib>=3.8.2 ; extra == 'test'
-  - parsimonious>=0.10.0 ; extra == 'test'
-  - polars>=0.20 ; extra == 'test'
-  - pydseamslib>=2.11.1,<2.16 ; extra == 'test'
-  - pytest-cov>=4.1.0 ; extra == 'test'
-  - pytest>=7.4.3 ; extra == 'test'
-  - readcon-db>=0.3.1 ; extra == 'test'
-  - readcon>=0.17.1 ; extra == 'test'
-  - rgconf>=0.6.0 ; extra == 'test'
-  - rgpycrumbs>=1.17.2,<2 ; extra == 'test'
-  - scipy>=1.11 ; extra == 'test'
-  - solvis-tools>=0.1.5 ; extra == 'test'
-  - xyzrender>=0.3.8 ; extra == 'test'
-  - resvg-py>=0.5.0 ; extra == 'xyzrender'
-  - xyzrender>=0.3.8 ; extra == 'xyzrender'
-  requires_python: '>=3.11'
 - pypi: https://files.pythonhosted.org/packages/99/55/db07de81b5c630da5cbf5c7df646580ca26dfaefa593667fc6f2fe016d2e/tabulate-0.10.0-py3-none-any.whl
   name: tabulate
   version: 0.10.0
@@ -16018,6 +15928,96 @@ packages:
   - numpy>=2.0
   - ml-dtypes>=0.5.0
   requires_python: '>=3.12'
+- pypi: https://files.pythonhosted.org/packages/f9/63/98b9bba589b25802aab2616081bfb7d24639a8093da92419e1edc1410e63/chemparseplot-1.20.0-py3-none-any.whl
+  name: chemparseplot
+  version: 1.20.0
+  sha256: 7f002b9b69e9f0fc2e43c6cbe518114063f2b9bf1170eccca6341e297e3e8bf1
+  requires_dist:
+  - numpy>=1.26.2
+  - pint>=0.22
+  - rgsafemath>=0.10.1
+  - ase>=3.22 ; extra == 'all'
+  - cmcrameri>=1.7 ; extra == 'all'
+  - h5py>=3.0 ; extra == 'all'
+  - matplotlib>=3.8.2 ; extra == 'all'
+  - orca-pi>=0.1.0 ; extra == 'all'
+  - parsimonious>=0.10.0 ; extra == 'all'
+  - polars>=0.20 ; extra == 'all'
+  - pydseamslib>=2.11.1 ; extra == 'all'
+  - readcon-db>=0.3.1 ; extra == 'all'
+  - readcon>=0.25.0 ; extra == 'all'
+  - resvg-py>=0.5.0 ; extra == 'all'
+  - rgconf>=0.6.0 ; extra == 'all'
+  - rgpycrumbs>=1.17.2,<2 ; extra == 'all'
+  - scipy>=1.11 ; extra == 'all'
+  - solvis-tools>=0.1.5 ; extra == 'all'
+  - xyzrender>=0.3.8 ; extra == 'all'
+  - ase>=3.22 ; extra == 'compute'
+  - rgpycrumbs>=1.17.2,<2 ; extra == 'compute'
+  - scipy>=1.11 ; extra == 'compute'
+  - ase>=3.22 ; extra == 'doc'
+  - cmcrameri>=1.7 ; extra == 'doc'
+  - h5py>=3.0 ; extra == 'doc'
+  - ipykernel>=6 ; extra == 'doc'
+  - matplotlib-inline ; extra == 'doc'
+  - matplotlib>=3.8.2 ; extra == 'doc'
+  - mdit-py-plugins>=0.3.4 ; extra == 'doc'
+  - myst-nb>=1 ; extra == 'doc'
+  - myst-parser>=2 ; extra == 'doc'
+  - pandas>=2 ; extra == 'doc'
+  - plotnine>=0.13 ; extra == 'doc'
+  - polars>=0.20 ; extra == 'doc'
+  - readcon-db>=0.3.1 ; extra == 'doc'
+  - readcon>=0.25.0 ; extra == 'doc'
+  - rgconf>=0.6.0 ; extra == 'doc'
+  - rgpycrumbs>=1.17.2,<2 ; extra == 'doc'
+  - scipy>=1.11 ; extra == 'doc'
+  - shibuya>=2025.12.13 ; extra == 'doc'
+  - sphinx-autodoc2>=0.5 ; extra == 'doc'
+  - sphinx-copybutton>=0.5.2 ; extra == 'doc'
+  - sphinx-design>=0.6 ; extra == 'doc'
+  - sphinx-sitemap>=2.5.1 ; extra == 'doc'
+  - sphinx-togglebutton>=0.3.2 ; extra == 'doc'
+  - sphinx>=7.2.6 ; extra == 'doc'
+  - sphinxcontrib-apidoc>=0.4 ; extra == 'doc'
+  - sphinxcontrib-mermaid>=1.0 ; extra == 'doc'
+  - parsimonious>=0.10.0 ; extra == 'grammar'
+  - ruff>=0.1.6 ; extra == 'lint'
+  - ase>=3.22 ; extra == 'neb'
+  - h5py>=3.0 ; extra == 'neb'
+  - polars>=0.20 ; extra == 'neb'
+  - readcon-db>=0.3.1 ; extra == 'neb'
+  - readcon>=0.25.0 ; extra == 'neb'
+  - rgconf>=0.6.0 ; extra == 'neb'
+  - orca-pi>=0.1.0 ; extra == 'opi'
+  - cmcrameri>=1.7 ; extra == 'plot'
+  - matplotlib>=3.8.2 ; extra == 'plot'
+  - build>=0.10 ; extra == 'release'
+  - towncrier>=24.8.0 ; extra == 'release'
+  - twine>=7 ; extra == 'release'
+  - wheel>=0.40 ; extra == 'release'
+  - pydseamslib>=2.11.1 ; extra == 'rings'
+  - xyzrender>=0.3.8 ; extra == 'rings'
+  - solvis-tools>=0.1.5 ; extra == 'solvis'
+  - ase>=3.22 ; extra == 'test'
+  - h5py>=3.0 ; extra == 'test'
+  - jax[cpu]>=0.4 ; extra == 'test'
+  - matplotlib>=3.8.2 ; extra == 'test'
+  - parsimonious>=0.10.0 ; extra == 'test'
+  - polars>=0.20 ; extra == 'test'
+  - pydseamslib>=2.11.1,<2.16 ; extra == 'test'
+  - pytest-cov>=4.1.0 ; extra == 'test'
+  - pytest>=7.4.3 ; extra == 'test'
+  - readcon-db>=0.3.1 ; extra == 'test'
+  - readcon>=0.25.0 ; extra == 'test'
+  - rgconf>=0.6.0 ; extra == 'test'
+  - rgpycrumbs>=1.17.2,<2 ; extra == 'test'
+  - scipy>=1.11 ; extra == 'test'
+  - solvis-tools>=0.1.5 ; extra == 'test'
+  - xyzrender>=0.3.8 ; extra == 'test'
+  - resvg-py>=0.5.0 ; extra == 'xyzrender'
+  - xyzrender>=0.3.8 ; extra == 'xyzrender'
+  requires_python: '>=3.11'
 - pypi: https://files.pythonhosted.org/packages/fc/75/0576b03f7889ad25b5385b4f6c69e0543713425a6f193b056c9b0a2e65ce/formulaic-1.2.2-py3-none-any.whl
   name: formulaic
   version: 1.2.2

@@ -17,7 +17,7 @@ Example::
 #   "matplotlib>=3.8.2",
 #   "readcon>=0.17.1",
 #   "readcon-db>=0.3.1",
-#   "chemparseplot>=1.19.0,<2",
+#   "chemparseplot>=1.20.0,<2",
 # ]
 # ///
 

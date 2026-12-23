@@ -677,10 +677,6 @@ class TestPltSaddlePlotting:
 
     def test_mode_evolution(self, tmp_path, monkeypatch):
         """The mode turns by ten degrees per iteration toward the last one."""
-        from chemparseplot.parse.eon.dimer_trajectory import DimerTrajectoryData
-
-        if "iteration_modes" not in DimerTrajectoryData.__dataclass_fields__:
-            pytest.skip("chemparseplot does not read the mode of every iteration")
         main = self._import_main()
         job_dirs = []
         for name, last in (("dimer", 9), ("lanczos", 6)):

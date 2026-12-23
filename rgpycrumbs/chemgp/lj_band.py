@@ -8,7 +8,7 @@
 #   "readcon>=0.17.1",
 #   "readcon-db>=0.3.1",
 #   "gpridge==1.0.0",
-#   "chemparseplot[neb,plot]>=1.19.0,<2",
+#   "chemparseplot[neb,plot]>=1.20.0,<2",
 #   "rgpycrumbs>=1.18.1,<2",
 # ]
 # ///

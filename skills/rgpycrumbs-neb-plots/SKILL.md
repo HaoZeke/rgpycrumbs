@@ -80,12 +80,11 @@ Either:
 
 1. Run plt-neb as above with `uv` on PATH.
    uv installs what the script's Python Enhancement Proposal (PEP) 723 header lists.
-   That header takes readcon and chemparseplot from their `main` branches on GitHub.
-   Building readcon needs Rust 1.85 or newer (`rustup default stable`), and the result follows those branches.
+   All of it comes from PyPI, except `readcon-ops`.
 2. Put the plot stack from PyPI in the running environment:
 
    ```bash
-   uv run --with "chemparseplot[neb,plot]>=1.18.0,<2" --with "readcon>=0.17.1" \
+   uv run --with "chemparseplot[neb,plot]>=1.20.0,<2" --with "readcon>=0.17.1" \
      --with matplotlib --with scipy --with jax --with "adjustText>=1.0" \
      --with cmcrameri --with ase --with polars --with h5py \
      --with "xyzrender>=0.1.3" \
@@ -94,9 +93,8 @@ Either:
 
    or `pip install` the same packages and run `rgpycrumbs eon plt-neb`.
    With readcon, matplotlib, polars, ase and chemparseplot importable, the dispatcher runs plt-neb in place and prints `--> Using active interpreter`.
-   readcon comes as a wheel, so Rust 1.85 is not needed.
 
-Either way, the first plot also installs `readcon-ops` from a fixed GitHub commit into `$XDG_CACHE_HOME/rgpycrumbs/deps` (by default `~/.cache/rgpycrumbs/deps`), because the dispatcher sets `RGPYCRUMBS_AUTO_DEPS=1`.
+Either way, the first plot also installs `readcon-ops` from a fixed GitHub commit into a folder for the running Python version below `$XDG_CACHE_HOME/rgpycrumbs/deps` (by default `~/.cache/rgpycrumbs/deps`), because the dispatcher sets `RGPYCRUMBS_AUTO_DEPS=1`.
 `readcon-ops` takes `minimage`, a Rust extension that is not on PyPI, from git, so that first plot needs the network and `cargo` (Cargo 1.83 is enough).
 Later runs reuse the build from the uv cache.
 Images are aligned in a pool of up to one thread per CPU, and on that first plot each thread installs `readcon-ops`, so the log can show `rgpycrumbs: installing readcon-ops` once per thread.

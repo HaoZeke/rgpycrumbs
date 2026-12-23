@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
-#   "chemparseplot[plot]>=1.19.0,<2",
+#   "chemparseplot[plot]>=1.20.0,<2",
 #   "click",
 #   "matplotlib",
 #   "numpy",
@@ -36,10 +36,7 @@ def _read_source(source, beta, cosines, reference_ev):
     given = [name for name, value in options.items() if value is not None]
     if given:
         raise click.UsageError(f"an orbit file already sets {', '.join(given)}")
-    read_orbit = getattr(spectral_instanton, "read_orbit", None)
-    if read_orbit is None:
-        raise click.ClickException("reading an orbit file needs a newer chemparseplot")
-    record = read_orbit(source)
+    record = spectral_instanton.read_orbit(source)
     if record.missing:
         raise ValueError(f"the orbit has no evaluation at nodes {list(record.missing)}")
     beta = HARTREE / (BOLTZMANN * float(record.temperature.to("kelvin").magnitude))

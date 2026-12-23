@@ -21,7 +21,7 @@ points. The figure is ``<prefix>-timestep``::
 #   "matplotlib>=3.8.2",
 #   "pint>=0.22",
 #   "cmcrameri>=1.7",
-#   "chemparseplot[plot]>=1.19.0,<2",
+#   "chemparseplot[plot]>=1.20.0,<2",
 # ]
 # ///
 

@@ -17,7 +17,7 @@ config.ini). See :mod:`rgpycrumbs.eon.seed_dimers` for the library API.
 #   "scipy",
 #   "rich",
 #   "ase",
-#   "chemparseplot>=1.19.0,<2",
+#   "chemparseplot>=1.20.0,<2",
 #   "readcon>=0.17.1",
 #   "eon-schema>=0.2",
 #   "rgpycrumbs>=1.10.2",

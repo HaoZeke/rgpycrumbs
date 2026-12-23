@@ -19,11 +19,6 @@ from click.testing import CliRunner
 from rgpycrumbs._constants import BOLTZMANN, HARTREE
 from rgpycrumbs.instanton.audit_orbit import main
 
-needs_orbit_files = pytest.mark.skipif(
-    not hasattr(spectral, "read_orbit"),
-    reason="orbit files need a chemparseplot release after 1.19",
-)
-
 U = 2.0**-53
 TEMPERATURE = 210.0
 BETA = HARTREE / (BOLTZMANN * TEMPERATURE)
@@ -148,7 +143,6 @@ def record(batch):
     )
 
 
-@needs_orbit_files
 def test_an_orbit_file_supplies_its_own_settings(record, tmp_path):
     path = spectral.write_orbit(tmp_path / "orbit.con", record)
     report = run(path, "--transfer-ids", 3, 1, 2, "--plot", tmp_path / "orbit.pdf")
@@ -164,7 +158,6 @@ def test_an_orbit_file_supplies_its_own_settings(record, tmp_path):
     }
 
 
-@needs_orbit_files
 def test_an_orbit_file_refuses_a_second_set_of_settings(record, tmp_path):
     path = spectral.write_orbit(tmp_path / "orbit.con", record)
     result = run(path, "--beta", 1000.0)
@@ -172,7 +165,6 @@ def test_an_orbit_file_refuses_a_second_set_of_settings(record, tmp_path):
     assert "--beta" in result.output
 
 
-@needs_orbit_files
 def test_a_trial_with_missing_nodes_is_refused_by_name(record, tmp_path):
     import dataclasses
 
@@ -195,7 +187,6 @@ def test_a_trial_with_missing_nodes_is_refused_by_name(record, tmp_path):
     assert "[3, 4]" in result.output
 
 
-@needs_orbit_files
 def test_an_unevenly_spaced_orbit_is_refused(record, tmp_path):
     import dataclasses
 
@@ -207,12 +198,3 @@ def test_an_unevenly_spaced_orbit_is_refused(record, tmp_path):
     result = run(path)
     assert result.exit_code == 1
     assert "evenly spaced" in result.output
-
-
-def test_an_older_plotter_is_named_when_a_file_needs_a_newer_one(tmp_path, monkeypatch):
-    path = tmp_path / "orbit.con"
-    path.write_text("")
-    monkeypatch.delattr(spectral, "read_orbit", raising=False)
-    result = run(path)
-    assert result.exit_code == 1
-    assert "newer chemparseplot" in result.output

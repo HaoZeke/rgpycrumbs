@@ -2,7 +2,7 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#   "chemparseplot[neb,plot,xyzrender]>=1.19.0,<2", "matplotlib", "numpy",
+#   "chemparseplot[neb,plot,xyzrender]>=1.20.0,<2", "matplotlib", "numpy",
 #   "readcon", "readcon-db", "rgsafemath>=0.9", "scipy", "xyzrender>=0.4.1",
 # ]
 # ///
