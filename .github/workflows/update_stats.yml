@@ -22,12 +22,15 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Put the new numbers into the text manual
+        run: python3 scripts/llms/build_llms.py
+
       - name: Commit updated stats snapshot
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/source/_static/stats.json docs/source/_static/adoption_summary.svg docs/orgmode/stats.org
+          git add docs/source/_static/stats.json docs/source/_static/adoption_summary.svg docs/orgmode/stats.org llms-full.txt
           if git diff --cached --quiet; then
             echo "No stats changes to commit."
             exit 0
