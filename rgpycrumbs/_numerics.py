@@ -8,25 +8,11 @@ other module imports them from here, so the package makes the choice once.
 """
 
 try:
-    from rgsafemath import (
-        angle_rad,
-        blue_norm2,
-        blue_norm2_rows,
-        dot2,
-        log1mexp,
-        repro_sum,
-    )
+    import rgsafemath as _kernels
 
     BACKEND = "rgsafemath"
 except ImportError:
-    from rgpycrumbs._numpy_kernels import (
-        angle_rad,
-        blue_norm2,
-        blue_norm2_rows,
-        dot2,
-        log1mexp,
-        repro_sum,
-    )
+    from rgpycrumbs import _numpy_kernels as _kernels
 
     BACKEND = "numpy"
 
@@ -40,6 +26,13 @@ __all__ = [
     "log1mexp",
     "repro_sum",
 ]
+
+angle_rad = _kernels.angle_rad
+blue_norm2 = _kernels.blue_norm2
+blue_norm2_rows = _kernels.blue_norm2_rows
+dot2 = _kernels.dot2
+log1mexp = _kernels.log1mexp
+repro_sum = _kernels.repro_sum
 
 
 def gauss_jacobi(npts, alpha, beta):
