@@ -7,7 +7,7 @@
 #   "numpy",
 #   "scipy",
 #   "matplotlib",
-#   "chemparseplot[plot]>=1.19.0,<2",
+#   "chemparseplot[plot]>=1.20.0,<2",
 #   "rgpycrumbs>=1.18.1,<2",
 # ]
 # ///

@@ -3,7 +3,7 @@
 # requires-python = ">=3.12"
 # dependencies = [
 #   "ase", "numpy", "polars", "readcon", "readcon-db", "readcon-ops",
-#   "chemparseplot[neb,plot]>=1.19.0,<2", "rgpycrumbs>=1.18.1,<2", "jax", "httpx", "pillow",
+#   "chemparseplot[neb,plot]>=1.20.0,<2", "rgpycrumbs>=1.18.1,<2", "jax", "httpx", "pillow",
 # ]
 # [tool.uv.sources]
 # readcon-ops = { git = "https://github.com/lode-org/readcon-ops", rev = "d05ab65b4f15b5fe0019cb684e060a3c3e60b948" }

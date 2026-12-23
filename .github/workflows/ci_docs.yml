@@ -12,6 +12,9 @@ on:
   schedule:
     - cron: "0 8 * * 1"
 
+permissions:
+  contents: read
+
 jobs:
   build_docs:
     name: Build documentation

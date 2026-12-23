@@ -11,8 +11,11 @@
 * Usage
 To split a trajectory file:
 #+BEGIN_SRC shell
-rgpycrumbs eon con-splitter neb_final_path.con -o initial_images
+rgpycrumbs eon con-splitter neb_final_path.con --images-per-path 7 --output-dir initial_images
 #+END_SRC
+
+A path has ~--images-per-path~ images. The command takes the last complete path
+of the trajectory, or the one chosen with ~--path-index~.
 
 This creates a directory named ~initial_images~ containing ~ipath_000.con~,
 ~ipath_001.con~, etc., along with an ~ipath.dat~ file listing their paths which
@@ -31,6 +34,16 @@ minimize_endpoints_for_ipath = False
 # ❯ sphobjinv suggest -t 90 -u https://eondocs.org/objects/inv "NudgedElasticBand"
 # For all eOn NEB options, see the @@rst::external:py:pydantic_model:`eon:eon.schema.NudgedElasticBandConfig`@@ schema.
 
+* Units and Sections
+An image of a ~.con~ file that is not turned or reordered keeps the units of
+that file, its energy, and its forces, velocities, displacements and spreads. A
+translation changes only the positions, a new box only the cell. Without either,
+the output holds the same numbers as the input.
+
+An alignment that turns or reorders an image makes the stored vectors invalid.
+The image is then written in Å and eV with its energy and without forces,
+displacements and spreads.
+
 * Refinement Strategies
 ** Structural Alignment
 The ~--align-type~ option removes non-physical translational and rotational degrees of freedom that often accumulate during optimization.
@@ -48,10 +61,11 @@ order. IRA finds the optimal mapping and alignment simultaneously so that
 the resulting ~.con~ files maintain a consistent atom numbering scheme across
 the entire path.
 ** Centering and Unit Cell Management
-The ~--center~ flag translates the center of mass of each image to the origin.
-Use ~--box-diagonal~ to override the simulation cell dimensions (e.g., ~20 20
-20~), which ensures all generated images share an identical vacuum box for
-eOn calculations.
+The ~--center~ flag moves the center of mass of the first image to the middle of
+its cell. Every image gets the same shift and keeps its cell. Use
+~--box-diagonal~ to replace the cell of every image by a rectangular box in Å
+(e.g., ~20 20 20~), which ensures all generated images share an identical vacuum
+box for eOn calculations.
 * Initial Path Generation from Generic Files
 We may also generate valid starting points for an eOn NEB calculation from a
 generic ~.xyz~ file or any ASE compatible input. For instance, for a two-image
@@ -104,7 +118,7 @@ box, center of mass, and atom indexing before the NEB optimization begins.
 *Solution:*
 1. Use ~--box-diagonal~ to explicitly set cell dimensions:
    #+BEGIN_SRC shell
-   rgpycrumbs eon con-splitter input.con --box-diagonal 25 25 25
+   rgpycrumbs eon con-splitter input.con --images-per-path 7 --box-diagonal 25 25 25
    #+END_SRC
 2. Check that the input trajectory has valid cell information
 

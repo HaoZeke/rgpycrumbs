@@ -28,7 +28,7 @@ changing the source key used to select rows. One figure,
 #   "ase>=3.22",
 #   "pandas>=2.0",
 #   "cmcrameri>=1.7",
-#   "chemparseplot[plot]>=1.19.0,<2",
+#   "chemparseplot[plot]>=1.20.0,<2",
 # ]
 # ///
 

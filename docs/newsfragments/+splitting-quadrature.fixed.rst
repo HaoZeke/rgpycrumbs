@@ -1,0 +1,1 @@
+``eon tls-pairs`` integrates the action under a barrier with a Gauss-Jacobi rule that contains the square-root turning points. The trapezoidal sum it replaces left relative errors up to 3e-4 in the tunnel splitting.

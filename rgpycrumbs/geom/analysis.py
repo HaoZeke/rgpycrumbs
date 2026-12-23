@@ -1,5 +1,6 @@
 import numpy as np
-from rgsafemath import blue_norm2
+
+from rgpycrumbs._numerics import blue_norm2
 
 
 def _fragment_centroid(atoms, positions, indices, periodic):

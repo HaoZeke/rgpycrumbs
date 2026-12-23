@@ -24,11 +24,11 @@ from ase.atoms import Atoms
 from ase.data import covalent_radii
 from ase.neighborlist import build_neighbor_list, natural_cutoffs
 from ase.units import Bohr
-from rgsafemath import blue_norm2
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components
 
 from rgpycrumbs._aux import _import_from_parent_env
+from rgpycrumbs._numerics import blue_norm2
 
 tbliteinterface = _import_from_parent_env("tblite.interface")
 

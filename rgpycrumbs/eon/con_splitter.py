@@ -9,8 +9,9 @@
 # dependencies = [
 #   "click",
 #   "ase",
+#   "numpy",
 #   "rich",
-#   "chemparseplot[neb]>=1.19.0,<2",
+#   "chemparseplot[neb]>=1.20.0,<2",
 #   "readcon>=0.17.1",
 #   "rgpycrumbs>=1.10.2",
 # ]
@@ -24,6 +25,7 @@ from enum import Enum
 from pathlib import Path
 
 import click
+import numpy as np
 from ase.io import read as aseread
 from rich.console import Console
 from rich.logging import RichHandler
@@ -38,20 +40,17 @@ def _is_con_path(path: Path) -> bool:
 
 
 def _read_trajectory_frames(path: Path) -> tuple[list, list | None]:
-    """Load trajectory frames.
+    """Load trajectory frames in angstrom and eV.
 
-    ``.con`` / ``.convel`` stay ``ConFrame`` objects from ``con_io`` so a later
-    write can keep sections. Every other suffix stays on ``ase.io.read``.
+    ``.con`` / ``.convel`` files also return their ``ConFrame`` objects, which
+    hold the numbers in the units of the file, so a later write can keep the
+    sections. Every other suffix stays on ``ase.io.read``.
     """
     if _is_con_path(path):
         from chemparseplot.parse.eon.con_io import read_con_frames
 
         con_frames = read_con_frames(path)
-        atoms_list = [frame.to_ase() for frame in con_frames]
-        for atoms, frame in zip(atoms_list, con_frames, strict=True):
-            if frame.energy is not None:
-                atoms.info["energy"] = float(frame.energy)
-        return atoms_list, con_frames
+        return [frame.to_ase() for frame in con_frames], con_frames
     return list(aseread(path, index=":")), None
 
 
@@ -73,97 +72,38 @@ def _energy_from_atoms(atoms) -> float | None:
 _POSITION_ATOL = 1e-8
 
 
-def _energy_changed(frame, energy: float | None) -> bool:
-    if energy is None:
-        return False
-    current = getattr(frame, "energy", None)
-    if current is None:
-        return True
-    return float(energy) != float(current)
+def _is_translated(source, atoms) -> bool:
+    """True when the same atoms moved by one vector, including the zero vector.
 
-
-def _with_energy(frame, energy: float | None):
-    """Copy *frame* through ``frame_with_energy`` only when the energy changes."""
-    if not _energy_changed(frame, energy):
-        return frame
-    from chemparseplot.parse.eon.con_io import frame_with_energy
-
-    return frame_with_energy(frame, float(energy))
-
-
-def _same_symbol_order(frame, atoms) -> bool:
-    return [atom.symbol for atom in frame.atoms] == list(atoms.get_chemical_symbols())
-
-
-def _is_pure_translation(src, dst) -> bool:
-    """True when every atom moved by the same vector, including the zero vector."""
-    if len(src) != len(dst):
-        return False
-    if len(src) == 0:
-        return True
-    dx = float(dst[0][0]) - float(src[0][0])
-    dy = float(dst[0][1]) - float(src[0][1])
-    dz = float(dst[0][2]) - float(src[0][2])
-    for origin, moved in zip(src, dst, strict=True):
-        if abs((float(moved[0]) - float(origin[0])) - dx) > _POSITION_ATOL:
-            return False
-        if abs((float(moved[1]) - float(origin[1])) - dy) > _POSITION_ATOL:
-            return False
-        if abs((float(moved[2]) - float(origin[2])) - dz) > _POSITION_ATOL:
-            return False
-    return True
-
-
-def _positions_unmoved(frame, atoms) -> bool:
-    src = frame.xyz
-    dst = atoms.get_positions()
-    if len(src) != len(dst):
-        return False
-    for origin, moved in zip(src, dst, strict=True):
-        if abs(float(moved[0]) - float(origin[0])) > _POSITION_ATOL:
-            return False
-        if abs(float(moved[1]) - float(origin[1])) > _POSITION_ATOL:
-            return False
-        if abs(float(moved[2]) - float(origin[2])) > _POSITION_ATOL:
-            return False
-    return True
-
-
-def _cell_changed(frame, atoms) -> bool:
-    lengths = [float(value) for value in atoms.cell.lengths()]
-    angles = [float(value) for value in atoms.cell.angles()]
-    for got, old in zip(lengths, frame.cell, strict=True):
-        if abs(got - float(old)) > _POSITION_ATOL:
-            return True
-    for got, old in zip(angles, frame.angles, strict=True):
-        if abs(got - float(old)) > _POSITION_ATOL:
-            return True
-    return False
-
-
-def _sections_still_true(frame, atoms) -> bool:
-    """Forces, displacements, and spreads still describe *atoms*.
-
-    A pure translation keeps them. A rotation or a reorder does not.
+    Forces, displacements, and spreads then still describe *atoms*. A rotation
+    or a reorder does not keep them.
     """
-    if not _same_symbol_order(frame, atoms):
+    if source.get_chemical_symbols() != atoms.get_chemical_symbols():
         return False
-    return _is_pure_translation(frame.xyz, atoms.get_positions())
+    steps = atoms.positions - source.positions
+    return bool(np.all(np.abs(steps - steps[:1]) <= _POSITION_ATOL))
 
 
-def _with_cell(frame, atoms):
-    if not _cell_changed(frame, atoms):
+def _updated_frame(frame, source, atoms):
+    """*frame* with the positions and the cell of *atoms*, in its own units.
+
+    *source* is *frame* in angstrom. Equal values return *frame* itself.
+    """
+    from chemparseplot.parse.eon.con_io import frame_unit_scales, frame_with_positions
+
+    angstrom, _ = frame_unit_scales(frame)
+    if np.any(np.abs(atoms.positions - source.positions) > _POSITION_ATOL):
+        frame = frame_with_positions(frame, atoms.positions / angstrom)
+    if np.all(np.abs(atoms.cell.array - source.cell.array) <= _POSITION_ATOL):
         return frame
     import readcon
 
-    metadata = frame.metadata
-    if hasattr(metadata, "items"):
-        metadata = {str(key): value for key, value in metadata.items()}
-    else:
-        metadata = dict(metadata or {})
+    # A stored matrix wins over the lengths and angles, so it changes with them.
+    metadata = dict(frame.metadata)
+    metadata["lattice_vectors"] = (atoms.cell.array / angstrom).tolist()
     return readcon.ConFrame(
-        [float(value) for value in atoms.cell.lengths()],
-        [float(value) for value in atoms.cell.angles()],
+        (atoms.cell.lengths() / angstrom).tolist(),
+        atoms.cell.angles().tolist(),
         list(frame.atoms),
         frame.prebox_header,
         frame.postbox_header,
@@ -172,10 +112,13 @@ def _with_cell(frame, atoms):
 
 
 def _write_fresh_geometry(dest: Path, atoms, energy: float | None) -> None:
-    """Write a new geometry. Old forces, displacements, and spreads stay unset."""
+    """Write a new geometry in angstrom and eV.
+
+    Old forces, displacements, and spreads stay unset.
+    """
     import readcon
 
-    # A fresh ASE geometry has no CON sections to preserve. Its energy is in eV.
+    # A fresh ASE geometry has no CON sections to preserve.
     clone = atoms.copy()
     clone.calc = None
     frame = readcon.ConFrame.from_ase(clone)
@@ -187,43 +130,22 @@ def _write_fresh_geometry(dest: Path, atoms, energy: float | None) -> None:
     readcon.write_con(str(dest), [frame])
 
 
-def _write_output_frame(
-    dest: Path,
-    atoms,
-    frame,
-    energy: float | None,
-    *,
-    preserve_source: bool,
-) -> None:
+def _write_output_frame(dest: Path, atoms, frame) -> None:
     """Write one image with precision omitted and canonical left off.
 
-    An unmoved CON frame is the original object, so a RoundTrip rewrite can
-    match the input bytes. A translation uses ``frame_with_positions``. A
+    *atoms* is in angstrom and eV. An unmoved CON *frame* is the original
+    object, so a RoundTrip rewrite can match the input bytes. A translation or
+    a new cell changes only those numbers and keeps the units of the file. A
     rotation or a reorder goes through ``from_ase`` with the calculator cleared.
     """
-    if frame is not None and energy is None and frame.energy is not None:
-        energy = float(frame.energy)
-    if frame is None:
-        if energy is None:
-            energy = _energy_from_atoms(atoms)
-        _write_fresh_geometry(dest, atoms, energy)
-        return
-    from chemparseplot.parse.eon.con_io import frame_with_positions, write_con_frames
+    if frame is not None:
+        source = frame.to_ase()
+        if _is_translated(source, atoms):
+            from chemparseplot.parse.eon.con_io import write_con_frames
 
-    unchanged = (
-        _sections_still_true(frame, atoms)
-        and _positions_unmoved(frame, atoms)
-        and not _cell_changed(frame, atoms)
-    )
-    if preserve_source or unchanged:
-        write_con_frames(dest, [_with_energy(frame, energy)])
-        return
-    if _sections_still_true(frame, atoms):
-        moved = frame_with_positions(frame, atoms.get_positions())
-        moved = _with_cell(moved, atoms)
-        write_con_frames(dest, [_with_energy(moved, energy)])
-        return
-    _write_fresh_geometry(dest, atoms, energy)
+            write_con_frames(dest, [_updated_frame(frame, source, atoms)])
+            return
+    _write_fresh_geometry(dest, atoms, _energy_from_atoms(atoms))
 
 
 # Optional IRA import logic
@@ -353,7 +275,7 @@ def _write_text_nofollow(path: Path, text: str) -> None:
 @click.option(
     "--center/--no-center",
     default=False,
-    help="Center the atomic coordinates around the origin.",
+    help="Shift the path so that the first image has its center of mass at mid-cell.",
 )
 @click.option(
     "--box-diagonal",
@@ -361,7 +283,7 @@ def _write_text_nofollow(path: Path, text: str) -> None:
     type=(float, float, float),
     default=None,
     show_default=True,
-    help="Override the unit cell dimensions (Å) during processing.",
+    help="Replace the cell of every image by a rectangular box (Å).",
 )
 @click.option(
     "--align-type",
@@ -467,21 +389,14 @@ def con_splitter(
     con_frames = all_con_frames[start:end] if all_con_frames is not None else None
     logging.info(f"Extracted [cyan]Path {target_idx}[/cyan] with {len(frames)} images.")
 
-    if center:
-        logging.info("Centering structures...")
     if box_diagonal is not None:
         logging.info("Overriding box...")
-    if box_diagonal is not None and not center:
         for atoms in frames:
             atoms.set_cell(box_diagonal)
-    if center and len(frames) > 0:
-        ref_atoms = frames[0].copy()
-        ref_center = ref_atoms.get_center_of_mass()
-        lengths = box_diagonal if box_diagonal is not None else ref_atoms.cell.lengths()
-        box_center = [d / 2.0 for d in lengths]
-        shift = box_center - ref_center
+    if center:
+        logging.info("Centering structures...")
+        shift = frames[0].cell.array.sum(axis=0) / 2 - frames[0].get_center_of_mass()
         for atoms in frames:
-            atoms.set_cell(lengths)
             atoms.translate(shift)
 
     align_strategy = AlignMode(align_type)
@@ -489,7 +404,6 @@ def con_splitter(
         frames = align_path(
             frames, align_strategy, IRAConfig(enabled=use_ira, kmax=ira_kmax)
         )
-    preserve_source = (not center) and align_strategy == AlignMode.NONE
 
     created_paths = []
     for i, atoms in enumerate(frames):
@@ -497,14 +411,7 @@ def con_splitter(
         dest = output_dir / name
         if dest.is_symlink():
             raise click.ClickException(f"refusing to follow symlink {dest}")
-        source = con_frames[i] if con_frames is not None else None
-        _write_output_frame(
-            dest,
-            atoms,
-            source,
-            _energy_from_atoms(atoms),
-            preserve_source=preserve_source,
-        )
+        _write_output_frame(dest, atoms, con_frames[i] if con_frames else None)
         created_paths.append(str(dest.resolve()))
         logging.info(f"  - Saved [green]{name}[/green]")
 

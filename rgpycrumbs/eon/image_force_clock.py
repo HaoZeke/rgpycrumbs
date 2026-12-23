@@ -2,7 +2,7 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["click", "numpy", "rgsafemath>=0.9", "scipy"]
+# dependencies = ["rgpycrumbs>=1.18.1,<2", "click", "numpy", "scipy"]
 # ///
 
 import hashlib
@@ -14,36 +14,13 @@ from pathlib import Path
 
 import click
 import numpy as np
-from rgsafemath import angle_rad, blue_norm2, blue_norm2_rows, dot2
 from scipy.integrate import quad
 from scipy.interpolate import CubicSpline
 from scipy.optimize import brentq, minimize_scalar
 from scipy.spatial import cKDTree
 
-
-def uphill_tangents(chords, energy):
-    """Return improved energy-weighted NEB tangents, with one-sided endpoints."""
-    tangents = [chords[0]]
-    for i in range(1, len(energy) - 1):
-        forward, backward = energy[i + 1] - energy[i], energy[i] - energy[i - 1]
-        if forward * backward > 0:
-            tangent = chords[i] if forward > 0 else chords[i - 1]
-        else:
-            hi, lo = sorted((abs(forward), abs(backward)), reverse=True)
-            if hi == 0:
-                tangent = chords[i] + chords[i - 1]
-            else:
-                w1, w2 = (hi, lo) if energy[i + 1] > energy[i - 1] else (lo, hi)
-                tangent = w1 * chords[i] + w2 * chords[i - 1]
-        tangents.append(tangent)
-    return np.asarray([*tangents, chords[-1]])
-
-
-def _normalize(rows):
-    norms = blue_norm2_rows(rows)
-    if np.any(norms <= 0):
-        raise ValueError("the path contains a vanishing tangent")
-    return rows / norms[:, None]
+from rgpycrumbs._numerics import angle_rad, blue_norm2
+from rgpycrumbs._paths import path_lengths, row_dots, unit_rows, uphill_tangents
 
 
 def compare_tangents(
@@ -70,11 +47,9 @@ def compare_tangents(
             "expected at least three finite image/gradient rows and positive masses"
         )
     weighted = q * np.sqrt(masses)
-    chords = np.diff(weighted, axis=0)
-    lengths = blue_norm2_rows(chords)
-    if lengths.size == 0 or not np.all(np.isfinite(lengths) & (lengths > 0)):
+    x = path_lengths(weighted)
+    if not np.isfinite(x).all() or not np.all(np.diff(x) > 0):
         raise ValueError("expected a strictly advancing mass-weighted path")
-    x = np.r_[0, np.cumsum(lengths)]
     bc = "natural" if len(q) == 3 else "not-a-knot"
     curve = CubicSpline(x, weighted, bc_type=bc)
 
@@ -82,8 +57,8 @@ def compare_tangents(
         return blue_norm2(curve(xx, 1))
 
     s = np.r_[0, np.cumsum([quad(metric, a, b)[0] for a, b in pairwise(x)])]
-    spline = _normalize(curve(x, 1))
-    uphill = _normalize(uphill_tangents(chords, energy))
+    spline = unit_rows(curve(x, 1))
+    uphill = uphill_tangents(np.diff(weighted, axis=0), energy)
     out = {
         "target_energy": float(target),
         "images": len(q),
@@ -121,9 +96,7 @@ def compare_tangents(
         ("cubic_coordinate_derivative", spline),
         ("higher_energy_chord", uphill),
     ):
-        signed = np.array(
-            [dot2(g, t) for g, t in zip(grad / np.sqrt(masses), tangents, strict=True)]
-        )
+        signed = row_dots(grad / np.sqrt(masses), tangents)
         if not (signed[0] > 0 and signed[-1] < 0):
             raise ValueError(f"{name} does not point inward at both ends")
         primitive = CubicSpline(s, signed, bc_type=bc).antiderivative()

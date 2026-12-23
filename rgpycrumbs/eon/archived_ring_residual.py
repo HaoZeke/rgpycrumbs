@@ -2,7 +2,7 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["rgpycrumbs>=1.18.1,<2", "click", "numpy", "rgsafemath>=0.7", "scipy"]
+# dependencies = ["rgpycrumbs>=1.18.1,<2", "click", "numpy"]
 # ///
 
 import json
@@ -10,9 +10,9 @@ from pathlib import Path
 
 import click
 import numpy as np
-from rgsafemath import blue_norm2, dot2
-from scipy import constants
 
+from rgpycrumbs._constants import BOLTZMANN, HBAR, TIME_UNIT
+from rgpycrumbs._numerics import blue_norm2, dot2
 from rgpycrumbs.eon.orbit_residual import euclidean_force_residual
 
 
@@ -84,12 +84,10 @@ def archived_ring_report(level, beads, masses, journals):
         period = level.get("full_period")
         source = "full_period"
     if period is None:
-        seconds = constants.hbar / (constants.Boltzmann * temperature)
+        seconds = HBAR / (BOLTZMANN * temperature)
         source = "temperature"
     else:
-        seconds = (
-            period * 1e-10 * np.sqrt(constants.atomic_mass / constants.electron_volt)
-        )
+        seconds = period * TIME_UNIT
     gradients, fallback = matched_gradients(beads, journals)
     force = euclidean_force_residual(
         beads.reshape(len(beads), -1),

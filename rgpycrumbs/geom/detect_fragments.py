@@ -26,7 +26,7 @@ uv run python detect_fragments.py batch ./your_folder/ --method geometric --min-
 #     "pyvista~=0.43",
 #     "matplotlib~=3.9",
 #     "cmcrameri~=1.8",
-#     "chemparseplot>=1.19.0,<2",
+#     "chemparseplot>=1.20.0,<2",
 #     "readcon>=0.17.1",
 #   "rgpycrumbs>=1.10.2",
 # ]
@@ -77,15 +77,6 @@ def _visualize_with_pyvista(*args, **kwargs):
     )
 
     return visualize_with_pyvista(*args, **kwargs)
-
-
-# --- Setup ---
-logging.basicConfig(
-    level="INFO",
-    format="%(message)s",
-    datefmt="[%X]",
-    handlers=[RichHandler(rich_tracebacks=True, show_path=False)],
-)
 
 
 def print_results(
@@ -247,4 +238,10 @@ def batch(directory, method, pattern, output, min_dist):
 
 
 if __name__ == "__main__":
+    logging.basicConfig(
+        level="INFO",
+        format="%(message)s",
+        datefmt="[%X]",
+        handlers=[RichHandler(rich_tracebacks=True, show_path=False)],
+    )
     main()

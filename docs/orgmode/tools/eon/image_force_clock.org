@@ -3,7 +3,8 @@
 The command ~rgpycrumbs eon image-force-clock~ takes prepared path images
 and gradients and compares two projections of the inverted potential
 gradient. One uses the derivative of the cubic coordinate spline. The
-other uses the improved energy-weighted image tangent and one-sided end
+other uses the energy-weighted image tangent of
+[[https://doi.org/10.1063/1.1323224][Henkelman and Jónsson (2000)]] and one-sided end
 chords. Both interpolate the signed force in mass-weighted arc length.
 
 * A half period with a known answer

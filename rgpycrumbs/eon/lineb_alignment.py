@@ -2,7 +2,7 @@
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["click", "numpy", "rgsafemath>=0.7"]
+# dependencies = ["rgpycrumbs>=1.18.1,<2", "click", "numpy"]
 # ///
 
 import hashlib
@@ -11,7 +11,9 @@ from pathlib import Path
 
 import click
 import numpy as np
-from rgsafemath import blue_norm2, dot2
+
+from rgpycrumbs._numerics import blue_norm2, blue_norm2_rows, dot2
+from rgpycrumbs._paths import proper_rotation, uphill_tangents
 
 
 def action_drive(
@@ -30,15 +32,16 @@ def action_drive(
     forces = -gradients / root_mass
     gap = np.array([r["energy_eV"] - target_energy for r in rows])
     for i in range(1, len(q)):
-        reference = q[i - 1] if adjacent else q[0]
-        left, _, right = np.linalg.svd(q[i].T @ reference)
-        left[:, -1] *= np.linalg.det(left @ right)
-        rotation = left @ right
+        rotation = proper_rotation(q[i], q[i - 1] if adjacent else q[0])
         q[i], forces[i] = q[i] @ rotation, forces[i] @ rotation
     chords = np.diff(q.reshape(len(q), -1), axis=0)
-    length = np.fromiter(map(blue_norm2, chords), dtype=float, count=len(chords))
+    length = blue_norm2_rows(chords)
     if np.any(length <= 0) or width <= 0:
         raise ValueError("chords and momentum width must be positive")
+    rise = np.diff(gap)
+    if np.any((rise[1:] == 0) & (rise[:-1] == 0)):
+        raise ValueError("undefined interior energy-weighted tangent")
+    tangents = uphill_tangents(chords, gap)
     unit = chords / length[:, None]
     root = np.hypot(gap, width)
     term = gap + root
@@ -53,19 +56,7 @@ def action_drive(
     drive = surface_drive + chord_drive
     decomposed = []
     for i, full_drive in enumerate(drive, start=1):
-        backward, forward = gap[i] - gap[i - 1], gap[i + 1] - gap[i]
-        if backward > 0 and forward > 0:
-            tangent = chords[i]
-        elif backward < 0 and forward < 0:
-            tangent = chords[i - 1]
-        else:
-            small, large = sorted((abs(backward), abs(forward)))
-            left, right = (small, large) if gap[i + 1] >= gap[i - 1] else (large, small)
-            tangent = left * chords[i - 1] + right * chords[i]
-        norm = blue_norm2(tangent)
-        if not norm:
-            raise ValueError("undefined interior energy-weighted tangent")
-        direction = tangent / norm
+        direction = tangents[i]
         vector = full_drive - dot2(full_drive, direction) * direction
         rotations = np.array([np.cross(axis, q[i]).ravel() for axis in np.eye(3)])
         _, singular, basis = np.linalg.svd(rotations, full_matrices=False)

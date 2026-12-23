@@ -16,7 +16,7 @@ Unlike ``plt-min`` / ``plt-neb``, no eOn job directory or sidecar ``.dat``.
 #   "polars",
 #   "ase",
 #   "rich",
-#   "chemparseplot[neb,plot]>=1.19.0,<2",
+#   "chemparseplot[neb,plot]>=1.20.0,<2",
 #   "readcon>=0.17.1",
 #   "rgpycrumbs>=1.18.1,<2",
 # ]

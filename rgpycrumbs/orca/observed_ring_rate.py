@@ -7,7 +7,6 @@
 #   "ase",
 #   "click",
 #   "numpy",
-#   "rgsafemath>=0.9",
 #   "readcon",
 #   "scipy",
 # ]
@@ -21,20 +20,16 @@ from pathlib import Path
 
 import click
 import numpy as np
-from rgsafemath import blue_norm2, blue_norm2_rows, dot2, repro_sum
-from scipy import constants
 from scipy.interpolate import CubicSpline
 from scipy.optimize import minimize_scalar
 from scipy.sparse import block_diag, bmat, coo_matrix, csc_matrix, eye, kron
 from scipy.sparse.linalg import splu
 
-from rgpycrumbs._aux import ensure_import, sha256_file
-
-
-def _json_default(value):
-    if isinstance(value, np.generic):
-        return value.item()
-    raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
+from rgpycrumbs._aux import ensure_import, json_default, sha256_file
+from rgpycrumbs._constants import TIME_UNIT, WAVENUMBER
+from rgpycrumbs._numerics import blue_norm2, dot2, repro_sum
+from rgpycrumbs._paths import path_lengths
+from rgpycrumbs.kinetics import log_finite_bead_partition, log_inertia_det
 
 
 def projected_logdet(hessian, null_vectors):
@@ -193,15 +188,6 @@ def path_parameters(knots, images, ring):
     return parameters, float(error)
 
 
-def inertia_logdet(positions, masses):
-    centered = positions - np.average(positions.mean(axis=0), axis=0, weights=masses)
-    covariance = np.einsum("bij,bik,i->jk", centered, centered, masses) / len(positions)
-    sign, logdet = np.linalg.slogdet(np.eye(3) * np.trace(covariance) - covariance)
-    if sign <= 0:
-        raise ValueError("expected a nonlinear molecule with positive principal moments")
-    return logdet
-
-
 @click.command()
 @click.argument("case", type=click.Path(exists=True, file_okay=False, path_type=Path))
 @click.argument("reactant_spectrum", type=click.Path(exists=True, path_type=Path))
@@ -279,7 +265,7 @@ def main(case, reactant_spectrum, reactant_geometry):
     root = np.sqrt(masses)[:, None]
     weighted = xyz * root
     images = (np.stack([f.xyz for f in band]) * root).reshape(len(band), d)
-    knots = np.r_[0, np.cumsum(blue_norm2_rows(np.diff(images, axis=0)))]
+    knots = path_lengths(images)
     parameters, fit_error = path_parameters(knots, images, weighted.reshape(n, d))
     energies, h, turning = image_observations(
         inputs["engrad-launches.tgz"],
@@ -315,27 +301,15 @@ def main(case, reactant_spectrum, reactant_geometry):
         - adjacent_det / 2
         - action
     )
-    time_unit = 1e-10 * np.sqrt(constants.atomic_mass / constants.electron_volt)
     frequencies = np.array(spectrum["signed_wavenumbers_cm-1"])
     if len(frequencies) != d - 6 or not np.all(frequencies > 0):
         raise ValueError("expected 3N-6 positive reactant frequencies")
-    z = (
-        2
-        * np.pi
-        * constants.c
-        * 100
-        * frequencies
-        * hbar
-        * time_unit
-        / (rate["boltzmann"] * rate["temperature"])
-    )
-    argument = n * np.arcsinh(z / (2 * n))
-    # log(2 sinh x) = x + log1p(-exp(-2x)) for x > 0, without overflowing sinh.
-    ln_q = -np.sum(argument + np.log1p(-np.exp(-2 * argument)))
+    thermal = rate["boltzmann"] * rate["temperature"]
+    ln_q = log_finite_bead_partition(hbar * WAVENUMBER * frequencies / thermal, n)
     rotation = (
-        inertia_logdet(xyz, masses) - inertia_logdet(minimum.positions[None], masses)
+        log_inertia_det(xyz, masses) - log_inertia_det(minimum.positions, masses)
     ) / 2
-    result = (flux - ln_q + 6 * np.log(n) + rotation - np.log(time_unit)) / np.log(10)
+    result = (flux - ln_q + 6 * np.log(n) + rotation - np.log(TIME_UNIT)) / np.log(10)
     reference_rate = json.loads(inputs["absolute_rate.json"].read_bytes())[
         "log10_rate_per_s"
     ]
@@ -370,7 +344,7 @@ def main(case, reactant_spectrum, reactant_geometry):
                 "reconstructed_minus_native_decades": result - reference_rate,
             },
             allow_nan=False,
-            default=_json_default,
+            default=json_default,
         )
     )
 

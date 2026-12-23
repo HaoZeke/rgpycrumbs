@@ -32,7 +32,7 @@ Stdout repeats the inverse temperatures and reference values, then
 Consider a hop over a 0.02 eV barrier. A 250 cm⁻¹ vibration gives way
 to an unstable mode at the saddle, recorded as −80 cm⁻¹. The
 600 cm⁻¹ vibration has the same frequency at both ends of the
-calculation and cancels. With SciPy installed, try three temperatures.
+calculation and cancels. Try three temperatures.
 
 #+begin_src python
 import numpy as np

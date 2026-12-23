@@ -19,7 +19,12 @@ rgpycrumbs eon lineb-alignment measured-bands.jsonl --images 5 \
 
 The report gives the action and perpendicular drive at each internal
 image under alignment to the first image and successive alignment to
-the preceding image. The rotation component is the projection of the
+the preceding image. Each alignment is the proper rotation with the least
+mass-weighted distance ([[https://doi.org/10.1109/34.88573][Umeyama 1991]]). The drive is
+perpendicular to the energy-weighted tangent of
+[[https://doi.org/10.1063/1.1323224][Henkelman and Jónsson (2000)]]. Three equal
+energies in a row leave that tangent undefined, and the command stops.
+The rotation component is the projection of the
 drive onto the infinitesimal rigid rotations about the image center of
 mass. The remainder lies orthogonal to those rotations. The surface
 term uses the measured electronic gradient and the two adjacent chord

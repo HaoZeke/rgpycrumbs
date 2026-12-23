@@ -3,10 +3,10 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
+#   "rgpycrumbs>=1.18.1,<2",
 #   "ase>=3.23",
 #   "click",
 #   "numpy",
-#   "rgsafemath>=0.9",
 #   "matplotlib",
 #   "xyzrender==0.3.8",
 # ]
@@ -21,9 +21,10 @@ from tempfile import TemporaryDirectory
 import click
 import numpy as np
 from ase.io import read, write
-from ase.units import _amu, _e, _hbar, invcm
 from ase.vibrations import Vibrations
-from rgsafemath import blue_norm2_rows
+
+from rgpycrumbs._constants import WAVENUMBER
+from rgpycrumbs._numerics import blue_norm2_rows
 
 
 def internal_modes(atoms, hessian):
@@ -40,8 +41,7 @@ def internal_modes(atoms, hessian):
     internal = basis[:, np.count_nonzero(sv > sv[0] * 1e-10) :]
     weighted = hessian / np.outer(root_mass, root_mass)
     values, vectors = np.linalg.eigh(internal.T @ weighted @ internal)
-    scale = _hbar * 1e10 / (np.sqrt(_amu * _e) * invcm)
-    frequencies = scale * np.sign(values) * np.sqrt(abs(values))
+    frequencies = np.sign(values) * np.sqrt(abs(values)) / WAVENUMBER
     modes = ((internal @ vectors) / root_mass[:, None]).T.reshape(-1, len(atoms), 3)
     return frequencies, modes
 

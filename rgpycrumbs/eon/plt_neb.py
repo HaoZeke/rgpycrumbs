@@ -38,7 +38,7 @@ https://realpython.com/python-script-structure/
 #   "ase",
 #   "polars",
 #   "h5py",
-#   "chemparseplot[neb,plot]>=1.19.0,<2",
+#   "chemparseplot[neb,plot]>=1.20.0,<2",
 #   "xyzrender>=0.3.8",
 #   "readcon>=0.17.1",
 #   "readcon-db>=0.3.1",

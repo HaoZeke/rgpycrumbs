@@ -2,6 +2,7 @@ import importlib
 import sys
 import types
 import warnings
+from importlib.machinery import EXTENSION_SUFFIXES
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -64,13 +65,41 @@ class TestGetDepCacheDir:
     def test_default_path(self, monkeypatch):
         monkeypatch.delenv("XDG_CACHE_HOME", raising=False)
         result = _get_dep_cache_dir()
-        assert result == Path.home() / ".cache" / "rgpycrumbs" / "deps"
+        assert result.parent == Path.home() / ".cache" / "rgpycrumbs" / "deps"
 
     def test_xdg_override(self, monkeypatch, tmp_path):
         xdg = str(tmp_path / "xdg")
         monkeypatch.setenv("XDG_CACHE_HOME", xdg)
         result = _get_dep_cache_dir()
-        assert result == Path(xdg) / "rgpycrumbs" / "deps"
+        assert result.parent == Path(xdg) / "rgpycrumbs" / "deps"
+
+    def test_directory_is_named_after_the_compiled_modules(self):
+        assert EXTENSION_SUFFIXES[0].startswith(f".{_get_dep_cache_dir().name}.")
+
+    @pytest.mark.parametrize(
+        ("suffixes", "tag"),
+        [
+            (
+                [".cpython-310-x86_64-linux-gnu.so", ".abi3.so", ".so"],
+                "cpython-310-x86_64-linux-gnu",
+            ),
+            (
+                [".cpython-310-aarch64-linux-gnu.so", ".abi3.so", ".so"],
+                "cpython-310-aarch64-linux-gnu",
+            ),
+            ([".cpython-310-darwin.so", ".abi3.so", ".so"], "cpython-310-darwin"),
+            ([".cp310-win_amd64.pyd", ".pyd"], "cp310-win_amd64"),
+        ],
+    )
+    def test_other_interpreters_have_their_own_directory(
+        self, monkeypatch, suffixes, tag
+    ):
+        mine = _get_dep_cache_dir()
+        monkeypatch.setattr("rgpycrumbs._aux.EXTENSION_SUFFIXES", suffixes)
+        other = _get_dep_cache_dir()
+        assert other == mine.parent / tag
+        # The suite runs on Python 3.10 too, so only the tag can be equal.
+        assert (other == mine) == (tag == mine.name)
 
 
 # ---------------------------------------------------------------------------

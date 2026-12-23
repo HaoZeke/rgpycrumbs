@@ -8,10 +8,9 @@
 #   "readcon-db",
 #   "click",
 #   "numpy",
-#   "scipy",
 #   "matplotlib",
 #   "xyzrender>=0.3.8",
-#   "chemparseplot[plot,neb]>=1.19.0,<2",
+#   "chemparseplot[plot,neb]>=1.20.0,<2",
 #   "rgpycrumbs>=1.18.1,<2",
 # ]
 # ///
@@ -333,7 +332,7 @@ def main(
     temperatures = baseline["temperature_K"]
     harmonic_rates = {key: baseline[key] for key in ("htst", "qq_htst")}
     if spectra:
-        from rgpycrumbs.kinetics import harmonic_log_rates
+        from rgpycrumbs.kinetics import crossover_temperature, harmonic_log_rates
 
         bounds = inverse_range or (
             min(xref.min(), 1000 / temperatures.max()),
@@ -354,8 +353,7 @@ def main(
         )
         unstable = [w for w in saddle["signed_wavenumbers_cm-1"] if w < 0]
         if len(unstable) == 1:
-            # Harmonic crossover T_c = hbar |omega| / (2 pi k_B), with hc/k_B in cm K.
-            crossover = 1.4387768775 * abs(unstable[0]) / (2 * np.pi)
+            crossover = crossover_temperature(unstable[0])
             for axis in (ax, difference):
                 axis.axvline(1000 / crossover, color="0.5", linestyle=":", linewidth=0.8)
             ax.annotate(

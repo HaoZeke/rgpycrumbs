@@ -30,7 +30,7 @@ inspects and clears the cache.
 #   "click>=8.1",
 #   "numpy>=1.26",
 #   "ase>=3.26",
-#   "chemparseplot>=1.19.0,<2",
+#   "chemparseplot>=1.20.0,<2",
 #   "readcon>=0.17.1",
 #   "fairchem-core>=2.22",
 #   "vesin>=0.6",

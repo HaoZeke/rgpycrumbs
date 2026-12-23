@@ -21,13 +21,12 @@ robust to partial aKMC directories (missing states are skipped).
 #   "click",
 #   "matplotlib",
 #   "numpy",
-#   "rgsafemath>=0.9",
 #   "scipy",
 #   "rich",
 #   "ase",
 #   "readcon>=0.17.1",
-#   "chemparseplot[neb,plot]>=1.19.0,<2",
-#   "rgpycrumbs>=1.10.4",
+#   "chemparseplot[neb,plot]>=1.20.0,<2",
+#   "rgpycrumbs>=1.18.1,<2",
 # ]
 # ///
 
@@ -39,7 +38,8 @@ from pathlib import Path
 
 import click
 import numpy as np
-from rgsafemath import blue_norm2, blue_norm2_rows
+
+from rgpycrumbs._numerics import blue_norm2, blue_norm2_rows
 
 try:
     from rgpycrumbs._aux import warn_on_direct_script_import

@@ -11,9 +11,7 @@ evaluates those same geometries independently of the instanton optimization.
 #   "ase",
 #   "click",
 #   "numpy",
-#   "rgsafemath>=0.9",
 #   "readcon",
-#   "scipy",
 # ]
 # ///
 
@@ -24,15 +22,11 @@ from pathlib import Path
 
 import click
 import numpy as np
-from rgsafemath import blue_norm2, blue_norm2_rows, dot2
 
-from rgpycrumbs._aux import sha256_file
-
-
-def _json_default(value):
-    if isinstance(value, np.generic):
-        return value.item()
-    raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
+from rgpycrumbs._aux import json_default, sha256_file
+from rgpycrumbs._constants import BOLTZMANN, HBAR, TIME_UNIT
+from rgpycrumbs._numerics import blue_norm2, blue_norm2_rows
+from rgpycrumbs._paths import phase_derivative, row_dots
 
 
 def _same_values(left, right) -> bool:
@@ -49,19 +43,12 @@ def euclidean_force_residual(
     Columns are mobile Cartesian degrees of freedom. Rows are uniformly
     spaced through a full thermal period, excluding the repeated endpoint.
     """
-    constants = importlib.import_module("scipy.constants")
-
     if not np.isfinite(temperature) or temperature <= 0:
         raise ValueError("expected a positive finite temperature")
-    period = (
-        constants.hbar / (constants.Boltzmann * temperature)
-        if period_seconds is None
-        else period_seconds
-    )
-    # kg Å/s² to eV/Å introduces two angstrom-to-metre factors.
-    mass_scale = constants.atomic_mass * 1e-20 / constants.electron_volt
+    if period_seconds is None:
+        period_seconds = HBAR / (BOLTZMANN * temperature)
     return periodic_force_residual(
-        positions, forces, np.asarray(masses) * mass_scale, period, ring_polymer
+        positions, forces, masses, period_seconds / TIME_UNIT, ring_polymer
     )
 
 
@@ -122,24 +109,13 @@ def decompose_fourier_residual(positions, residual, masses):
         )
 
     # Differentiating with respect to phase gives the same unit tangent as time.
-    beads = len(coordinates)
-    harmonics = np.fft.rfftfreq(beads, d=1 / beads)
-    if beads % 2 == 0:
-        harmonics[-1] = 0  # The Nyquist cosine has zero slope at every sample.
-    spectrum = np.fft.rfft(coordinates - coordinates[0], axis=0)
-    velocity = np.fft.irfft(2j * np.pi * harmonics[:, None] * spectrum, n=beads, axis=0)
     root_mass = np.sqrt(mass)
-    weighted_velocity = velocity * root_mass
+    weighted_velocity = phase_derivative(coordinates) * root_mass
     speed = blue_norm2_rows(weighted_velocity)
-    active = speed > np.finfo(float).eps * beads * speed.max()
+    active = speed > np.finfo(float).eps * len(coordinates) * speed.max()
     tangent = weighted_velocity[active] / speed[active, None]
     weighted_force = force[active] / root_mass
-    parallel = (
-        np.array([dot2(f, t) for f, t in zip(weighted_force, tangent, strict=True)])[
-            :, None
-        ]
-        * tangent
-    )
+    parallel = row_dots(weighted_force, tangent)[:, None] * tangent
     normal = weighted_force - parallel
 
     def components(weighted):
@@ -215,19 +191,16 @@ def _factory(spec):
 
 def eon_orbit_period(frames):
     """Read the common period of a native eOn rate orbit in seconds."""
-    from scipy import constants
-
     lineb = frames[0].metadata.get("lineb")
     if not isinstance(lineb, dict) or lineb.get("beads") != len(frames):
         raise click.UsageError(
             "a force provider is required for a band without a complete eOn rate observation"
         )
-    unit_seconds = 1e-10 * np.sqrt(constants.atomic_mass / constants.electron_volt)
     half = lineb.get("half_period")
     if half is not None:
         if not isinstance(half, (float, int)) or not np.isfinite(half) or half <= 0:
             raise click.UsageError("expected a positive finite eOn half-period")
-        period = 2 * half * unit_seconds
+        period = 2 * half * TIME_UNIT
         period_source = "twice the recorded eOn half-period"
     else:
 
@@ -244,7 +217,7 @@ def eon_orbit_period(frames):
         hbar, kb, temperature = (
             positive_parameter(key) for key in ("hbar", "boltzmann", "temperature")
         )
-        period = hbar / (kb * temperature) * unit_seconds
+        period = hbar / (kb * temperature) * TIME_UNIT
         period_source = "eOn configured hbar, boltzmann and temperature"
     if any(frame.metadata.get("lineb") != lineb for frame in frames):
         raise click.UsageError("all orbit frames must carry the same eOn rate metadata")
@@ -535,7 +508,7 @@ def main(
         )
         for metrics in result.get("discretization_comparison", {}).values():
             metrics["within_tolerance"] = metrics["max_eV_per_angstrom"] <= tolerance
-    click.echo(json.dumps(result, allow_nan=False, default=_json_default))
+    click.echo(json.dumps(result, allow_nan=False, default=json_default))
 
 
 if __name__ == "__main__":

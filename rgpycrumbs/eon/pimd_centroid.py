@@ -36,7 +36,7 @@ components in Angstrom.
 # dependencies = [
 #   "click",
 #   "numpy",
-#   "chemparseplot>=1.19.0,<2",
+#   "chemparseplot>=1.20.0,<2",
 #   "readcon>=0.17.1",
 # ]
 # ///

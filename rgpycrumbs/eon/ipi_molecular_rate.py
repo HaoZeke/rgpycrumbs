@@ -8,23 +8,22 @@
 #   "click",
 #   "defusedxml",
 #   "numpy",
-#   "rgsafemath>=0.7",
 #   "readcon",
-#   "scipy",
 # ]
 # ///
 
 import hashlib
-import importlib
 import json
 import re
 from pathlib import Path
 
 import click
 import numpy as np
-from rgsafemath import blue_norm2
 
 from rgpycrumbs._aux import sha256_file
+from rgpycrumbs._constants import BOLTZMANN, HARTREE, PLANCK
+from rgpycrumbs._numerics import blue_norm2
+from rgpycrumbs.kinetics import log_finite_bead_partition, log_inertia_det
 
 
 def fields(lines, heading):
@@ -47,7 +46,6 @@ def report_value(pattern, text, field):
 
 def molecular_rate(minimum, orbit):
     """Use the native log(Qvib*N) convention with a shared reactant energy zero."""
-    constants = importlib.import_module("scipy.constants")
     rlines, ilines = minimum.splitlines(), orbit.splitlines()
     rtemp, itemp = [
         float(report_value(r"Temperature:\s+([\d.eE+-]+) K", text, "temperature"))
@@ -74,11 +72,10 @@ def molecular_rate(minimum, orbit):
     _, bn_n, qt_i, qr_i, qv_i, action, _, _ = fields(ilines, "log(Qvib*N)")
     if min(bn_n, qt_i, qr_i, qt_r, qr_r) <= 0:
         raise ValueError("the path norm and partition factors must be positive")
-    kelvin = constants.Boltzmann * itemp
-    temp_au = kelvin / constants.physical_constants["Hartree energy"][0]
+    kt = BOLTZMANN * itemp
     log = (
-        np.log(kelvin / constants.h)
-        + 0.5 * np.log(2 * np.pi * bn_n * temp_au)
+        np.log(kt / PLANCK)
+        + 0.5 * np.log(2 * np.pi * bn_n * kt / HARTREE)
         + np.log(qt_i / qt_r)
         + np.log(qr_i / qr_r)
         + qv_i
@@ -145,9 +142,6 @@ def reconstruct(
     import readcon
     from ase.io import read
     from defusedxml import ElementTree
-    from scipy import constants
-
-    from rgpycrumbs.eon.molecular_instanton_rate import log_inertia_det
 
     native = case / "native"
     files = {
@@ -269,18 +263,18 @@ def reconstruct(
         raise ValueError(
             "reactant spectrum must have six rigid zeros and positive internal modes"
         )
-    springs = 4 * np.sin(np.pi * np.arange(p) / p) ** 2
-    q_reactant = -0.5 * np.log(springs + (beta / p) ** 2 * eig[eig > 0, None]).sum()
+    # An eigenvalue is a squared frequency in atomic units, where hbar is one.
+    q_reactant = log_finite_bead_partition(beta * np.sqrt(eig[eig > 0]), p)
     q_orbit, unstable, removed = fluctuation_partition(
         np.loadtxt(files["instanton_frequencies"]), ring.size, p, beta
     )
     potential_action = beta * IPI_UNITS["electronvolt"] * np.mean(energies - reference)
     spring_action = bn / (2 * beta)
-    kt = temperature * constants.Boltzmann
+    kt = temperature * BOLTZMANN
     # Use the conversion of the reported atomic path norm in the table normalizer.
-    kelvin_au = kt / constants.physical_constants["Hartree energy"][0]
+    kelvin_au = kt / HARTREE
     log_rate = (
-        np.log(kt / constants.h)
+        np.log(kt / PLANCK)
         + 0.5 * np.log(2 * np.pi * bn * kelvin_au)
         + rotation
         + q_orbit
@@ -401,7 +395,7 @@ def reconstruct(
     bounds = []
     for direction in (0, 1):
         log_bound = (
-            np.log(kt / constants.h)
+            np.log(kt / PLANCK)
             + 0.5
             * np.log(2 * np.pi * (bn_tab + (2 * direction - 1) * half_digit) * kelvin_au)
             + np.log(intervals["rotational_ratio"][direction])

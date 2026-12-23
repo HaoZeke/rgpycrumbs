@@ -6,7 +6,9 @@ from enum import Enum, auto
 import numpy as np
 from ase import Atoms
 from ase.build import minimize_rotation_and_translation
-from rgsafemath import blue_norm2
+
+from rgpycrumbs._numerics import blue_norm2
+from rgpycrumbs._paths import proper_rotation
 
 # Attempt to import IRA once at the module level
 try:
@@ -186,10 +188,7 @@ def _superpose(ref, mobile):
     a = mobile.positions[: len(ref)]
     b = ref.positions
     origin, centre = a.mean(axis=0), b.mean(axis=0)
-    left, _, right = np.linalg.svd((a - origin).T @ (b - centre))
-    if np.linalg.det(left @ right) < 0:
-        left[:, -1] *= -1
-    rotation = left @ right
+    rotation = proper_rotation(a - origin, b - centre)
     _transform(mobile, rotation, centre - origin @ rotation)
 
 

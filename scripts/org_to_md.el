@@ -111,6 +111,11 @@ the HTML export would give it."
       (org-to-md--pipe-table datum info)
     (funcall convert datum contents info)))
 
+(defun org-to-md--one-final-newline (text _backend _info)
+  "End TEXT with one newline.  ox-md leaves an empty line after a final list."
+  (concat (string-trim-right text) "\n"))
+
+(add-to-list 'org-export-filter-final-output-functions #'org-to-md--one-final-newline)
 (add-to-list 'org-export-filter-item-functions #'org-to-md--item)
 (add-to-list 'org-export-filter-headline-functions #'org-to-md--item)
 (advice-add 'org-md--build-toc :filter-return #'org-to-md--toc)

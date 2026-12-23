@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import warnings
+from importlib.machinery import EXTENSION_SUFFIXES
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -21,13 +22,20 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def json_default(value):
+    """Give :mod:`json` the Python number of a NumPy scalar."""
+    if getattr(value, "ndim", None) == 0:
+        return value.item()
+    raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
+
+
 # ---------------------------------------------------------------------------
 # Dependency registry
 # ---------------------------------------------------------------------------
 # Maps importable module names to a pip install spec for ensure_import /
 # RGPYCRUMBS_AUTO_DEPS. No feature extras: CLI uses PEP 723 + uv; library uses
 # this map. ira_mod/tblite stay pixi-only; ovito stays explicit.
-_PLOT_REQUIREMENT = "chemparseplot[neb,plot]>=1.19.0,<2"
+_PLOT_REQUIREMENT = "chemparseplot[neb,plot]>=1.20.0,<2"
 _DEPENDENCY_MAP: dict[str, str] = {
     "jax": "jax>=0.4",
     "jaxlib": "jax>=0.4",
@@ -187,14 +195,21 @@ def _has_cuda() -> bool:
 
 
 def _get_dep_cache_dir() -> Path:
-    """Return the per-user dependency cache directory.
+    """Return the dependency cache directory of this user and interpreter.
 
-    Defaults to ``$XDG_CACHE_HOME/rgpycrumbs/deps/``
-    (typically ``~/.cache/rgpycrumbs/deps/``).
+    Defaults to ``$XDG_CACHE_HOME/rgpycrumbs/deps/TAG/``
+    (typically ``~/.cache/rgpycrumbs/deps/TAG/``). ``TAG`` names the compiled
+    modules this interpreter loads, such as ``cpython-312-x86_64-linux-gnu``.
+    No other Python version can import them, and machines of different
+    architectures can share one home directory.
+
+    .. versionchanged:: 1.20.0
+       Each interpreter has its own directory.
     """
     xdg = os.environ.get("XDG_CACHE_HOME", "")
     base = Path(xdg) if xdg else Path.home() / ".cache"
-    return base / "rgpycrumbs" / "deps"
+    tag = EXTENSION_SUFFIXES[0].split(".")[1]
+    return base / "rgpycrumbs" / "deps" / tag
 
 
 def _resolve_pip_spec(module_name: str) -> str:

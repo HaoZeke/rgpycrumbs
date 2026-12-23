@@ -56,6 +56,14 @@ rgpycrumbs eon plt-saddle --job-dir results/ --plot-type convergence
 
 Side-by-side plots of force norm and step size vs iteration.
 
+*** Mode Evolution
+
+#+BEGIN_SRC shell
+rgpycrumbs eon plt-saddle --job-dir results/ --plot-type mode-evolution
+#+END_SRC
+
+Plots the cosine of the angle between the mode of each iteration and the final mode. A value of one means that the mode no longer turns. Repeat ~--job-dir~ to compare searches.
+
 ** Options
 
 | Option | Default | Description |
@@ -111,6 +119,7 @@ Prefer ~--config plot.toml~ for surface-fit knobs (~auto_thin~, default off); se
 | ~reactant.con~ or ~pos.con~ | Yes | Initial structure |
 | ~saddle.con~ | No | Final saddle point |
 | ~mode.dat~ | No | Eigenvector at saddle |
+| ~mode_NNN.dat~ | ~mode-evolution~ | Eigenvector after iteration ~NNN~, written with ~write_movies=true~ |
 
 ** See Also
 

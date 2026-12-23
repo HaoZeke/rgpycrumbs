@@ -8,7 +8,6 @@
 #   "click",
 #   "ipi>=3",
 #   "numpy",
-#   "rgsafemath>=0.9",
 #   "readcon",
 #   "scipy",
 # ]
@@ -25,8 +24,8 @@ import readcon
 from ase.data import atomic_numbers
 from ase.io import read
 from ipi.utils.units import unit_to_user
-from rgsafemath import blue_norm2, blue_norm2_rows
 
+from rgpycrumbs._numerics import blue_norm2, blue_norm2_rows
 from rgpycrumbs.eon.orbit_residual import euclidean_force_residual
 
 

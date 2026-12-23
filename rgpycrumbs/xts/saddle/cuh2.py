@@ -6,7 +6,8 @@ import re
 from pathlib import Path
 
 import numpy as np
-from rgsafemath import blue_norm2_rows
+
+from rgpycrumbs._numerics import blue_norm2_rows
 
 
 def cuh2_potential():
