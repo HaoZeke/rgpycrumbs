@@ -254,12 +254,12 @@ ban-relative-imports = "all"
 "rgpycrumbs/eon/seed_dimers.py" = [ "PLC0415" ]
 "rgpycrumbs/geom/analysis.py" = [ "PLC0415" ]
 "rgpycrumbs/geom/api/alignment.py" = [ "PLC0415" ]
-"rgpycrumbs/interpolation.py" = [
-  "PLC0415",
-] # deferred imports for ensure_import
 "rgpycrumbs/instanton/audit_orbit.py" = [
   "PLC0415",
 ] # PEP 723 CLI script, deferred plotting imports
+"rgpycrumbs/interpolation.py" = [
+  "PLC0415",
+] # deferred imports for ensure_import
 "rgpycrumbs/locks.py" = [ "PLC0415" ]
 "run_cov.py" = [ "S603", "S607", "T201" ]
 "scripts/**/*" = [
