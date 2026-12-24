@@ -111,17 +111,34 @@ digraph G {
 
 Source: https://rgpycrumbs.rgoswami.me/quickstart
 
-The analytic Müller–Brown potential makes a useful first plot. It needs no
-simulation files. From the repository root, render the four branches that
-leave its two saddles.
+Plot the four downhill paths on the analytic Muller-Brown surface.
+You need [uv](https://docs.astral.sh/uv/) and the [plot atlas scripts](https://github.com/HaoZeke/rgpycrumbs/tree/main/examples/plot_atlas) from a source checkout.
+The script declares its Python dependencies and needs no trajectory files.
+Use Python 3.12 for the compiled dependencies.
+Run these commands from the directory containing `examples/`.
 
 ```bash
-uv run --script examples/plot_atlas/render.py --scene potential
+uv run --python 3.12 --script examples/plot_atlas/render.py --scene potential
+test -s output/potential.pdf
+test -s output/potential.svg
+test -s output/potential.png
 ```
+
+Open `output/potential.pdf`.
+The two diamonds mark saddle points and the three circles mark minima.
+Follow both paths away from each diamond.
+One minimum receives a path from each saddle.
+The contour spacing is 10 energy units.
+
+The script checks each path before drawing it.
+The largest uphill step must be at most 1e-6 in energy and the endpoint
+must lie within 1e-5 of a minimum in the plotted coordinates.
+If the script is missing, check your working directory.
+Installing the library alone does not put the example scripts there.
 
 ![Two orange saddle points connected to three minima by four gradient descent curves.](/_figures/atlas/potential-web.png)
 
-*Open output/potential.pdf to inspect the contours and the four descent paths.*
+*Compare the two routes into the middle valley.*
 
 For a path from an actual calculation, follow the
 [Diels–Alder example](https://rgpycrumbs.rgoswami.me/tutorials/first-project).
