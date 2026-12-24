@@ -10,10 +10,11 @@ Quickstart
 Plot the four downhill paths on the analytic Muller-Brown surface.
 You need [[https://docs.astral.sh/uv/][uv]] and the [[https://github.com/HaoZeke/rgpycrumbs/tree/main/examples/plot_atlas][plot atlas scripts]] from a source checkout.
 The script declares its Python dependencies and needs no trajectory files.
+Use Python 3.12 for the compiled dependencies.
 Run these commands from the directory containing =examples/=.
 
 #+begin_src bash
-uv run --script examples/plot_atlas/render.py --scene potential
+uv run --python 3.12 --script examples/plot_atlas/render.py --scene potential
 test -s output/potential.pdf
 test -s output/potential.svg
 test -s output/potential.png
