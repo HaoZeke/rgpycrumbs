@@ -1,0 +1,15 @@
+#+title: Page not found
+#+language: en
+#+options: toc:nil num:nil author:nil date:nil creator:nil html-postamble:nil html-preamble:nil html-style:nil html-scripts:nil
+#+html_doctype: html5
+#+html_head: <meta name="robots" content="noindex,follow">
+#+html_head: <style>html {color-scheme:light dark} body {margin:10vh auto;padding:0 1.5rem;max-width:38rem;font:1.125rem/1.6 system-ui,sans-serif} a {text-underline-offset:.18em} li {margin-block:.6rem}</style>
+
+This address has no page in the [[https://rgpycrumbs.rgoswami.me/][rgpycrumbs manual]]. Check the spelling or choose a chapter.
+
+- [[https://rgpycrumbs.rgoswami.me/quickstart][Quickstart]]
+- [[https://rgpycrumbs.rgoswami.me/tutorials/neb-examples][NEB examples]]
+- [[https://rgpycrumbs.rgoswami.me/autoapi/rgpycrumbs/index][API]]
+- [[https://rgpycrumbs.rgoswami.me/tutorials/cli-command-atlas][Command reference]]
+
+[[https://scimap.rgoswami.me/docs#rgpycrumbs][Find this project on SciMap]]

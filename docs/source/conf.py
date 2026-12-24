@@ -80,6 +80,7 @@ autodoc_mock_imports = [
 html_theme = "shibuya"
 html_static_path = ["_static"]
 html_extra_path = [
+    "404.html",
     "llms.txt",
     "../../llms-full.txt",
     "robots.txt",
@@ -99,7 +100,7 @@ html_context = {
     "source_user": "HaoZeke",
     "source_repo": "rgpycrumbs",
     "source_version": "main",
-    "source_docs_path": "/docs/source/",
+    "source_docs_path": "/docs/orgmode/",
     "seo_fallback_description": (
         "A dispatcher-based analytical and computational suite for chemical physics"
     ),
@@ -359,7 +360,15 @@ def _preview_html(app, _page, _template, context, _tree):
     context["body"] = body
 
 
+def _link_org_chapter(app, pagename, templatename, context, doctree):
+    """Point the edit link at the chapter, omitting generated reference pages."""
+    chapter = Path(app.srcdir).parent / "orgmode" / f"{pagename}.org"
+    if context.get("page_source_suffix"):
+        context["page_source_suffix"] = ".org" if chapter.is_file() else None
+
+
 def setup(app):
+    app.connect("html-page-context", _link_org_chapter)
     app.connect("env-updated", _register_previews)
     app.connect("html-page-context", _preview_html)
     app.connect("doctree-resolved", _keep_content_ids)

@@ -52,3 +52,11 @@
          :with-author nil)))
 
 (org-publish "rgpycrumbs-rst" t)
+
+;; A standalone error page keeps its links and styles at any request depth.
+(require 'ox-html)
+(let* ((root (file-name-directory load-file-name))
+       (target (expand-file-name "source/404.html" root)))
+  (with-current-buffer (find-file-noselect (expand-file-name "404.org" root))
+    (org-export-to-file 'html target nil nil nil nil)
+    (kill-buffer)))
