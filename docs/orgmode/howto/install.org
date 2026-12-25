@@ -3,9 +3,7 @@
 #+EMAIL: rgoswami@ieee.org
 #+OPTIONS: toc:t num:nil
 
-* Installation Guide
-
-** Draw a reaction path with uv
+* Draw a reaction path with uv
 
 With [[https://docs.astral.sh/uv/][uv]] installed, open the [[https://github.com/HaoZeke/rgpycrumbs/tree/73e3ef3d9c1eb8841ff8b5451a34938e3147ecc3][example checkout]] at its root.
 Use two fresh directories. The calculation writes the coordinates
@@ -40,7 +38,7 @@ The launcher also fetches a fixed revision of
 [[https://github.com/lode-org/readcon-ops][readcon-ops]] for the alignment. The first run needs Git and a
 network connection. The saved viewer works offline.
 
-** Install the dispatcher
+* Install the dispatcher
 
 For repeated use, install the command with =uv tool install rgpycrumbs=.
 For Python imports in an activated environment, use =pip install rgpycrumbs=.
@@ -51,7 +49,7 @@ rgpycrumbs eon plt-neb --help
 python -m rgpycrumbs.cli eon plt-neb --help
 #+end_src
 
-** Reuse an environment lock
+* Reuse an environment lock
 
 The dispatcher passes the package to the child interpreter and
 enables automatic dependency resolution. Use =--lock= to constrain
@@ -77,7 +75,7 @@ the dependency graph stay uninstalled. The same pins reach ~ensure_import~
 and nested ~uv pip~ calls. The source script stays untouched. Non-PyPI
 CycloneDX rows such as ~pkg:generic/...~ are ignored.
 
-** Layered TOML config
+* Layered TOML config
 
 #+begin_src bash
 # global
@@ -97,7 +95,7 @@ Precedence: CLI ~--lock~ → env ~RGPKGS_LOCK~ → project TOML →
 ~/.config/rgpkgs/config.toml~. Optional ~RGPKGS_CONFIG~ merges last among
 files.
 
-** Optional Dependencies
+* Optional Dependencies
 
 There are *no runtime feature extras*. Scientific backends (jax, scipy, ase,
 chemparseplot, …) resolve on demand:
@@ -114,24 +112,24 @@ Or install specific packages yourself when you prefer an explicit host env:
 pip install jax scipy ase
 #+end_src
 
-** Platform Notes
+* Platform Notes
 
 - Linux: Full support
 - macOS: Full support
 - Windows: Most features work
 
-** Verification
+* Verification
 
 #+begin_src bash
 python -c "import rgpycrumbs; print(rgpycrumbs.__version__)"
 #+end_src
 
-** See Also
+* See Also
 
 - [[file:faq.org][FAQ]]
 - [[file:../reference/glossary.org][Glossary]]
 
-** Surface Fitting (JAX)
+* Surface Fitting (JAX)
 
 For Gaussian Process surface fitting and landscape visualization:
 
@@ -146,7 +144,7 @@ uv pip install jax scipy  # or: export RGPYCRUMBS_AUTO_DEPS=1
 export RGPYCRUMBS_AUTO_DEPS=1
 #+end_src
 
-*** GPU Support
+** GPU Support
 
 For GPU-accelerated surface fitting:
 
@@ -160,7 +158,7 @@ pip install "jax[cuda11]"
 
 See: [[https://jax.readthedocs.io/en/latest/installation.html][JAX Installation Guide]]
 
-*** Testing Installation
+** Testing Installation
 
 #+begin_src bash
 python3 -c "from rgpycrumbs.surfaces import FastTPS; print('JAX working!')"

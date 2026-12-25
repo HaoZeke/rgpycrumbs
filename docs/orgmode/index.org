@@ -11,8 +11,6 @@
 ``rgpycrumbs``
 ==============
 
-:Author: `Rohit Goswami <https://rgoswami.me>`_
-
 Where does the bicyclobutane ring open? Select an image on the
 path, turn the molecule and compare its energy with the surface
 fitted to 3,660 samples.
@@ -61,10 +59,11 @@ Start with the [[file:quickstart.org][quickstart]] or the
 [[file:tutorials/neb-visualization.org][NEB visualization tutorial]].
 
 # Ecosystem diagram (generated during doc build)
-#+begin_src dot :file ecosystem.svg :exports results
+#+attr_rst: :alt How rgpycrumbs, pychum, chemparseplot, readcon-core, eOn and ORCA use each other
+#+begin_src dot :file ecosystem.svg
 digraph G {
     rankdir=LR;
-    node [shape=box, style=filled, fontname="Helvetica", fontsize=10];
+    node [shape=box, style=filled, fontsize=10];
     compound=true;
 
     // Nodes

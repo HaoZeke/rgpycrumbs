@@ -1,11 +1,5 @@
 #+TITLE: Figure gallery
-#+OPTIONS: toc:nil title:nil todo:nil num:nil author:nil
-
-#+begin_export rst
-==============
-Figure gallery
-==============
-#+end_export
+#+OPTIONS: toc:nil todo:nil num:nil author:nil
 
 These three figures show options of =rgpycrumbs eon plt-neb= that the @@rst::doc:`nudged elastic band tutorial <neb-visualization>`@@ leaves out.
 They draw the same Diels-Alder band, from the eOn output in =docs/orgmode/tutorials/data/diels_alder/=, and the commands run from =docs/orgmode/tutorials/=.

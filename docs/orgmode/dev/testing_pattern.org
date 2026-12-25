@@ -3,8 +3,6 @@
 #+EMAIL: rgoswami@ieee.org
 #+OPTIONS: toc:nil num:nil
 
-* Testing Pattern
-
 rgpycrumbs uses pixi environments with pytest markers to test against different
 dependency sets, then combines coverage across all runs.
 

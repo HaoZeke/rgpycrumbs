@@ -57,7 +57,7 @@ the band algorithm. Select the papers you used to export their BibTeX.
 
 #+begin_export rst
 .. ookcite-cite::
-   :cff: ../../CITATION.cff
+   :cff: CITATION.cff
    :collection: eon
 
 .. ookcite-collection:: eon

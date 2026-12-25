@@ -1,11 +1,5 @@
 #+TITLE: Command index
-#+OPTIONS: toc:nil title:nil todo:nil num:nil author:nil ^:nil
-
-#+begin_export rst
-=============
-Command index
-=============
-#+end_export
+#+OPTIONS: toc:nil todo:nil num:nil author:nil ^:nil
 
 The first word selects the program or subject. The second selects a
 calculation or a plot. For instance, to inspect an eOn band, ask for

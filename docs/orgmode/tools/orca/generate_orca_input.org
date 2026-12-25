@@ -2,15 +2,14 @@
 #+AUTHOR: [[https://rgoswami.me][Rohit Goswami]]
 #+OPTIONS: toc:nil todo:nil num:nil author:t title:t ^:nil
 
-* ORCA Input Generator
   This tool generates a complete ORCA input file from a TOML configuration. It leverages the ~pychum~ library for templating and data structures.
 
-** Usage
+* Usage
 #+BEGIN_EXPORT rst
 .. click:: rgpycrumbs.orca.generate_orca_input:main
    :prog: rgpycrumbs orca generate-orca-input
    :nested: full
 #+END_EXPORT
 
-** Reference
+* Reference
    @@rst::mod:`rgpycrumbs.orca.generate_orca_input`@@.

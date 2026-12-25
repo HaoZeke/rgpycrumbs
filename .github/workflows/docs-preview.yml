@@ -1,0 +1,16 @@
+name: docs preview
+
+on:
+  workflow_run:
+    workflows: [docs]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  comment:
+    permissions:
+      actions: read
+      issues: write
+      pull-requests: write
+    uses: stackhands/.github/.github/workflows/docs-preview.yml@5f32bbaf32c05f02b53ee0672ddd13ac9c021e3d # main

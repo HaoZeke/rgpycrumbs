@@ -1,11 +1,5 @@
 #+TITLE: Molecular landscapes
-#+OPTIONS: toc:nil title:nil todo:nil num:nil author:nil ^:nil
-
-#+begin_export rst
-====================
-Molecular landscapes
-====================
-#+end_export
+#+OPTIONS: toc:nil todo:nil num:nil author:nil ^:nil
 
 Start with a carbon cage. By the last example we will have gone from the
 positions of the atoms to an entire energy landscape. Each figure links

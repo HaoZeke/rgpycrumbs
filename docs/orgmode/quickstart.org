@@ -1,11 +1,5 @@
 #+TITLE: Quickstart
-#+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil ^:nil
-
-#+begin_export rst
-==========
-Quickstart
-==========
-#+end_export
+#+OPTIONS: toc:nil todo:nil num:nil author:nil ^:nil
 
 Plot the four downhill paths on the analytic Muller-Brown surface.
 You need [[https://docs.astral.sh/uv/][uv]] and the [[https://github.com/HaoZeke/rgpycrumbs/tree/main/examples/plot_atlas][plot atlas scripts]] from a source checkout.

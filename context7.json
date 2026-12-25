@@ -11,7 +11,7 @@
     "scripts"
   ],
   "excludeFiles": [
-    "CHANGELOG.rst",
+    "CHANGELOG.md",
     "CODE_OF_CONDUCT.md"
   ],
   "rules": [

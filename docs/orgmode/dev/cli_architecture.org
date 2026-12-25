@@ -3,8 +3,6 @@
 #+EMAIL: rgoswami@ieee.org
 #+OPTIONS: toc:nil num:nil
 
-* CLI Architecture
-
 rgpycrumbs uses a dispatcher pattern where each CLI command is a standalone
 script with PEP 723 inline metadata. The entry point =rgpycrumbs= dispatches
 to these scripts at runtime, avoiding a monolithic CLI with heavy imports.

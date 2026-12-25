@@ -3,8 +3,6 @@
 
 ignore = [
   "docs/requirements.txt",
-  "docs/source/llms.txt",
-  "llms-full.txt",
   "*.bib",
   "pixi.lock",
   "docs/source/_static/**",

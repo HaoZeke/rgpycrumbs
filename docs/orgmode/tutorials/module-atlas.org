@@ -1,11 +1,5 @@
 #+TITLE: Python module guide
-#+OPTIONS: toc:nil title:nil todo:nil num:nil author:nil ^:nil
-
-#+begin_export rst
-===================
-Python module guide
-===================
-#+end_export
+#+OPTIONS: toc:nil todo:nil num:nil author:nil ^:nil
 
 For a single figure start with the [[file:cli-command-atlas.org][command index]].
 For a notebook, import the functions that read or transform your data.

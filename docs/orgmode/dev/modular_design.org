@@ -3,8 +3,6 @@
 #+EMAIL: rgoswami@ieee.org
 #+OPTIONS: toc:nil num:nil
 
-* Modular Design
-
 The ecosystem is split into three packages with distinct responsibilities:
 
 | Package | Role | Key Dependencies |

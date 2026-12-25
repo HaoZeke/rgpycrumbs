@@ -15,6 +15,7 @@ identifiers:
     value: "10.5281/zenodo.18529798"
     description: "Zenodo concept DOI for all software versions"
 repository-code: "https://github.com/HaoZeke/rgpycrumbs"
+url: "https://rgpycrumbs.rgoswami.me/"
 license: MIT
 keywords:
   - computational chemistry

@@ -3,40 +3,38 @@
 #+EMAIL: rgoswami@ieee.org
 #+OPTIONS: toc:t num:nil
 
-* Frequently Asked Questions
+* Installation
 
-** Installation
-
-*** How do I install rgpycrumbs?
+** How do I install rgpycrumbs?
 
 #+begin_src bash
 pip install rgpycrumbs
 pip install jax  # or: export RGPYCRUMBS_AUTO_DEPS=1  # With JAX
 #+end_src
 
-*** How do I enable auto-install?
+** How do I enable auto-install?
 
 #+begin_src bash
 export RGPYCRUMBS_AUTO_DEPS=1
 #+end_src
 
-** Usage
+* Usage
 
-*** How do I use the batch command?
+** How do I use the batch command?
 
 #+begin_src bash
 rgpycrumbs chemgp plot-gp batch -c config.toml -j 4
 #+end_src
 
-*** How do I match atoms to target coordinates?
+** How do I match atoms to target coordinates?
 
 #+begin_src bash
 rgpycrumbs chemgp match-atoms -s pos.con -t targets.txt
 #+end_src
 
-** Errors
+* Errors
 
-*** "ModuleNotFoundError: No module named 'jax'"
+** "ModuleNotFoundError: No module named 'jax'"
 
 Install surfaces extra:
 
@@ -50,9 +48,9 @@ Or enable auto-install:
 RGPYCRUMBS_AUTO_DEPS=1 rgpycrumbs chemgp ...
 #+end_src
 
-** Performance
+* Performance
 
-*** How can I speed up batch plotting?
+** How can I speed up batch plotting?
 
 Use parallel processing:
 
@@ -60,13 +58,13 @@ Use parallel processing:
 rgpycrumbs chemgp plot-gp batch -c config.toml -j 8
 #+end_src
 
-** See Also
+* See Also
 
 - [[file:install.org][Installation Guide]]
 - [[file:../reference/glossary.org][Glossary]]
 - [[file:troubleshooting.org][Troubleshooting]]
 
-** How do I set landscape surface options without more CLI flags?
+* How do I set landscape surface options without more CLI flags?
 
 Use a plot TOML with ~--config~:
 

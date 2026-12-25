@@ -1,79 +1,14 @@
 #+TITLE: Release Management
-#+OPTIONS: toc:nil todo:nil num:nil author:t title:t
-#+STARTUP: content
+#+OPTIONS: toc:nil num:nil
 
-* Overview
-We use ~towncrier~ to manage release notes and ~cocogitto~ (~cog~) to select
-the next semantic version from Conventional Commits. The package version itself
-is still derived from Git tags via ~hatch-vcs~, so there is no manual version
-file to edit.
+A maintainer releases as the [[https://github.com/stackhands/.github/blob/main/RELEASING.md][shared guide]] describes.
+The newest git tag gives the version, so no file states it for the build.
+The tag builds the package, uploads it to PyPI and publishes the same files on GitHub with a bill of materials, checksums and signed statements.
 
-Publishing is already automated in ~.github/workflows/release.yml~ on pushed
-~v*~ tags. The maintainer's local work is to run the checks, aggregate the
-release notes, and create the correct tag.
+* What to look at here
 
-The [[file:doc_builds.org][documentation page]] describes generating ~newsfragments~.
-
-* Release metadata
-
-The first dated changelog entry supplies the version and publication date.
-Sphinx reads the version from =codemeta.json=. The same fields appear in
-=CITATION.cff= and =.zenodo.json=. The synchroniser also copies the package
-requirements from =pyproject.toml= into CodeMeta. Running it without
-=--write= checks all three files and reports any differences.
-
-Use a clean =develop= checkout with the published tags available. Inspect
-the release notes and staged fragments before committing. The tag belongs
-on the same commit as =main= and =develop=. Pushing that tag starts the
-wheel and source distribution builds.
-
-* The release workflow
-
-Cocogitto selects a version from the commit subjects. Towncrier collects
-the release notes. Keep the shell variables in the same shell for both
-blocks. A project tag includes the =v= prefix and the changelog heading
-uses the three numbers.
-
-#+BEGIN_SRC shell :session release
-set -euo pipefail
-git switch develop
-uv sync --extra test --extra release
-uv run --extra test pytest -m pure
-uv run --extra test pytest --pep723-check -m pep723 --override-ini="python_files=" rgpycrumbs/
-uvx prek run -a -vvv
-pixi run -e docs docbld
-
-cargo install --locked cocogitto@7.0.0
-V=$(cog bump --dry-run --auto)
-V=${V#v}
-: "${V:?cog bump --dry-run --auto printed no version}"
-uvx towncrier build --version "${V:?}"
-uv run --no-project --python 3.12 scripts/sync_release_metadata.py --write
-uv run --no-project --python 3.12 scripts/sync_release_metadata.py
-#+END_SRC
-
-** Publish the release
-
-Check the staged changes and the version together. The package index
-receives the artifacts from the signed tag through trusted publishing.
-
-#+BEGIN_SRC shell :session release
-git add CHANGELOG.rst CITATION.cff codemeta.json .zenodo.json
-git diff --cached --check
-git commit -m "release: v$V"
-uv run --no-project --python 3.12 scripts/check_version.py
-git push origin develop
-git switch main
-git merge --ff-only develop
-git push origin main
-git tag -s "v$V" -m "Release v$V"
-git verify-tag "v$V"
-git push origin "refs/tags/v$V"
-#+END_SRC
-
-** Check the downloads
-
-Compare the SHA-256 digests of the wheel and source distribution on PyPI
-with those attached to the GitHub release. Open the manual and check its
-title against the software citation. The [[file:../tools/geom/alignment.org][alignment example]] exercises the
-installed structure comparison functions.
+- The page on [[file:doc_builds.org][documentation]] describes the files in =docs/newsfragments/=, which become the section in =CHANGELOG.md=.
+- The tools and the manual ask for one oldest release of chemparseplot.
+  =tests/test_quality_regressions.py= compares the places that state it.
+- The [[file:../tools/geom/alignment.org][alignment example]] exercises the functions that compare structures.
+  Run it with the installed release.

@@ -1,7 +1,6 @@
 #+TITLE: ~harmonic-diffusivity~
 #+OPTIONS: toc:nil todo:nil num:nil author:nil
 
-* Harmonic diffusivity
 Convert the same reactant and saddle vibration records used by
 ~harmonic-rates~ into HTST and qq-HTST log10 diffusivities (cm²/s) and
 compare them with a user-supplied reference series. The geometric prefactor
@@ -14,7 +13,7 @@ is ``D = n λ² Γ / (2 d)`` with an explicit positive hop length ``λ``
    :nested: full
 #+END_EXPORT
 
-** Usage
+* Usage
 #+begin_src bash
 rgpycrumbs eon harmonic-diffusivity reactant.json saddle.json reference.csv \
   --hop-length 2.5 --path-multiplicity 12 --lattice-dimension 3
@@ -27,7 +26,7 @@ Stdout repeats the inverse temperatures and reference values, then
 ~htst_log10_diffusivity_cm2_per_s~, ~htst_difference~,
 ~qq_htst_log10_diffusivity_cm2_per_s~, and ~qq_htst_difference~.
 
-** Check a rate before converting it to a diffusivity
+* Check a rate before converting it to a diffusivity
 
 Consider a hop over a 0.02 eV barrier. A 250 cm⁻¹ vibration gives way
 to an unstable mode at the saddle, recorded as −80 cm⁻¹. The
@@ -60,7 +59,7 @@ log space also lets you plot a cold hop that rounds to zero on
 exponentiation. [[https://rgsafemath.rgoswami.me/][rgsafemath]] sums the signed mode contributions
 and evaluates the small thermal correction.
 
-** API Reference
+* API Reference
 For developer details and source code see
 @@rst::mod:`rgpycrumbs.eon.harmonic_diffusivity`@@.
 

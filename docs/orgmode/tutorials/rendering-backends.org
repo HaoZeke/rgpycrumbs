@@ -1,11 +1,5 @@
 #+TITLE: Rendering backends
-#+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil
-
-#+begin_export rst
-==================
-Rendering backends
-==================
-#+end_export
+#+OPTIONS: toc:nil todo:nil num:nil author:nil
 
 ~plt-neb~, ~plt-min~ and ~plt-saddle~ draw strips of structures under their plots, and =--strip-renderer= picks one of five backends for those structures.
 This page describes the backends and the strip options that the three commands share.

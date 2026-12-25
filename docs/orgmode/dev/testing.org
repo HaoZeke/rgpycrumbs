@@ -44,11 +44,11 @@ RGPYCRUMBS_AUTO_DEPS=1 uv run scripts/test_all_features.py
 
 | Workflow | Runs | Trigger |
 |----------+------+---------|
-| ~ci_test.yml~ | ~pytest -m pure~ on py3.10-3.12 | push, PR |
+| ~ci_test.yml~ | ~pytest -m pure~ on py3.10-3.12, pyright | push, PR |
 | ~ci_tutorials.yml~ | Module compile checks, CLI help | push, PR |
-| ~ci_doctest.yml~ | Extract and run Python blocks from org tutorials | push, PR |
-| ~ci_prek.yml~ | ruff, pyright, codespell, lychee link checker | push, PR |
-| ~ci_docs.yml~ | Sphinx doc build (org -> RST -> HTML) | push to main, PR |
+| ~ci_doctest.yml~ | The Python examples of the tutorials | push, PR |
+| ~policy.yml~ | The hooks of ~prek.toml~, such as ruff and codespell, and audits of the workflows and dependencies | push, PR |
+| ~docs.yml~ | The manual, its links, and on main its site | push, PR |
 
 * Adding Tests
 
