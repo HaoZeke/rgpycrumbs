@@ -1,11 +1,14 @@
 # Commit types and the version step each one asks for.
-# towncrier writes CHANGELOG.rst, so no changelog is generated here.
+# towncrier writes CHANGELOG.md, so no changelog is generated here.
 branch_whitelist     = [ "main", "develop" ]
-disable_bump_commit  = true
 disable_changelog    = true
 from_latest_tag      = true
 ignore_merge_commits = true
 tag_prefix           = "v"
+
+pre_bump_hooks = [
+  "uv run -q https://raw.githubusercontent.com/stackhands/.github/5f32bbaf32c05f02b53ee0672ddd13ac9c021e3d/tools/release/prepare.py {{version}}",
+]
 
 [commit_types]
 build    = { changelog_title = "Build" }
@@ -23,4 +26,4 @@ style    = { changelog_title = "Style", omit_from_changelog = true }
 test     = { changelog_title = "Tests" }
 
 [changelog]
-path = "CHANGELOG.rst"
+path = "CHANGELOG.md"

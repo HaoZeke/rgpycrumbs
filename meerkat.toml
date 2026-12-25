@@ -17,6 +17,7 @@ zenodo_records = [
 ]
 
 [antics]
+site_token = "b6d5560f5cbe474748705f9abed4dd44"
 dashboard_url = "https://antics.turtletech.us/share/d2cc7ed3-b2c7-4755-809a-c366bb00306a"
 domain        = "rgpycrumbs.rgoswami.me"
 embed         = false
