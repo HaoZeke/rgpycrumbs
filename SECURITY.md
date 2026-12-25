@@ -4,7 +4,7 @@
 
 Security fixes are released on the newest `vX.Y.Z` tag of `main` and on PyPI.
 Please upgrade to the newest release before you report a problem that
-`CHANGELOG.rst` already lists as fixed.
+`CHANGELOG.md` already lists as fixed.
 
 ## Reporting a vulnerability
 

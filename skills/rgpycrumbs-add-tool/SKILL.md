@@ -51,12 +51,9 @@ rgpycrumbs --dev geom count-atoms molecule.xyz
 
 ## Changelog and docs
 
-- A towncrier fragment, `docs/newsfragments/NAME.added.rst`, one paragraph in reStructuredText (double backticks for code).
+- A towncrier fragment, `docs/newsfragments/NAME.added.md`, one paragraph of Markdown.
   The types are `security`, `removed`, `deprecated`, `added`, `dev`, `changed`, `fixed` and `misc`.
-  `.gitignore` has `*.rst`, so add the fragment with `git add -f`.
-- A page `docs/orgmode/tools/GROUP/NAME.org`, added to the toctree in the `#+BEGIN_EXPORT rst` block of `docs/orgmode/tools/GROUP/index.org`, and a line in the site map `docs/source/llms.txt`.
-- `python scripts/llms/build_llms.py` to refresh `llms-full.txt`.
-  CI fails while it is stale or while `docs/source/llms.txt` links a page that does not exist.
+- A page `docs/orgmode/tools/GROUP/NAME.org`, added to the toctree in the `#+BEGIN_EXPORT rst` block of `docs/orgmode/tools/GROUP/index.org`.
 
 ## Check
 
