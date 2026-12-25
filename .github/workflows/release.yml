@@ -1,49 +1,46 @@
-name: Release to PyPI
+name: release
+
 on:
   push:
-    tags: ["v*"]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          fetch-depth: 0
-      - run: python3 scripts/check_version.py "${GITHUB_REF_NAME}"
-      - run: python3 scripts/sync_release_metadata.py
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - run: uv build
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: dist
-          path: dist/
+  wheels:
+    uses: stackhands/.github/.github/workflows/wheels.yml@5f32bbaf32c05f02b53ee0672ddd13ac9c021e3d # main
+    with:
+      pure: true
 
   publish:
-    needs: build
+    needs: wheels
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment: pypi
     permissions:
+      contents: read
       id-token: write
-      contents: write
     steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: dist
-          path: dist/
-      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
-      - name: Create GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh release view "${{ github.ref_name }}" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release upload "${{ github.ref_name }}" dist/* --repo "${{ github.repository }}" --clobber
-          else
-            gh release create "${{ github.ref_name }}" dist/* \
-              --repo "${{ github.repository }}" \
-              --title "${{ github.ref_name }}" \
-              --generate-notes
-          fi
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  release:
+    needs: wheels
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: stackhands/.github/.github/actions/release@5f32bbaf32c05f02b53ee0672ddd13ac9c021e3d # main
+        with:
+          artifacts: dist-*

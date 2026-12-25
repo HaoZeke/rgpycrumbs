@@ -1,7 +1,9 @@
-name: Skills
+name: skills
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
   cancel-in-progress: true
+
 on:
   push:
     branches: [main]
@@ -12,31 +14,27 @@ permissions:
 
 jobs:
   skills:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The version of the package comes from the tags.
           fetch-depth: 0
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - name: llms-full.txt matches the manual and the site map
-        run: python scripts/llms/build_llms.py --check
-      - name: Generator tests
-        run: python -m unittest discover -s scripts/llms -p "test_*.py" -v
-      - name: Skill frontmatter, script references and links
-        run: python scripts/skills/run_skills.py --no-run
-      - name: Dispatcher and add-tool skills
+      - uses: stackhands/.github/.github/actions/tools@5f32bbaf32c05f02b53ee0672ddd13ac9c021e3d # main
+      - name: The guides state their name, scripts and links
+        run: python "$SHARED_TOOLS/skills/run.py" --no-run
+      - name: The examples of the dispatcher and of a new tool
         run: |
           uv sync
-          uv run python scripts/skills/run_skills.py --only rgpycrumbs-cli --only rgpycrumbs-add-tool
-      # The plot stack from PyPI, so plt-neb runs in place and readcon is
-      # not built from git.
-      - name: NEB plotting skill
+          uv run python "$SHARED_TOOLS/skills/run.py" --only rgpycrumbs-cli --only rgpycrumbs-add-tool
+      # The plot packages come from PyPI, so that plt-neb runs in place and readcon is not built from git.
+      - name: The examples of the plots of a band
         run: >-
           uv run --with "chemparseplot[neb,plot]>=1.20.0,<2" --with "readcon>=0.17.1"
           --with matplotlib --with scipy --with jax --with "adjustText>=1.0"
           --with cmcrameri --with ase --with polars --with h5py
           --with "xyzrender>=0.1.3"
-          python scripts/skills/run_skills.py --only rgpycrumbs-neb-plots
+          python "$SHARED_TOOLS/skills/run.py" --only rgpycrumbs-neb-plots

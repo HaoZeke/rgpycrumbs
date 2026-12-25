@@ -18,7 +18,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run tutorial doctests
+      - uses: stackhands/.github/.github/actions/tools@5f32bbaf32c05f02b53ee0672ddd13ac9c021e3d # main
+      - name: Run the examples of the tutorials
         working-directory: docs/orgmode/tutorials
         env:
           JAX_ENABLE_X64: "true"
@@ -27,5 +28,5 @@ jobs:
         run: |
           uv run --project ../../.. --extra test --with 'jax[cpu]' --with adjustText \
             --with 'chemparseplot[neb,plot]>=1.20.0,<2' \
-            python ../../../scripts/run_org_doctests.py *.org
+            python "$SHARED_TOOLS/docs/examples.py" *.org
           test -s profile.png
