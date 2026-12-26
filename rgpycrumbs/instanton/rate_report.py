@@ -53,9 +53,7 @@ def _summary(row):
 
 
 @click.command()
-@click.argument(
-    "report", type=click.Path(exists=True, dir_okay=False, path_type=Path)
-)
+@click.argument("report", type=click.Path(exists=True, dir_okay=False, path_type=Path))
 @click.option(
     "--plot", type=click.Path(dir_okay=False, path_type=Path), help="Write a figure."
 )
