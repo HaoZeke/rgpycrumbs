@@ -65,6 +65,15 @@
 <meta name="twitter:title" content="{{ (title or docstitle)|striptags|e }}">
 <meta name="twitter:description" content="{{ seo_description|e }}">
 {%- endif %}
+{# These pages inherit the base layout without the article head. #}
+{%- if pagename in ("genindex", "py-modindex", "search") %}
+  {% include "components/meta-opengraph.html" %}
+{%- endif %}
+{# Match the preview chosen by Shibuya for this page. #}
+{%- set card_image = (meta and (meta.cover or meta.image)) or theme_og_image_url %}
+{%- if card_image %}
+<meta name="twitter:image" content="{{ card_image|e }}">
+{%- endif %}
 <!-- Antics analytics -->
 <script defer src="https://antics-api.turtletech.us/antics.js" data-token="b6d5560f5cbe474748705f9abed4dd44" data-errors="true"></script>
 <script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href});});</script>
