@@ -113,11 +113,39 @@ Where the report has absolute rate constants, an entry also has their natural lo
 
 ~--plot~ writes one figure with three panels: the rates against 1000 K/T, the parts of the error bar against temperature, and the calls of the surface. ~--journal~ and ~--columns~ set its format. The [[https://chemparseplot.rgoswami.me/reference/spectral_rate.html][chemparseplot reference]] describes the reader and the panels.
 
+* List the orbits of a corpus
+
+~spectral-instanton~ appends the orbit of every rated temperature to a readcon-db corpus when a run names ~--orbit-corpus~. ~instanton orbit-corpus~ lists what the corpus has.
+
+#+begin_src bash
+spectral-instanton scan config.toml --orbit-corpus orbits.db
+rgpycrumbs instanton orbit-corpus orbits.db --plot orbits.pdf
+#+end_src
+
+The command prints one JSON object. Its ~orbits~ list has one entry for every orbit, in the order of the trajectories:
+
+| Key | Meaning |
+|-----+---------|
+| ~trajectory~, ~source~ | The trajectory of the orbit in the corpus and the label of its writer |
+| ~temperature_K~ | Temperature of the orbit |
+| ~nodes~, ~missing_nodes~, ~cosines~ | The orbit grid, the nodes without an evaluation and the cosine coefficients |
+| ~converged~, ~residual~ | Whether the solver converged, and its stationarity residual |
+| ~status~, ~ln_kappa~, ~bar~ | The row of the stored report: its state, the tunnelling factor and its error bar |
+| ~git_sha~ | The commit of the program that wrote the report |
+
+An orbit without a stored report has no value under the last four keys. ~--trajectory~ keeps the named trajectories and may repeat, which selects one run of a corpus that has more.
+
+~--plot~ writes one figure with three panels: the energy along every orbit, the rates against 1000 K/T, and the parts of the error bar against temperature. ~--journal~ and ~--columns~ set its format. The [[https://chemparseplot.rgoswami.me/reference/spectral_orbit.html][chemparseplot reference]] describes the reader and the panels.
+
 * Options
 
 #+BEGIN_EXPORT rst
 .. click:: rgpycrumbs.instanton.audit_orbit:main
    :prog: rgpycrumbs instanton audit-orbit
+   :nested: full
+
+.. click:: rgpycrumbs.instanton.orbit_corpus:main
+   :prog: rgpycrumbs instanton orbit-corpus
    :nested: full
 
 .. click:: rgpycrumbs.instanton.rate_report:main
