@@ -1,12 +1,14 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
-#   "chemparseplot[plot]>=1.21.0,<2",
+#   "chemparseplot[plot]",
 #   "click",
 #   "matplotlib",
 #   "numpy",
 #   "rgpycrumbs>=1.18.1,<2",
 # ]
+# [tool.uv.sources]
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "de01219ee3ac6cb05e947946845baeb03bbf56ac" }
 # ///
 """Summarise and plot the report of a spectral instanton rate calculation."""
 

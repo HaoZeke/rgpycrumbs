@@ -1,12 +1,14 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
-#   "chemparseplot[neb,plot]>=1.21.0,<2",
+#   "chemparseplot[neb,plot]",
 #   "click",
 #   "matplotlib",
 #   "numpy",
 #   "rgpycrumbs>=1.18.1,<2",
 # ]
+# [tool.uv.sources]
+# chemparseplot = { git = "https://github.com/HaoZeke/chemparseplot", rev = "de01219ee3ac6cb05e947946845baeb03bbf56ac" }
 # ///
 """List and plot the orbits that spectral-instanton keeps in a readcon-db corpus."""
 
