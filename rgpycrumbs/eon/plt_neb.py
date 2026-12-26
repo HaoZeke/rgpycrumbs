@@ -1485,9 +1485,10 @@ def plot_neb_from_settings(settings: dict[str, Any]) -> Path | None:
 
     if show_legend and ax.get_legend_handles_labels()[0]:
         ax.legend(
-            # Path usually sits at d ≳ 0; lower-left negative-d corner is free.
-            # Avoid loc='best' on wide equal-aspect maps (drops on the band).
-            loc="lower left",
+            # The path of a landscape usually sits at d ≳ 0, so the corner at
+            # the lower left is free, while "best" drops the box on the band of
+            # a wide equal-aspect map. A profile starts in that corner.
+            loc="best" if plot_type == "profile" else "lower left",
             borderaxespad=0.6,
             markerscale=0.52,
             labelspacing=0.55,

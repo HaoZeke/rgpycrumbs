@@ -103,3 +103,23 @@ def test_legacy_dat_is_still_read_by_column(tmp_path):
     dat.write_text("img rc energy force\n0 0.0 0.0 0.0\n1 0.1 0.2 -0.3\n")
     rows = load_profile_rows(dat)
     np.testing.assert_allclose(rows[2], [0.0, 0.2])
+
+
+def test_the_legend_of_a_profile_covers_no_image(tmp_path, monkeypatch):
+    plt = pytest.importorskip("matplotlib.pyplot")
+    plt_neb = pytest.importorskip("rgpycrumbs.eon.plt_neb")
+    con = tmp_path / "neb.con"
+    _write_band(con, [{"energy": md["relative_energy"] - 3.0, **md} for md in _band()])
+    seen = {}
+    monkeypatch.setattr(
+        plt_neb, "save_plot", lambda *_args, **_kwargs: seen.update(figure=plt.gcf())
+    )
+    monkeypatch.chdir(tmp_path)
+    plt_neb.plot_neb(plot_type="profile", output_file="profile.png")
+    figure = seen["figure"]
+    figure.draw_without_rendering()
+    (ax,) = figure.axes
+    box = ax.get_legend().get_window_extent()
+    images = ax.transData.transform(load_profile_rows(con)[1:3].T)
+    assert not any(box.contains(*image) for image in images)
+    plt.close(figure)
