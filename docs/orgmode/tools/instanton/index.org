@@ -89,10 +89,38 @@ Solvers normalize the cosine series in two ways. Both functions take the name of
 
 The action does not depend on this choice. The residual always refers to the coefficients of the ~cosine~ convention.
 
+* Summarise a rate report
+
+~spectral-instanton rate~ prints one JSON report with a row for every temperature. ~instanton rate-report~ reduces it to what a reader checks first.
+
+#+begin_src bash
+spectral-instanton rate config.toml --format json > report.json
+rgpycrumbs instanton rate-report report.json --plot rate.pdf
+#+end_src
+
+The command prints one JSON object. Its ~rows~ list has one entry for every temperature:
+
+| Key | Meaning |
+|-----+---------|
+| ~ln_kappa~, ~bar~ | The tunnelling factor and its error bar |
+| ~largest_bar_part~, ~largest_bar_share~ | The part of the error bar that limits the rate, and its size |
+| ~forces~, ~hessian_vector_products~ | Calls of the surface |
+| ~wall_seconds~ | Wall time of the temperature |
+| ~recommended_formula~, ~recommended_ln_kappa~ | The rate that the program recommends |
+| ~refusal~ | Why a refused temperature has no rate |
+
+Where the report has absolute rate constants, an entry also has their natural logarithms, their error bars and their unit. The object itself counts the temperatures and the refused ones, and sums the calls and the wall time.
+
+~--plot~ writes one figure with three panels: the rates against 1000 K/T, the parts of the error bar against temperature, and the calls of the surface. ~--journal~ and ~--columns~ set its format. The [[https://chemparseplot.rgoswami.me/reference/spectral_rate.html][chemparseplot reference]] describes the reader and the panels.
+
 * Options
 
 #+BEGIN_EXPORT rst
 .. click:: rgpycrumbs.instanton.audit_orbit:main
    :prog: rgpycrumbs instanton audit-orbit
+   :nested: full
+
+.. click:: rgpycrumbs.instanton.rate_report:main
+   :prog: rgpycrumbs instanton rate-report
    :nested: full
 #+END_EXPORT

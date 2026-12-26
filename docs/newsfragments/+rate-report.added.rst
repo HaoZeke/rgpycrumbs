@@ -1,0 +1,1 @@
+``rgpycrumbs instanton rate-report`` summarises the JSON report of a spectral-instanton rate calculation: for every temperature the tunnelling factor, its error bar and the part that limits it, the calls of the surface and the wall time. ``--plot`` writes the rates, the parts of the error bar and the calls as one figure.
