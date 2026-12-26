@@ -367,7 +367,36 @@ def _link_org_chapter(app, pagename, _templatename, context, _doctree):
         context["page_source_suffix"] = ".org" if chapter.is_file() else None
 
 
+def _add_viewer_services(app, exception):
+    """Decorate only the published copies of the pinned interactive figures."""
+    if exception is not None or app.builder.name != "html":
+        return
+
+    def pathto(name, resource=False):
+        return name if resource else app.builder.get_target_uri(name)
+
+    context = {"pathto": pathto}
+    head = app.builder.templates.render("partials/reader-head.html", context)
+    tools = app.builder.templates.render("partials/reader-tools.html", context)
+    footer = (
+        '<div class="viewer-services" role="group" aria-label="Manual tools">\n'
+        f'<a href="{pathto(app.config.root_doc)}">Back to the manual</a>\n'
+        f"{tools}\n</div>\n"
+    )
+    for entry in app.config.html_extra_path:
+        source = Path(app.srcdir) / entry
+        if source.parent.name != "interactive" or source.suffix != ".html":
+            continue
+        html = source.read_text(encoding="utf-8")
+        if html.count("</head>") != 1 or html.count("</main>") != 1:
+            raise ValueError(f"Unexpected figure layout in {source.name}")
+        page = html.replace("</head>", head + "\n</head>")
+        page = page.replace("</main>", footer + "</main>")
+        (Path(app.outdir) / source.name).write_text(page, encoding="utf-8")
+
+
 def setup(app):
+    app.connect("build-finished", _add_viewer_services)
     app.connect("html-page-context", _link_org_chapter)
     app.connect("env-updated", _register_previews)
     app.connect("html-page-context", _preview_html)
