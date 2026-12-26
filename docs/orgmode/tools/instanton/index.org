@@ -109,7 +109,7 @@ The command prints one JSON object. Its ~rows~ list has one entry for every temp
 | ~recommended_formula~, ~recommended_ln_kappa~ | The rate that the program recommends |
 | ~refusal~ | Why a refused temperature has no rate |
 
-Where the report has absolute rate constants, an entry also has ~rate_constant_unit~ and two keys for each constant of the row:
+Where the report has rate constants, an entry also has ~rate_constant_unit~ and two keys for each constant of the row:
 
 | Key | Meaning |
 |-----+---------|
