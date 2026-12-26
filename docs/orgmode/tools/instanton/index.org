@@ -109,7 +109,17 @@ The command prints one JSON object. Its ~rows~ list has one entry for every temp
 | ~recommended_formula~, ~recommended_ln_kappa~ | The rate that the program recommends |
 | ~refusal~ | Why a refused temperature has no rate |
 
-Where the report has absolute rate constants, an entry also has their natural logarithms, their error bars and their unit. The object itself counts the temperatures and the refused ones, and sums the calls and the wall time.
+Where the report has absolute rate constants, an entry also has ~rate_constant_unit~ and two keys for each constant of the row:
+
+| Key | Meaning |
+|-----+---------|
+| ~ln_harmonic_tst_rate_constant~, ~harmonic_tst_rate_constant_bar~ | The harmonic transition-state rate, whose bar is always null |
+| ~ln_recommended_rate_constant~, ~recommended_rate_constant_bar~ | The constant to use, from the rate that the program recommends |
+| ~ln_plain_instanton_rate_constant~, ~plain_instanton_rate_constant_bar~ | The usual instanton rate of one orbit, for comparison with published instanton rates |
+
+The first key of a pair is the natural logarithm of the constant and the second its estimated error. An entry leaves out a constant that the row does not have.
+
+The object itself counts the temperatures and the refused ones, and sums the calls and the wall time.
 
 ~--plot~ writes one figure with three panels: the rates against 1000 K/T, the parts of the error bar against temperature, and the calls of the surface. ~--journal~ and ~--columns~ set its format. The [[https://chemparseplot.rgoswami.me/reference/spectral_rate.html][chemparseplot reference]] describes the reader and the panels.
 

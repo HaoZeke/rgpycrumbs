@@ -43,12 +43,14 @@ def _summary(row):
     if row.recommended is not None:
         summary["recommended_formula"] = row.recommended.formula
         summary["recommended_ln_kappa"] = row.recommended.ln_kappa
-    for name in ("harmonic_tst", "instanton"):
-        constant = getattr(row, name)
-        if constant is not None:
-            summary[f"ln_{name}_rate_constant"] = constant.ln_value
-            summary[f"{name}_rate_constant_bar"] = constant.bar
-            summary["rate_constant_unit"] = constant.unit
+    constants = row.rate_constant
+    if constants is not None:
+        summary["rate_constant_unit"] = constants.unit
+        for name in ("harmonic_tst", "recommended", "plain_instanton"):
+            constant = getattr(constants, name)
+            if constant is not None:
+                summary[f"ln_{name}_rate_constant"] = constant.ln_value
+                summary[f"{name}_rate_constant_bar"] = constant.bar
     return summary
 
 

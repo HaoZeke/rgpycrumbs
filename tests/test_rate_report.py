@@ -1,6 +1,7 @@
 """The rate-report command summarises a report of spectral-instanton."""
 
 import json
+import math
 
 import pytest
 
@@ -50,6 +51,29 @@ def test_every_temperature_has_its_rate_and_the_part_that_limits_it(tmp_path):
     assert refused["largest_bar_part"] is None
     assert refused["refusal"] == "orbit: the orbit did not converge"
     assert refused["forces"] == 1393
+
+
+def test_the_rate_constants_of_a_row_are_in_its_entry(tmp_path):
+    plain = {"value": 1.8439e-19, "ln_value": math.log(1.8439e-19), "bar": 1.0}
+    harmonic = {"value": 1.8985e-20, "ln_value": math.log(1.8985e-20), "bar": None}
+    ends = {"lower": None, "upper": None, "numerical_bar": 5.2e-5}
+    constants = {
+        "unit": "cm3/s",
+        "harmonic_tst": harmonic | ends,
+        "recommended": None,
+        "plain_instanton": plain | ends,
+    }
+    report = _report(tmp_path, ROW | {"rate_constant": constants}, ROW)
+    result = CliRunner().invoke(main, [str(report)])
+    assert result.exit_code == 0, result.output
+    with_constants, without = json.loads(result.output)["rows"]
+    assert with_constants["rate_constant_unit"] == "cm3/s"
+    assert with_constants["ln_plain_instanton_rate_constant"] == plain["ln_value"]
+    assert with_constants["plain_instanton_rate_constant_bar"] == 1.0
+    assert with_constants["ln_harmonic_tst_rate_constant"] == harmonic["ln_value"]
+    assert with_constants["harmonic_tst_rate_constant_bar"] is None
+    assert "ln_recommended_rate_constant" not in with_constants
+    assert "rate_constant_unit" not in without
 
 
 def test_a_report_of_another_schema_ends_with_a_message(tmp_path):
