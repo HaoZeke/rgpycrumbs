@@ -19,6 +19,8 @@ from click.testing import CliRunner
 from rgpycrumbs._constants import BOLTZMANN, HARTREE
 from rgpycrumbs.instanton.audit_orbit import main
 
+pytestmark = pytest.mark.instanton
+
 U = 2.0**-53
 TEMPERATURE = 210.0
 BETA = HARTREE / (BOLTZMANN * TEMPERATURE)

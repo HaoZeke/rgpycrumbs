@@ -12,6 +12,8 @@ from click.testing import CliRunner
 from rgpycrumbs.instanton.rate_report import main
 from tests._spectral_rate import ROW, document
 
+pytestmark = pytest.mark.instanton
+
 
 def _report(tmp_path, *rows):
     path = tmp_path / "report.json"

@@ -19,6 +19,8 @@ from click.testing import CliRunner
 from rgpycrumbs.instanton.orbit_corpus import main
 from tests._spectral_rate import ROW, document
 
+pytestmark = pytest.mark.instanton
+
 NODES = 17
 
 
