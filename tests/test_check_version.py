@@ -57,13 +57,14 @@ def check(repo, *args, next_version="", cog="stub"):
     """Run the script with only git on PATH, plus the stub or the real cog."""
     path = [str(repo.parent / "git-only")]
     if cog == "stub":
-        path.insert(0, str(repo.parent / "bin"))
+        path.append(str(repo.parent / "bin"))
     elif cog == "real":
-        path.insert(0, str(Path(REAL_COG).parent))
+        path.append(str(Path(REAL_COG).parent))
     env = {
         **os.environ,
         **GIT_ENV,
         "NEXT_VERSION": next_version,
+        "GIT_TEST_PATH": os.environ["PATH"],
         "PATH": os.pathsep.join(path),
     }
     return subprocess.run(
@@ -83,7 +84,10 @@ def repo(tmp_path):
     stub.write_text(COG_STUB)
     stub.chmod(0o755)
     (tmp_path / "git-only").mkdir()
-    (tmp_path / "git-only" / "git").symlink_to(shutil.which("git"))
+    # Isolate cog from the host but keep Git's own launchers and helpers usable.
+    git_command = tmp_path / "git-only" / "git"
+    git_command.write_text('#!/bin/sh\nexport PATH="$GIT_TEST_PATH"\nexec git "$@"\n')
+    git_command.chmod(0o755)
     repo = tmp_path / "repo"
     (repo / "scripts").mkdir(parents=True)
     shutil.copy(SCRIPT, repo / "scripts" / "check_version.py")
