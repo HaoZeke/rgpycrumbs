@@ -347,8 +347,8 @@ Added
   The default stays at 42, which only makes the subset reproducible. (nystrom-seed)
 - ``llms-full.txt`` at the repository root is the manual in one Markdown file.
   It keeps every page but the API reference, in the site navigation order.
-  ``python scripts/llms/build_llms.py`` generates the file from the Org sources.
-  The settings are in ``scripts/llms/llms.toml``.
+  The manual's Python exporter generates the file from the Org chapters.
+  It reads the TOML configuration in the same directory.
   ``--check`` exits 1 while the file is stale.
   The same flag exits 2 when ``docs/source/llms.txt`` links a page outside the site. (llms-full)
 - ``skills/`` contains three task guides.
