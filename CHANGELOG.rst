@@ -1,3 +1,23 @@
+rgpycrumbs 1.20.1 (2026-12-28)
+==============================
+
+Developer
+---------
+
+- Version checks run Git with its normal helpers even when the test hides Cocogitto. (version-check-path)
+
+
+Fixed
+-----
+
+- The NumPy dot product keeps the sign of an infinite result and recovers finite sums when overflowing products cancel. Both backends follow the rules in rgsafemath 0.14.1. (dot2-range)
+- Interactive figures on the documentation site now link back to the manual
+  and include its reading controls, usage figures and citation links.
+  The standalone figure files still work offline.
+- Links to the manual show the same figure in Twitter cards and Open Graph previews.
+- The edit link on each manual page opens its Org source. Generated reference pages without an Org chapter omit the link. A missing page returns HTTP 404 and lists links to the manual.
+
+
 rgpycrumbs 1.20.0 (2026-12-23)
 ==============================
 
