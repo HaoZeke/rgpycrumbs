@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-21T13:42:43Z",
+  "updated_utc": "2026-12-28T14:58:59Z",
   "project": {
     "name": "rgpycrumbs",
     "slug": "rgpycrumbs",
@@ -12,28 +12,28 @@
     "rgpycrumbs": {
       "name": "rgpycrumbs",
       "url": "https://pypi.org/project/rgpycrumbs/",
-      "latest_version": "1.19.0",
-      "releases": 72,
-      "last_day": 430,
-      "last_week": 1932,
-      "last_month": 3084,
-      "downloads": 11249,
+      "latest_version": "1.20.1",
+      "releases": 74,
+      "last_day": 23,
+      "last_week": 775,
+      "last_month": 3679,
+      "downloads": 11793,
       "status": "ok",
-      "fetched_at": "2026-12-21T13:42:43Z"
+      "fetched_at": "2026-12-28T14:58:59Z"
     }
   },
   "conda_forge": {
     "rgpycrumbs": {
       "name": "rgpycrumbs",
       "url": "https://anaconda.org/conda-forge/rgpycrumbs",
-      "downloads": 2510,
+      "downloads": 2643,
       "latest_version": "1.16.1",
       "versions": 8,
       "platforms": [
         "noarch"
       ],
       "status": "ok",
-      "fetched_at": "2026-12-21T13:42:43Z"
+      "fetched_at": "2026-12-28T14:58:59Z"
     }
   },
   "npm": {},
@@ -45,12 +45,12 @@
     "forks": 0,
     "watchers": 1,
     "open_issues": 4,
-    "release_count": 42,
-    "latest_tag": "v1.19.0",
-    "release_downloads": 158,
+    "release_count": 44,
+    "latest_tag": "v1.20.1",
+    "release_downloads": 169,
     "contributors": 2,
     "status": "ok",
-    "fetched_at": "2026-12-21T13:42:43Z"
+    "fetched_at": "2026-12-28T14:58:59Z"
   },
   "scholarly": {
     "works": [
@@ -63,7 +63,7 @@
         "openalex_citations": 0,
         "citations": 0,
         "status": "ok",
-        "fetched_at": "2026-12-21T13:42:43Z"
+        "fetched_at": "2026-12-28T14:58:59Z"
       }
     ],
     "zenodo": [
@@ -72,17 +72,17 @@
         "doi": "10.5281/zenodo.18529798",
         "label": "Zenodo Concept Archive",
         "note": "all versions",
-        "unique_downloads": 82,
-        "unique_views": 894,
+        "unique_downloads": 98,
+        "unique_views": 953,
         "status": "ok",
-        "fetched_at": "2026-12-21T13:42:43Z"
+        "fetched_at": "2026-12-28T14:58:59Z"
       }
     ],
     "total_citations": 0,
-    "zenodo_downloads": 82,
-    "zenodo_views": 894,
+    "zenodo_downloads": 98,
+    "zenodo_views": 953,
     "status": "ok",
-    "fetched_at": "2026-12-21T13:42:43Z"
+    "fetched_at": "2026-12-28T14:58:59Z"
   },
   "antics": {
     "mode": "share",
@@ -90,45 +90,45 @@
     "embed": false,
     "domain": "rgpycrumbs.rgoswami.me",
     "dashboard_url": "https://antics.turtletech.us/share/d2cc7ed3-b2c7-4755-809a-c366bb00306a",
-    "visitor_days": 265601,
-    "pageviews": 1736681,
+    "visitor_days": 288665,
+    "pageviews": 1973374,
     "top_pages": [
       {
         "label": "Crawler",
-        "visitors": 130430,
-        "pageviews": 792616
+        "visitors": 143651,
+        "pageviews": 897263
       },
       {
         "label": "/prefix/tools",
-        "visitors": 856,
-        "pageviews": 48794
+        "visitors": 1766,
+        "pageviews": 50750
       },
       {
         "label": "/autoapi/rgpycrumbs",
-        "visitors": 31541,
-        "pageviews": 45284
-      },
-      {
-        "label": "/prefix/autoapi",
-        "visitors": 615,
-        "pageviews": 37808
+        "visitors": 29761,
+        "pageviews": 43380
       },
       {
         "label": "/geom/tools",
-        "visitors": 810,
-        "pageviews": 37798
+        "visitors": 1743,
+        "pageviews": 39968
+      },
+      {
+        "label": "/prefix/autoapi",
+        "visitors": 1387,
+        "pageviews": 39375
       }
     ],
     "top_sources": [
       {
         "label": "Direct",
-        "visitors": 265569,
-        "pageviews": 1736113
+        "visitors": 288009,
+        "pageviews": 1972248
       },
       {
         "label": "www.google.com",
-        "visitors": 21,
-        "pageviews": 1510
+        "visitors": 6,
+        "pageviews": 2002
       },
       {
         "label": "www.aocr.org",
@@ -149,42 +149,42 @@
     "top_countries": [
       {
         "label": "SG",
-        "visitors": 2193,
-        "pageviews": 825852
+        "visitors": 2286,
+        "pageviews": 1016384
       },
       {
         "label": "CN",
-        "visitors": 1711,
-        "pageviews": 624574
+        "visitors": 1444,
+        "pageviews": 617389
       },
       {
         "label": "US",
-        "visitors": 108692,
-        "pageviews": 113255
+        "visitors": 113619,
+        "pageviews": 119425
+      },
+      {
+        "label": "MY",
+        "visitors": 4108,
+        "pageviews": 29505
       },
       {
         "label": "BR",
-        "visitors": 21920,
-        "pageviews": 23969
-      },
-      {
-        "label": "VN",
-        "visitors": 16065,
-        "pageviews": 18858
+        "visitors": 23566,
+        "pageviews": 26199
       }
     ],
     "status": "ok",
-    "fetched_at": "2026-12-21T13:42:43Z",
+    "fetched_at": "2026-12-28T14:58:59Z",
     "title": "rgpycrumbs"
   },
   "ecosystems": [],
   "totals": {
-    "all_downloads": 13999,
+    "all_downloads": 14703,
     "crates_downloads": 0,
-    "pypi_downloads": 11249,
-    "conda_forge_downloads": 2510,
-    "github_release_downloads": 158,
-    "zenodo_downloads": 82,
+    "pypi_downloads": 11793,
+    "conda_forge_downloads": 2643,
+    "github_release_downloads": 169,
+    "zenodo_downloads": 98,
     "citations": 0
   },
   "history": [
@@ -235,6 +235,18 @@
       "citations": 0,
       "antics_visitor_days": 265601,
       "antics_pageviews": 1736681
+    },
+    {
+      "date": "2026-12-28",
+      "all_downloads": 14703,
+      "crates_downloads": 0,
+      "pypi_downloads": 11793,
+      "conda_forge_downloads": 2643,
+      "github_releases": 169,
+      "github_stars": 4,
+      "citations": 0,
+      "antics_visitor_days": 288665,
+      "antics_pageviews": 1973374
     }
   ]
 }
