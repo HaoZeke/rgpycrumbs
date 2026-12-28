@@ -76,19 +76,32 @@ def dot2(x: ArrayLike, y: ArrayLike) -> float:
     products exact (Dekker, Numer. Math. 18, 224 (1971),
     doi:10.1007/BF01397083). The compiled kernel is the Dot2 of Ogita, Rump
     and Oishi (SIAM J. Sci. Comput. 26, 1955 (2005), doi:10.1137/030601818),
-    whose result is as good as one computed in twice the precision. Both give
-    nan for a non-finite operand and for a product outside the range.
+    whose result is as good as one computed in twice the precision.
+    An infinite term keeps its sign. Opposite infinities and zero times
+    infinity give NaN. Finite products may cancel even when they overflow.
     """
     a, b = _paired(x, y)
-    (a, power_a), (b, power_b) = np.frexp(a), np.frexp(b)
+    exceptional = ~(np.isfinite(a) & np.isfinite(b))
+    if exceptional.any():
+        with np.errstate(invalid="ignore"):
+            return float((a[exceptional] * b[exceptional]).sum())
+    (mantissa_a, power_a), (mantissa_b, power_b) = np.frexp(a), np.frexp(b)
     with np.errstate(all="ignore"):
         products = [
             np.ldexp(left * right, power_a + power_b)
-            for left in _halves(a)
-            for right in _halves(b)
+            for left in _halves(mantissa_a)
+            for right in _halves(mantissa_b)
         ]
     total = repro_sum(np.concatenate(products))
-    return total if math.isfinite(total) else math.nan
+    if math.isfinite(total):
+        return total
+
+    # A partial product exceeded the range. Sum before rounding to binary64.
+    exact = sum(Fraction(x) * Fraction(y) for x, y in zip(a.tolist(), b.tolist()))
+    try:
+        return float(exact)
+    except OverflowError:
+        return math.inf if exact > 0 else -math.inf
 
 
 def log1mexp(a: float) -> float:

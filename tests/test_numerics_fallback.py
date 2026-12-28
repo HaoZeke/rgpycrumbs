@@ -70,6 +70,16 @@ def test_dot_product_keeps_its_digits_under_cancellation(kernels):
     assert abs(Fraction(float(x @ y)) - exact) > 1000 * bound
 
 
+def test_dot_product_classifies_infinities_and_cancels_overflow(kernels):
+    dot = kernels.dot2
+    assert dot([math.inf], [-1.0]) == -math.inf
+    assert math.isnan(dot([math.inf], [0.0]))
+    assert math.isnan(dot([math.inf, -math.inf], [1.0, 1.0]))
+    assert dot([1e308], [2.0]) == math.inf
+    assert dot([-1e308], [2.0]) == -math.inf
+    assert dot([1e308, 3.0, 1e308], [2.0, 4.0, -2.0]) == 12.0
+
+
 def test_sum_is_correctly_rounded_in_any_order(kernels):
     rng = np.random.default_rng(8)
     terms = rng.standard_normal(200) * 10.0 ** rng.uniform(-30, 30, 200)
