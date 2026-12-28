@@ -97,7 +97,9 @@ def dot2(x: ArrayLike, y: ArrayLike) -> float:
         return total
 
     # A partial product exceeded the range. Sum before rounding to binary64.
-    exact = sum(Fraction(x) * Fraction(y) for x, y in zip(a.tolist(), b.tolist()))
+    exact = sum(
+        Fraction(x) * Fraction(y) for x, y in zip(a.tolist(), b.tolist(), strict=True)
+    )
     try:
         return float(exact)
     except OverflowError:
