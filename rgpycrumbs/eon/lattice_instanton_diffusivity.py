@@ -12,6 +12,7 @@ import click
 import numpy as np
 
 from rgpycrumbs._constants import TIME_UNIT, WAVENUMBER
+from rgpycrumbs._numerics import ln_certified, repro_sum
 from rgpycrumbs.eon.harmonic_diffusivity import log10_diffusivity_cm2_per_s
 from rgpycrumbs.kinetics import log_finite_bead_partition
 
@@ -64,7 +65,7 @@ def lattice_diffusivity(level, minimum, seed, hop_length, path_multiplicity, dim
         raise ValueError("expected positive thermal and action scales")
     log_q = log_finite_bead_partition(hbar * WAVENUMBER * frequencies / thermal, beads)
     log_flux = rate["log_k_times_Zr"] + reference / thermal
-    log_rate = log_flux - log_q - np.log(TIME_UNIT)
+    log_rate = repro_sum([log_flux, -log_q, -ln_certified(TIME_UNIT)])
     log_d = log10_diffusivity_cm2_per_s(
         log_rate, hop_length, path_multiplicity, dimension
     )
@@ -78,7 +79,7 @@ def lattice_diffusivity(level, minimum, seed, hop_length, path_multiplicity, dim
         "log_Q_vib": log_q,
         "log_flux_reactant_electronic_zero": log_flux,
         "time_unit_s": TIME_UNIT,
-        "log10_hop_rate_per_s": log_rate / np.log(10),
+        "log10_hop_rate_per_s": log_rate / ln_certified(10.0),
         "hop_length_angstrom": hop_length,
         "path_multiplicity": path_multiplicity,
         "lattice_dimension": dimension,

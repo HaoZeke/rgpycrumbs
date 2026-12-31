@@ -8,7 +8,12 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from rgpycrumbs._constants import BOLTZMANN, ELECTRON_VOLT, LIGHT_SPEED_CM, PLANCK
-from rgpycrumbs._numerics import log1mexp, repro_sum
+from rgpycrumbs._numerics import (
+    ln_certified,
+    ln_certified_slice,
+    log1mexp_slice,
+    repro_sum,
+)
 
 
 class HarmonicLogRates(NamedTuple):
@@ -58,16 +63,24 @@ def harmonic_log_rates(
 
     # A shared mode can be many orders of magnitude larger than the
     # activation free energy. Accumulate both spectra before rounding.
-    classical = repro_sum(np.r_[np.log(reactant_hz), -np.log(saddle_hz)]) - beta_barrier
+    classical = (
+        repro_sum(np.r_[ln_certified_slice(reactant_hz), -ln_certified_slice(saddle_hz)])
+        - beta_barrier
+    )
     frequencies = np.concatenate((reactant_hz, saddle_hz))
     signs = np.ones_like(frequencies)
     signs[reactant_hz.size :] = -1.0
 
     def quantum_rate(thermal, barrier):
         x = PLANCK * frequencies / thermal
-        tail = np.fromiter(map(log1mexp, x), dtype=float, count=x.size)
+        tail = log1mexp_slice(x)
         return repro_sum(
-            np.r_[np.log(thermal / PLANCK), -barrier, signs * (0.5 * x), signs * tail]
+            np.r_[
+                ln_certified(thermal / PLANCK),
+                -barrier,
+                signs * (0.5 * x),
+                signs * tail,
+            ]
         )
 
     quantum = np.fromiter(
@@ -122,7 +135,7 @@ def log_finite_bead_partition(beta_hbar_omega, beads):
         raise ValueError("expected positive finite beta*hbar*omega")
     count = _bead_count(beads)
     arg = count * np.arcsinh(quanta / (2 * count))
-    tail = np.fromiter(map(log1mexp, 2 * arg.ravel()), dtype=float, count=arg.size)
+    tail = log1mexp_slice(2 * arg.ravel())
     result = -repro_sum(np.concatenate((arg.ravel(), tail)))
     if not np.isfinite(result):
         raise ValueError("non-finite bead partition")
@@ -146,4 +159,4 @@ def log_inertia_det(positions: ArrayLike, masses: ArrayLike) -> float:
     # Rounding leaves a linear molecule a moment far below this bound.
     if moments[0] <= 1e-12 * moments[-1]:
         raise ValueError("expected a nonlinear molecule with positive moments of inertia")
-    return float(np.log(moments).sum())
+    return repro_sum(ln_certified_slice(moments))

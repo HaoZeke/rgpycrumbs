@@ -27,7 +27,13 @@ from scipy.sparse.linalg import splu
 
 from rgpycrumbs._aux import ensure_import, json_default, sha256_file
 from rgpycrumbs._constants import TIME_UNIT, WAVENUMBER
-from rgpycrumbs._numerics import blue_norm2, dot2, repro_sum
+from rgpycrumbs._numerics import (
+    blue_norm2,
+    dot2,
+    ln_certified,
+    ln_certified_slice,
+    repro_sum,
+)
 from rgpycrumbs._paths import path_lengths
 from rgpycrumbs.kinetics import log_finite_bead_partition, log_inertia_det
 
@@ -41,7 +47,7 @@ def projected_logdet(hessian, null_vectors):
     bordered = bmat([[hessian, columns], [columns.T, None]], format="csc")
     # Equilibration scales the matrix, so the pivot product is not log|det(A)|.
     factor = splu(bordered, permc_spec="COLAMD", options={"Equil": False})
-    return float(np.log(np.abs(factor.U.diagonal())).sum())
+    return repro_sum(ln_certified_slice(np.abs(factor.U.diagonal())))
 
 
 def image_observations(archive, launches, band, orbit, step):
@@ -294,12 +300,14 @@ def main(case, reactant_spectrum, reactant_geometry):
     action = beta_n * (
         repro_sum(energies - ref) + 0.5 * spring * dot2(previous, previous)
     )
-    flux = (
-        -0.5 * np.log(2 * np.pi * beta_n * hbar**2)
-        + np.log(blue_norm2(previous))
-        - (n * d - 6) * np.log(beta_n * hbar)
-        - adjacent_det / 2
-        - action
+    flux = repro_sum(
+        [
+            -0.5 * ln_certified(2 * np.pi * beta_n * hbar**2),
+            ln_certified(blue_norm2(previous)),
+            -(n * d - 6) * ln_certified(beta_n * hbar),
+            -adjacent_det / 2,
+            -action,
+        ]
     )
     frequencies = np.array(spectrum["signed_wavenumbers_cm-1"])
     if len(frequencies) != d - 6 or not np.all(frequencies > 0):
@@ -309,7 +317,11 @@ def main(case, reactant_spectrum, reactant_geometry):
     rotation = (
         log_inertia_det(xyz, masses) - log_inertia_det(minimum.positions, masses)
     ) / 2
-    result = (flux - ln_q + 6 * np.log(n) + rotation - np.log(TIME_UNIT)) / np.log(10)
+    ln10 = ln_certified(10.0)
+    result = (
+        repro_sum([flux, -ln_q, 6 * ln_certified(n), rotation, -ln_certified(TIME_UNIT)])
+        / ln10
+    )
     reference_rate = json.loads(inputs["absolute_rate.json"].read_bytes())[
         "log10_rate_per_s"
     ]
@@ -329,12 +341,14 @@ def main(case, reactant_spectrum, reactant_geometry):
                 "max_path_fit_error_angstrom_sqrt_u": fit_error,
                 "adjacent_projected_log_abs_determinant": adjacent_det,
                 "centered_projected_log_abs_determinant": central_det,
-                "centered_minus_adjacent_log10_rate": (
-                    np.log(blue_norm2(central))
-                    - np.log(blue_norm2(previous))
-                    - (central_det - adjacent_det) / 2
+                "centered_minus_adjacent_log10_rate": repro_sum(
+                    [
+                        ln_certified(blue_norm2(central)),
+                        -ln_certified(blue_norm2(previous)),
+                        -(central_det - adjacent_det) / 2,
+                    ]
                 )
-                / np.log(10),
+                / ln10,
                 "action_over_hbar": action,
                 "log_flux_reactant_electronic_zero": flux,
                 "log_Q_vib": ln_q,
