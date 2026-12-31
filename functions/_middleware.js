@@ -121,13 +121,16 @@ export async function onRequest(context) {
 
   if ((method === "GET" || method === "HEAD") && url.pathname.startsWith("/.well-known/")) {
     const assetResp = await env.ASSETS.fetch(request);
+    if (assetResp.status === 304) {
+      return assetResp;
+    }
     const ct = (assetResp.headers.get("Content-Type") || "").toLowerCase();
-    if (!assetResp.ok || ct.includes("text/html")) {
+    if (assetResp.status === 404 || (assetResp.ok && ct.includes("text/html"))) {
       return new Response("Not Found\n", {
         status: 404,
         headers: {
           "Content-Type": "text/plain; charset=utf-8",
-          "Cache-Control": "public, max-age=300",
+          "Cache-Control": "no-store",
           "X-Content-Type-Options": "nosniff",
         },
       });
