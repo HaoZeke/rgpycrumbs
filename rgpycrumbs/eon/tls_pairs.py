@@ -50,7 +50,17 @@ import pint
 from rich.logging import RichHandler
 
 from rgpycrumbs import _constants
-from rgpycrumbs._numerics import blue_norm2, blue_norm2_rows, dot2, gauss_jacobi
+from rgpycrumbs._numerics import (
+    asin_certified,
+    blue_norm2,
+    blue_norm2_rows,
+    cos_certified,
+    dot2,
+    exp_certified,
+    gauss_jacobi,
+    hypot_certified,
+    sin_certified,
+)
 
 log = logging.getLogger("rich")
 
@@ -158,8 +168,8 @@ def _side_action(length: float, barrier: float, level: float) -> float:
     if level >= barrier:
         return 0.0
     # The turning point without the cancellation of 1/2 - sin(pi/6 - 2 third).
-    third = math.asin(math.sqrt(level / barrier)) / 3
-    start = 2 * math.sin(third) * math.cos(math.pi / 6 - third)
+    third = asin_certified(math.sqrt(level / barrier)) / 3
+    start = 2 * sin_certified(third) * cos_certified(math.pi / 6 - third)
     half = (1 - start) / 2
     nodes, weights = gauss_jacobi(NODES, 0.0, 0.5)
     t = start + half * (1 + nodes)
@@ -184,7 +194,7 @@ def three_point_splitting(d1: float, d2: float, barrier: float, delta: float) ->
     level = max(0.5 * hw1, delta + 0.5 * hw2)
     action = _side_action(d1, barrier, level)
     action += _side_action(d2, barrier - delta, level - delta)
-    return math.sqrt(hw1 * hw2) / math.pi * math.exp(-action / HBAR)
+    return math.sqrt(hw1 * hw2) / math.pi * exp_certified(-action / HBAR)
 
 
 def _band_values(neb_con: Path) -> dict[str, float] | None:
@@ -245,7 +255,7 @@ def pairs_of_state(state_dir: Path, neb_root: Path | None) -> list[Pair]:
                 max_displacement=Q_(float(norms.max()), "angstrom"),
                 moved_atoms=int(np.count_nonzero(norms > MOVED_CUTOFF)),
                 delta0=Q_(delta0, "eV"),
-                tls_energy=Q_(math.hypot(delta, delta0), "eV"),
+                tls_energy=Q_(hypot_certified(delta, delta0), "eV"),
                 path=path,
             )
         )

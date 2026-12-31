@@ -19,6 +19,7 @@ import numpy as np
 
 from rgpycrumbs._aux import sha256_file
 from rgpycrumbs._constants import TIME_UNIT, WAVENUMBER
+from rgpycrumbs._numerics import ln_certified, repro_sum
 from rgpycrumbs.kinetics import log_finite_bead_partition, log_inertia_det
 
 
@@ -68,20 +69,26 @@ def molecular_rate(level, minimum, atoms, ring):
     log_q_vib = log_finite_bead_partition(beta * controls["hbar"] * WAVENUMBER * freq, p)
     # For each rigid direction the non-centroid spring frequencies yield
     # product_{k=1}^{P-1} [2 sin(pi k/P)]^-1 = 1/P.
-    log_q_rigid_springs = -6 * np.log(p)
+    log_q_rigid_springs = -6 * ln_certified(p)
     log_rotation = 0.5 * (
         log_inertia_det(ring, masses) - log_inertia_det(atoms.positions, masses)
     )
     log_flux = rate["log_k_times_Zr"] + beta * minimum["electronic_energy_eV"]
-    log_rate = (
-        log_flux - log_q_vib - log_q_rigid_springs + log_rotation - np.log(TIME_UNIT)
+    log_rate = repro_sum(
+        [
+            log_flux,
+            -log_q_vib,
+            -log_q_rigid_springs,
+            log_rotation,
+            -ln_certified(TIME_UNIT),
+        ]
     )
     if not np.isfinite(log_rate):
         raise ValueError("nonfinite normalized rate")
     return {
         "temperature_K": temperature,
         "beads": p,
-        "log10_rate_per_s": log_rate / np.log(10),
+        "log10_rate_per_s": log_rate / ln_certified(10.0),
         "log_flux_reactant_electronic_zero": log_flux,
         "log_Q_vib": log_q_vib,
         "log_Q_rigid_springs": log_q_rigid_springs,

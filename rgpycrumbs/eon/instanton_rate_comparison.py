@@ -22,6 +22,8 @@ from pathlib import Path
 import click
 import numpy as np
 
+from rgpycrumbs._numerics import ln_certified
+
 
 def draw_thermal_orbit(
     ax,
@@ -349,7 +351,7 @@ def main(
             temperatures,
         )
         harmonic_rates = dict(
-            zip(("htst", "qq_htst"), np.asarray(rates) / np.log(10), strict=True)
+            zip(("htst", "qq_htst"), np.asarray(rates) / ln_certified(10.0), strict=True)
         )
         unstable = [w for w in saddle["signed_wavenumbers_cm-1"] if w < 0]
         if len(unstable) == 1:

@@ -19,20 +19,40 @@ except ImportError:
 __all__ = [
     "BACKEND",
     "angle_rad",
+    "asin_certified",
     "blue_norm2",
     "blue_norm2_rows",
+    "cos_certified",
     "dot2",
+    "exp_certified",
+    "exp_certified_slice",
     "gauss_jacobi",
+    "hypot_certified",
+    "ln_certified",
+    "ln_certified_slice",
     "log1mexp",
+    "log1mexp_slice",
+    "log10_certified",
     "repro_sum",
+    "sin_certified",
 ]
 
 angle_rad = _kernels.angle_rad
+asin_certified = _kernels.asin_certified
 blue_norm2 = _kernels.blue_norm2
 blue_norm2_rows = _kernels.blue_norm2_rows
+cos_certified = _kernels.cos_certified
 dot2 = _kernels.dot2
+exp_certified = _kernels.exp_certified
+exp_certified_slice = _kernels.exp_certified_slice
+hypot_certified = _kernels.hypot_certified
+ln_certified = _kernels.ln_certified
+ln_certified_slice = _kernels.ln_certified_slice
 log1mexp = _kernels.log1mexp
+log1mexp_slice = _kernels.log1mexp_slice
+log10_certified = _kernels.log10_certified
 repro_sum = _kernels.repro_sum
+sin_certified = _kernels.sin_certified
 
 
 def gauss_jacobi(npts, alpha, beta):
