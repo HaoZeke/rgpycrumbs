@@ -22,7 +22,13 @@ import numpy as np
 
 from rgpycrumbs._aux import sha256_file
 from rgpycrumbs._constants import BOLTZMANN, HARTREE, PLANCK
-from rgpycrumbs._numerics import blue_norm2
+from rgpycrumbs._numerics import (
+    blue_norm2,
+    exp_certified,
+    ln_certified,
+    ln_certified_slice,
+    repro_sum,
+)
 from rgpycrumbs.kinetics import log_finite_bead_partition, log_inertia_det
 
 
@@ -73,14 +79,16 @@ def molecular_rate(minimum, orbit):
     if min(bn_n, qt_i, qr_i, qt_r, qr_r) <= 0:
         raise ValueError("the path norm and partition factors must be positive")
     kt = BOLTZMANN * itemp
-    log = (
-        np.log(kt / PLANCK)
-        + 0.5 * np.log(2 * np.pi * bn_n * kt / HARTREE)
-        + np.log(qt_i / qt_r)
-        + np.log(qr_i / qr_r)
-        + qv_i
-        - qv_r
-        - action
+    log = repro_sum(
+        [
+            ln_certified(kt / PLANCK),
+            0.5 * ln_certified(2 * np.pi * bn_n * kt / HARTREE),
+            ln_certified(qt_i / qt_r),
+            ln_certified(qr_i / qr_r),
+            qv_i,
+            -qv_r,
+            -action,
+        ]
     )
     return {
         "temperature_K": itemp,
@@ -93,7 +101,7 @@ def molecular_rate(minimum, orbit):
         "log_Qvib_instanton_native": qv_i,
         "log_Qvib_reactant": qv_r,
         "ln_rate_per_s": float(log),
-        "log10_rate_per_s": float(log / np.log(10)),
+        "log10_rate_per_s": float(log / ln_certified(10.0)),
         "source_precision": "native i-PI partition tables (three decimal places)",
     }
 
@@ -129,7 +137,8 @@ def fluctuation_partition(frequencies, size, beads, beta):
     # The native rate removes d[1], the imaginary-time translation, after rigid modes.
     retained = np.abs(np.delete(active, 1)) * IPI_UNITS["hertz"] * IPI_UNITS["hz_per_cm"]
     return (
-        -np.log((beta / beads) * retained).sum() + 7 * np.log(beads),
+        -repro_sum(ln_certified_slice((beta / beads) * retained))
+        + 7 * ln_certified(beads),
         active[0],
         active[1],
     )
@@ -273,14 +282,16 @@ def reconstruct(
     kt = temperature * BOLTZMANN
     # Use the conversion of the reported atomic path norm in the table normalizer.
     kelvin_au = kt / HARTREE
-    log_rate = (
-        np.log(kt / PLANCK)
-        + 0.5 * np.log(2 * np.pi * bn * kelvin_au)
-        + rotation
-        + q_orbit
-        - q_reactant
-        - potential_action
-        - spring_action
+    log_rate = repro_sum(
+        [
+            ln_certified(kt / PLANCK),
+            0.5 * ln_certified(2 * np.pi * bn * kelvin_au),
+            rotation,
+            q_orbit,
+            -q_reactant,
+            -potential_action,
+            -spring_action,
+        ]
     )
     printed = re.search(
         r"(?im)^\s*Deleted frequency:\s*([+-]?[\d.]+)\s+cm\^-1", instanton_report
@@ -300,7 +311,7 @@ def reconstruct(
         "printed_deleted_frequency_cm1": float(printed[1]) if printed else None,
         "positive_reactant_modes": int((eig > 0).sum()),
         "BN_times_N_atomic_units": bn,
-        "rotational_ratio": np.exp(rotation),
+        "rotational_ratio": exp_certified(rotation),
         "translational_ratio": 1.0,
         "log_Qvib_instanton_native": q_orbit,
         "log_Qvib_reactant": q_reactant,
@@ -316,7 +327,7 @@ def reconstruct(
             "additional_surface_requests": 0,
         },
         "ln_rate_per_s": log_rate,
-        "log10_rate_per_s": log_rate / np.log(10),
+        "log10_rate_per_s": log_rate / ln_certified(10.0),
     }
     if comparison_observations is not None:
         data = comparison_observations.read_bytes()
@@ -393,18 +404,23 @@ def reconstruct(
         )
     # Bound the final log rate by propagating the monotonic dependence on each printed factor.
     bounds = []
+    ln10 = ln_certified(10.0)
     for direction in (0, 1):
-        log_bound = (
-            np.log(kt / PLANCK)
-            + 0.5
-            * np.log(2 * np.pi * (bn_tab + (2 * direction - 1) * half_digit) * kelvin_au)
-            + np.log(intervals["rotational_ratio"][direction])
-            + np.log(intervals["translational_ratio"][direction])
-            + intervals["log_Qvib_instanton_native"][direction]
-            - intervals["log_Qvib_reactant"][1 - direction]
-            - intervals["action_over_hbar"][1 - direction]
+        log_bound = repro_sum(
+            [
+                ln_certified(kt / PLANCK),
+                0.5
+                * ln_certified(
+                    2 * np.pi * (bn_tab + (2 * direction - 1) * half_digit) * kelvin_au
+                ),
+                ln_certified(intervals["rotational_ratio"][direction]),
+                ln_certified(intervals["translational_ratio"][direction]),
+                intervals["log_Qvib_instanton_native"][direction],
+                -intervals["log_Qvib_reactant"][1 - direction],
+                -intervals["action_over_hbar"][1 - direction],
+            ]
         )
-        bounds.append(float(log_bound / np.log(10)))
+        bounds.append(float(log_bound / ln10))
     intervals["log10_rate_per_s"] = bounds
     raw["native_rounding"] = {
         k: {"lower": lo, "upper": hi, "within": bool(lo <= raw[k] <= hi)}

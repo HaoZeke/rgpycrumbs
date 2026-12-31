@@ -122,6 +122,73 @@ def log1mexp(a: float) -> float:
     return math.log1p(-math.exp(-value))
 
 
+def log1mexp_slice(xs: ArrayLike, *, out: np.ndarray | None = None) -> np.ndarray:
+    """Elementwise ``log1mexp`` preserving array shape."""
+    arr = np.asarray(xs, dtype=float)
+    flat = np.fromiter(map(log1mexp, arr.ravel()), dtype=float, count=arr.size).reshape(
+        arr.shape
+    )
+    if out is not None:
+        np.copyto(out, flat)
+        return out
+    return flat
+
+
+def exp_certified(x: float) -> float:
+    """Exponential ``exp(x)`` with IEEE 754 overflow and special values."""
+    with np.errstate(all="ignore"):
+        return float(np.exp(float(x)))
+
+
+def exp_certified_slice(xs: ArrayLike, *, out: np.ndarray | None = None) -> np.ndarray:
+    """Elementwise ``exp_certified`` preserving array shape."""
+    arr = np.asarray(xs, dtype=float)
+    with np.errstate(all="ignore"):
+        return np.exp(arr, out=out)
+
+
+def ln_certified(x: float) -> float:
+    """Natural logarithm ``ln(x)`` with IEEE 754 special values."""
+    with np.errstate(all="ignore"):
+        return float(np.log(float(x)))
+
+
+def ln_certified_slice(xs: ArrayLike, *, out: np.ndarray | None = None) -> np.ndarray:
+    """Elementwise ``ln_certified`` preserving array shape."""
+    arr = np.asarray(xs, dtype=float)
+    with np.errstate(all="ignore"):
+        return np.log(arr, out=out)
+
+
+def log10_certified(x: float) -> float:
+    """Base-10 logarithm ``log10(x)`` with IEEE 754 special values."""
+    with np.errstate(all="ignore"):
+        return float(np.log10(float(x)))
+
+
+def asin_certified(x: float) -> float:
+    """Arc sine ``asin(x)`` in radians with IEEE 754 special values."""
+    with np.errstate(all="ignore"):
+        return float(np.arcsin(float(x)))
+
+
+def sin_certified(x: float) -> float:
+    """Sine ``sin(x)`` in radians with IEEE 754 special values."""
+    with np.errstate(all="ignore"):
+        return float(np.sin(float(x)))
+
+
+def cos_certified(x: float) -> float:
+    """Cosine ``cos(x)`` in radians with IEEE 754 special values."""
+    with np.errstate(all="ignore"):
+        return float(np.cos(float(x)))
+
+
+def hypot_certified(x: float, y: float) -> float:
+    """``sqrt(x**2 + y**2)`` without intermediate overflow or underflow."""
+    return math.hypot(float(x), float(y))
+
+
 def angle_rad(x: ArrayLike, y: ArrayLike) -> float:
     """Angle between two vectors, accurate near zero and near pi.
 

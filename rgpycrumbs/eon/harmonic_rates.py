@@ -18,6 +18,7 @@ from pathlib import Path
 import click
 import numpy as np
 
+from rgpycrumbs._numerics import ln_certified
 from rgpycrumbs.kinetics import harmonic_log_rates, require_finite_columns
 
 
@@ -46,7 +47,7 @@ def main(reactant, saddle, reference, plot):
         transition["electronic_energy_eV"] - minimum["electronic_energy_eV"],
         temperatures,
     )
-    classical, quantum = np.asarray(rates) / np.log(10)
+    classical, quantum = np.asarray(rates) / ln_certified(10.0)
     table = np.column_stack(
         (
             temperatures,

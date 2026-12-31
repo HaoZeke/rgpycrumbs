@@ -1,5 +1,14 @@
 import numpy as np
 
+from rgpycrumbs._numerics import exp_certified, exp_certified_slice
+
+
+def _exp_any(arg):
+    if np.ndim(arg) == 0:
+        return exp_certified(float(arg))
+    return exp_certified_slice(arg)
+
+
 # Usage:
 # x = np.linspace(-1.5, 1.2, 400)
 # y = np.linspace(-0.2, 2.0, 400)
@@ -30,13 +39,11 @@ def muller_brown(x):
     x0 = [1, 0, -0.5, -1]
     y0 = [0, 0.5, 1.5, 1]
 
-    value = 0
+    value = 0.0
     for i in range(4):
-        value += A[i] * np.exp(
-            a[i] * (x[0] - x0[i]) ** 2
-            + b[i] * (x[0] - x0[i]) * (x[1] - y0[i])
-            + c[i] * (x[1] - y0[i]) ** 2
-        )
+        dx = x[0] - x0[i]
+        dy = x[1] - y0[i]
+        value = value + A[i] * _exp_any(a[i] * dx**2 + b[i] * dx * dy + c[i] * dy**2)
     return value
 
 
@@ -58,25 +65,12 @@ def muller_brown_gradient(x):
     x0 = [1, 0, -0.5, -1]
     y0 = [0, 0.5, 1.5, 1]
 
-    dfdx = 0
-    dfdy = 0
+    dfdx = 0.0
+    dfdy = 0.0
     for i in range(4):
-        dfdx += (
-            A[i]
-            * (2 * a[i] * (x[0] - x0[i]) + b[i] * (x[1] - y0[i]))
-            * np.exp(
-                a[i] * (x[0] - x0[i]) ** 2
-                + b[i] * (x[0] - x0[i]) * (x[1] - y0[i])
-                + c[i] * (x[1] - y0[i]) ** 2
-            )
-        )
-        dfdy += (
-            A[i]
-            * (b[i] * (x[0] - x0[i]) + 2 * c[i] * (x[1] - y0[i]))
-            * np.exp(
-                a[i] * (x[0] - x0[i]) ** 2
-                + b[i] * (x[0] - x0[i]) * (x[1] - y0[i])
-                + c[i] * (x[1] - y0[i]) ** 2
-            )
-        )
+        dx = x[0] - x0[i]
+        dy = x[1] - y0[i]
+        exp_term = A[i] * _exp_any(a[i] * dx**2 + b[i] * dx * dy + c[i] * dy**2)
+        dfdx = dfdx + (2 * a[i] * dx + b[i] * dy) * exp_term
+        dfdy = dfdy + (b[i] * dx + 2 * c[i] * dy) * exp_term
     return np.array([dfdx, dfdy])

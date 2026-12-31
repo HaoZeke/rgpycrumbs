@@ -20,6 +20,7 @@ from pathlib import Path
 import click
 import numpy as np
 
+from rgpycrumbs._numerics import ln_certified, log10_certified, repro_sum
 from rgpycrumbs.kinetics import harmonic_log_rates, require_finite_columns
 
 # 1 Å = 10⁻⁸ cm; log10 of the squared conversion is exact in decimal.
@@ -47,12 +48,14 @@ def log10_diffusivity_cm2_per_s(
         raise ValueError("path multiplicity must be positive and finite")
     if not np.isfinite(dimension) or dimension <= 0:
         raise ValueError("lattice dimension must be positive and finite")
-    log10_rate = np.asarray(log_rate_per_s, dtype=float) / np.log(10.0)
-    log10_geometric = (
-        np.log10(paths)
-        + 2.0 * np.log10(hop)
-        + _LOG10_ANGSTROM2_TO_CM2
-        - np.log10(2.0 * dimension)
+    log10_rate = np.asarray(log_rate_per_s, dtype=float) / ln_certified(10.0)
+    log10_geometric = repro_sum(
+        [
+            log10_certified(paths),
+            2.0 * log10_certified(hop),
+            _LOG10_ANGSTROM2_TO_CM2,
+            -log10_certified(2.0 * dimension),
+        ]
     )
     return log10_geometric + log10_rate
 
