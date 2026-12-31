@@ -1,3 +1,12 @@
+rgpycrumbs 1.21.0 (2026-12-31)
+==============================
+
+Changed
+-------
+
+- The package now requires ``rgsafemath`` 0.25.0 or newer and routes kinetics, instanton, and total-least-squares numerics through its certified kernels.
+
+
 rgpycrumbs 1.20.1 (2026-12-28)
 ==============================
 
