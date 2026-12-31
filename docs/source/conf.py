@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import re
@@ -81,6 +82,7 @@ html_theme = "shibuya"
 html_static_path = ["_static"]
 html_extra_path = [
     "404.html",
+    "_headers",
     "llms.txt",
     "../../llms-full.txt",
     "robots.txt",
@@ -395,8 +397,52 @@ def _add_viewer_services(app, exception):
         (Path(app.outdir) / source.name).write_text(page, encoding="utf-8")
 
 
+def _write_agent_skills(app, exception):
+    if exception is not None or app.builder.name != "html":
+        return
+    out_dir = Path(app.outdir)
+    base_url = (getattr(app.config, "html_baseurl", "") or "").rstrip("/")
+    skills = []
+    for name, rel_path, description in (
+        (
+            "rgpycrumbs-guide",
+            "llms.txt",
+            "Concise CLI reference, dispatcher architecture, and workflows for rgpycrumbs.",
+        ),
+        (
+            "rgpycrumbs-full-reference",
+            "llms-full.txt",
+            "Complete concatenated rgpycrumbs documentation manual in Markdown.",
+        ),
+    ):
+        file_path = out_dir / rel_path
+        if not file_path.is_file():
+            continue
+        digest = hashlib.sha256(file_path.read_bytes()).hexdigest()
+        skills.append(
+            {
+                "name": name,
+                "type": "guide",
+                "description": description,
+                "url": f"{base_url}/{rel_path}",
+                "digest": f"sha256:{digest}",
+            }
+        )
+    well_known = out_dir / ".well-known" / "agent-skills"
+    well_known.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+        "skills": skills,
+    }
+    (well_known / "index.json").write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+
 def setup(app):
     app.connect("build-finished", _add_viewer_services)
+    app.connect("build-finished", _write_agent_skills)
     app.connect("html-page-context", _link_org_chapter)
     app.connect("env-updated", _register_previews)
     app.connect("html-page-context", _preview_html)
