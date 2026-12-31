@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import re
@@ -81,6 +82,7 @@ html_theme = "shibuya"
 html_static_path = ["_static"]
 html_extra_path = [
     "404.html",
+    "_headers",
     "llms.txt",
     "../../llms-full.txt",
     "robots.txt",
@@ -395,8 +397,80 @@ def _add_viewer_services(app, exception):
         (Path(app.outdir) / source.name).write_text(page, encoding="utf-8")
 
 
+def _write_agent_skills(app, exception):
+    if exception is not None or app.builder.name != "html":
+        return
+    out_dir = Path(app.outdir)
+    base_url = (getattr(app.config, "html_baseurl", "") or "").rstrip("/")
+    skill_slug = "rgpycrumbs"
+    skill_desc = (
+        "Look up rgpycrumbs CLI reference, dispatcher architecture, "
+        "and scientific Python workflow utilities."
+    )
+    skill_md = "\n".join(
+        [
+            "---",
+            f"name: {skill_slug}",
+            f"description: {skill_desc}",
+            "version: 1.0.0",
+            "---",
+            "",
+            "# rgpycrumbs Guide",
+            "",
+            "Use this skill when invoking rgpycrumbs CLI commands, plotting helpers, or computational chemistry utilities.",
+            "",
+            "## Discovery endpoints",
+            "",
+            f"- Concise guide: `{base_url}/llms.txt`",
+            f"- Full manual: `{base_url}/llms-full.txt`",
+            f"- Security contact (RFC 9116): `{base_url}/.well-known/security.txt`",
+            f"- XML sitemap: `{base_url}/sitemap.xml`",
+            "",
+            "## Content negotiation",
+            "",
+            f"Request public pages on `{base_url}/` with `Accept: text/markdown` to receive Markdown with `x-markdown-tokens`, `Vary: Accept`, `Content-Signal`, and RFC 8288 `Link` headers.",
+            "",
+        ]
+    )
+    well_known = out_dir / ".well-known" / "agent-skills"
+    skill_dir = well_known / skill_slug
+    skill_dir.mkdir(parents=True, exist_ok=True)
+    skill_path = skill_dir / "SKILL.md"
+    skill_path.write_text(skill_md, encoding="utf-8")
+    digest = hashlib.sha256(skill_path.read_bytes()).hexdigest()
+    payload = {
+        "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+        "skills": [
+            {
+                "name": skill_slug,
+                "type": "skill-md",
+                "description": skill_desc,
+                "url": f"{base_url}/.well-known/agent-skills/{skill_slug}/SKILL.md",
+                "digest": f"sha256:{digest}",
+            }
+        ],
+    }
+    (well_known / "index.json").write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    (out_dir / ".well-known" / "security.txt").write_text(
+        "\n".join(
+            [
+                "Contact: mailto:rgoswami@ieee.org",
+                "Expires: 2027-12-31T23:59:59.000Z",
+                "Preferred-Languages: en",
+                f"Canonical: {base_url}/.well-known/security.txt",
+                "",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+
 def setup(app):
     app.connect("build-finished", _add_viewer_services)
+    app.connect("build-finished", _write_agent_skills)
     app.connect("html-page-context", _link_org_chapter)
     app.connect("env-updated", _register_previews)
     app.connect("html-page-context", _preview_html)
