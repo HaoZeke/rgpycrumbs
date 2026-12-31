@@ -175,6 +175,9 @@ export async function onRequest(context) {
     if (!headers.has("No-Vary-Search")) {
       headers.set("No-Vary-Search", "params");
     }
+    if (!headers.has("Cross-Origin-Resource-Policy")) {
+      headers.set("Cross-Origin-Resource-Policy", "same-origin");
+    }
     return new Response(response.body, {
       status: response.status,
       statusText: response.statusText,
