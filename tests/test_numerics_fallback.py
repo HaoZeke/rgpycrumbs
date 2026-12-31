@@ -257,8 +257,8 @@ def test_special_values_and_shapes_agree(name, arguments):
     ("name", "arguments", "message"),
     [
         ("blue_norm2_rows", [1.0], "component axis"),
-        ("dot2", [[1.0], [1.0, 2.0]], "identical lengths"),
-        ("angle_rad", [[1.0], [1.0, 2.0]], "identical lengths"),
+        ("dot2", [[1.0], [1.0, 2.0]], "same number of elements"),
+        ("angle_rad", [[1.0], [1.0, 2.0]], "same number of elements"),
     ],
 )
 def test_unusable_shapes_are_rejected(kernels, name, arguments, message):

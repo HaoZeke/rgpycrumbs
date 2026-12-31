@@ -59,7 +59,9 @@ def repro_sum(xs: ArrayLike) -> float:
 def _paired(x: ArrayLike, y: ArrayLike) -> tuple[np.ndarray, np.ndarray]:
     a, b = (np.asarray(v, dtype=float).ravel() for v in (x, y))
     if a.size != b.size:
-        raise ValueError("x and y must have identical lengths")
+        raise ValueError(
+            f"x and y must have the same number of elements, got {a.size} and {b.size}"
+        )
     return a, b
 
 
