@@ -5,7 +5,7 @@
 
 * Problem
 
-You want to run tests and check coverage across all optional dependency sets.
+Run tests and check coverage across all optional dependency sets.
 
 * Quick Start
 

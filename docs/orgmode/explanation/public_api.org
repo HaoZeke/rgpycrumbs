@@ -21,7 +21,7 @@ from rgpycrumbs.api import (
 | Symbol | Role |
 |--------+------|
 | ~load_config~ | Merge ~/~/.config/rgpkgs/~ + project ~rgpkgs.toml~ |
-| ~load_pypi_pins~ | Parse uv.lock / pylock / CycloneDX → pin map |
+| ~load_pypi_pins~ | Parse uv.lock / pylock / CycloneDX -> pin map |
 | ~apply_pin_to_spec~ | Apply pin map to a pip requirement string |
 | ~pins_from_env~ | Read ~RGPKGS_LOCK_PINS~ (set by CLI dispatch) |
 | ~ensure_import~ | On-demand optional import (+ AUTO_DEPS) |
@@ -35,7 +35,7 @@ CLI debug: ~rgpycrumbs config show~
 
 Bare install; extras transitional. Prefer ~chemparseplot.api~ for new consumers.
 
-** Representative library path: parse → typed result
+** Representative library path: parse to typed result
 
 #+BEGIN_SRC python
 from chemparseplot.api import extract_orca_geomscan_energy
@@ -50,8 +50,8 @@ Also re-exported:
 
 | Symbol | Role |
 |--------+------|
-| ~extract_orca_geomscan_energy~ | ORCA geomscan surface → ~(Q_ bohr, Q_ hartree)~ |
-| ~convert_energy_magnitude~ | eV ↔ kcal/mol ↔ kJ/mol |
+| ~extract_orca_geomscan_energy~ | ORCA geomscan surface -> ~(Q_ bohr, Q_ hartree)~ |
+| ~convert_energy_magnitude~ | eV, kcal/mol, and kJ/mol |
 | ~normalize_energy_unit~ | Alias normalization |
 | ~suite_pins~ | Shared rgpkgs package pins via hub |
 

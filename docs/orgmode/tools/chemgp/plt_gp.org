@@ -12,7 +12,7 @@
 
 ~rgpycrumbs chemgp plot-gp~ draws figures from ChemGP output in HDF5 files, through ~chemparseplot~.
 ChemGP is the Rust crate ~chemgp-core~, and its examples write these files.
-Choose the subcommand by the quantity you want to inspect.
+Choose the subcommand by the quantity to inspect.
 
 | Subcommand | Figure |
 |------------+--------|

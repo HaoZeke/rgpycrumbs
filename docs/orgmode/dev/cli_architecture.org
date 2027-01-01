@@ -38,6 +38,6 @@ def dispatch(cmd: str, args: list[str]):
 
 * Related
 
-- [[file:pep723_scripts.org][PEP 723 Scripts]] -- inline dependency metadata format
-- [[file:lazy_imports.org][Lazy Import Pattern]] -- runtime dependency resolution
-- [[file:modular_design.org][Modular Design]] -- package separation rationale
+- [[file:pep723_scripts.org][PEP 723 Scripts]]: inline dependency metadata format
+- [[file:lazy_imports.org][Lazy Import Pattern]]: runtime dependency resolution
+- [[file:modular_design.org][Modular Design]]: package separation rationale

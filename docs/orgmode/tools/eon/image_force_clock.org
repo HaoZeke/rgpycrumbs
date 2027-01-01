@@ -26,7 +26,7 @@ CSV
 rgpycrumbs eon image-force-clock parabola.csv --target-energy 0
 #+end_src
 
-Both choices of tangent point along the positive x axis. Each
+Both choices of tangent point along the positive x direction. Each
 ~half_period~ should be about 2.22144147 in the chosen time units.
 The factor of two under the square root comes from the kinetic energy.
 

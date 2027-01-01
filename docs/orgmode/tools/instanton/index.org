@@ -37,7 +37,7 @@ The command prints one JSON object. With ħ = 1, the action of an orbit x(τ) wi
 | ~reconstruction_error_bohr~ | Bohr | Largest distance between a node and the cosine series |
 | ~beta_hartree_inverse~, ~cosines~, ~orbit_nodes~, ~reference_ev~ | as named | Settings of the calculation |
 
-The residual is zero for a stationary orbit. The command refuses an orbit whose reconstruction error exceeds 10⁻⁸ Bohr, because its nodes then do not belong to a series with the given number of cosines.
+The residual is zero for a stationary orbit. The command refuses an orbit whose reconstruction error exceeds 10⁻⁸ Bohr; its nodes then do not belong to a series with the given number of cosines.
 
 For an orbit file the report also has these keys:
 

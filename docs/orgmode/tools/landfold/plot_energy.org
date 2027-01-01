@@ -3,10 +3,10 @@
 
 * Where does the barrier sit?
 
-Place the 22 structures of the Diels–Alder path by their root mean
+Place the 22 structures of the Diels-Alder path by their root mean
 square distances (RMSDs) from the reactant and product. Rotate
 the plane so that progress from one endpoint to the other runs
-from left to right. The vertical axis measures departure from that line.
+from left to right. The vertical coordinate measures departure from that line.
 
 #+begin_export rst
 .. figure:: /_figures/rgpycrumbs/gallery/energy.png

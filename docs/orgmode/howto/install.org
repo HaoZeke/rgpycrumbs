@@ -66,9 +66,9 @@ Set =RGPKGS_LOCK= or =RGPYCRUMBS_SBOM= to reuse a file across commands.
 
 Formats (auto-detected):
 
-- ~uv.lock~ — native uv lock
-- ~pylock.toml~ / ~pylock.*.toml~ — PEP 751 (e.g. ~uv export --format pylock.toml~)
-- CycloneDX JSON — e.g. eb-stack ~--sbom-out~, ~uv export --format cyclonedx1.5~
+- ~uv.lock~: native uv lock
+- ~pylock.toml~ / ~pylock.*.toml~: PEP 751 (e.g. ~uv export --format pylock.toml~)
+- CycloneDX JSON: e.g. eb-stack ~--sbom-out~, ~uv export --format cyclonedx1.5~
 
 For each isolated run the dispatcher copies the script and writes the pins to
 ~[tool.uv].constraint-dependencies~ in its PEP 723 header. This constrains
@@ -93,14 +93,14 @@ cp docs/examples/rgpkgs.config.toml ./rgpkgs.toml
 | ~[pins]~ | default ~lock~ path (uv.lock / pylock / CDX) |
 | ~[pins.packages]~ | explicit ~name = "version"~ overrides |
 
-Precedence: CLI ~--lock~ → env ~RGPKGS_LOCK~ → project TOML →
+Precedence: CLI ~--lock~ > env ~RGPKGS_LOCK~ > project TOML >
 ~/.config/rgpkgs/config.toml~. Optional ~RGPKGS_CONFIG~ merges last among
 files.
 
 ** Optional Dependencies
 
 There are *no runtime feature extras*. Scientific backends (jax, scipy, ase,
-chemparseplot, …) resolve on demand:
+chemparseplot, and others) resolve on demand:
 
 #+begin_src bash
 export RGPYCRUMBS_AUTO_DEPS=1

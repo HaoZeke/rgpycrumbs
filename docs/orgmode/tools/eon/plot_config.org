@@ -90,7 +90,7 @@ runs.
 1. Built-in shared defaults
 2. Built-in per-command defaults (~neb~ / ~min~ / ~saddle~)
 3. File layers: top-level keys and ~[shared]~, then ~[neb]~ / ~[min]~ / ~[saddle]~
-4. Explicit CLI flags (Click parameter source ≠ default) win last
+4. Explicit CLI flags (Click parameter source != default) win last
 
 ** Example
 
@@ -148,7 +148,7 @@ rgpycrumbs eon plt-min --config plot.toml
 When ~auto_thin~ is true, chemparseplot subsamples the GP *training* cloud
 (first/last + evenly spaced intermediates) while the path scatter and viewport
 still use the full trajectory. This avoids non-finite GradientIMQ grids on
-dense force-eval movies without silently changing default behaviour.
+dense force-eval movies without changing default behaviour.
 
 These settings populate ~SurfaceFitConfig~ in chemparseplot.
 

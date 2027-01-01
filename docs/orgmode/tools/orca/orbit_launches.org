@@ -1,11 +1,11 @@
 #+title: Physical ORCA launches along an instanton orbit
 
-A native eOn run with persistent caching records every requested ring
-gradient in its readcon orbit and every ORCA subprocess in its launch
+A native eOn run with a persistent cache records every gradient requested along
+the ring in its readcon orbit and every ORCA subprocess in its launch
 directory. To determine how many of those requests reached ORCA, provide
-the optimized image band, the full orbit, the native job ledger and a tar
-archive of the launches. Each archive directory must preserve its original
-input timestamp and contain =input.inp= and =launch.json=.
+the optimized band of images, the full orbit, the native ledger for the job and a tar
+archive of the launches. Each directory in the archive must preserve the original
+timestamp of its input and contain =input.inp= and =launch.json=.
 
 #+begin_src shell
 rgpycrumbs orca orbit-launches lineb.con lineb-orbit.con native.json \
@@ -13,17 +13,18 @@ rgpycrumbs orca orbit-launches lineb.con lineb-orbit.con native.json \
 #+end_src
 
 The audit checks species order, one normally terminated SCF and EnGrad per
-launch, and the complete central Cartesian displacement stencil for the
-image Hessians. The ORCA input coordinates identify each launch within
-their printed decimal precision. The audit walks every saved bead in order because fixed-decimal readcon
-coordinates can round distinct callback inputs to the same value. The
-reported distinct count describes the coordinates read from the file. Each physical launch is assigned to the
-path, Hessian, central ring or output part of the job.
+launch, and the complete central stencil of Cartesian displacements for the
+image Hessians. The coordinates in each ORCA input identify each launch within
+their printed decimal precision. The audit walks every saved bead in order because
+coordinates in readcon use fixed decimals and can round distinct callback inputs
+to the same value. The reported distinct count describes the coordinates read from
+the file. Each physical launch is assigned to the path, Hessian, central ring or
+output part of the job.
 
-For a rate job seeded from a path-only cache, pass the path-only ORCA
-archive with =--inherited-launches=. Its input decks can account for a
+For a rate job seeded from a path-only cache, pass the ORCA archive from the
+path-only run with =--inherited-launches=. Its input decks can account for a
 ring geometry served from the inherited cache. The report records its
-checksum and counts the rate job's physical launches separately.
+checksum and counts the physical launches of the rate job separately.
 
 The separate reflection estimate holds every outward bead and both turns
 fixed and uses the corresponding outward coordinates exactly on the

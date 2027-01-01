@@ -19,8 +19,7 @@ ones that apply to the calculation and its analysis.
 
 - For a path drawn in terms of its distances from both endpoints, cite
   R. Goswami, [[https://doi.org/10.1016/j.mex.2026.103851][Two-Dimensional RMSD Projections for Reaction Path Visualization and Validation]] (/MethodsX/, 2026).
-  The rotation separates reaction progress from departure along the
-  perpendicular axis.
+  The rotation separates reaction progress from lateral departure.
 - For a climbing image refined with Hessian information, cite
   R. Goswami and coauthors, [[https://doi.org/10.3389/fchem.2026.1807063][Enhanced Climbing Image Nudged Elastic Band Method with Hessian Eigenmode Alignment]] (/Frontiers in Chemistry/, 2026).
   Parsing the output of an ordinary band alone does not imply this refinement.

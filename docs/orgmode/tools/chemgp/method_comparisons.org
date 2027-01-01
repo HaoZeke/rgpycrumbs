@@ -101,7 +101,7 @@ Each structure also retains an SVG for vector reuse.
 
 Set ~renderer = "vector"~ under =[reactions]= to draw the bonding rows with
 =chemparseplot.plot.reaction.plot_bonding_atlas= instead. Every state of a
-row then shares one scale in points per angstrom, atom labels keep their
+row then shares one scale in points per Å, atom labels keep their
 point size at any figure width, and =reaction_geometries.pdf= holds no raster
 structure. The density figure still uses =xyzrender=. The vector renderer
 draws atlas rows only. ~alignment = "mass"~ fits the states of a reaction

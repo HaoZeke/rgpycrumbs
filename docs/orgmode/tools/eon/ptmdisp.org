@@ -43,7 +43,7 @@ The command takes those files as periodic along all three directions.
 ** A vacancy and an interstitial in copper
 
 Build a periodic cell of 256 atoms. Move atom 84 to the opposite side
-of the cell and split site 252 into two positions along the x axis.
+of the cell and split site 252 into two positions along the x direction.
 The extended XYZ file keeps the cell and its periodic directions.
 
 #+begin_src python
@@ -89,4 +89,4 @@ Rendering the PNG requires a graphics context for OVITO. Omit
 without a display.
 
 ** API Reference
-For developer details and source code see @@rst::mod:`rgpycrumbs.eon.ptmdisp`@@.
+For developer details and source, see @@rst::mod:`rgpycrumbs.eon.ptmdisp`@@.
