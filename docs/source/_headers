@@ -1,4 +1,6 @@
 /*
+  Content-Signal: ai-train=yes, search=yes, ai-input=yes
+  No-Vary-Search: params
   Vary: Accept
   Link: </llms.txt>; rel="alternate"; type="text/markdown", </llms-full.txt>; rel="alternate"; type="text/markdown", </.well-known/agent-skills/index.json>; rel="service-doc"; type="application/json", </sitemap.xml>; rel="sitemap"; type="application/xml"
 

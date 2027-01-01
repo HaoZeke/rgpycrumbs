@@ -83,6 +83,7 @@ html_static_path = ["_static"]
 html_extra_path = [
     "404.html",
     "_headers",
+    "_routes.json",
     "llms.txt",
     "../../llms-full.txt",
     "robots.txt",
