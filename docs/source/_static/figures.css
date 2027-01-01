@@ -1,18 +1,4 @@
-/* System fonts cover offline reading and the characters outside the Latin face. */
-@font-face {
-    font-family: "Atkinson Hyperlegible Next";
-    font-style: normal;
-    font-weight: 200 800;
-    font-display: swap;
-    src: url("https://cdn.jsdelivr.net/fontsource/fonts/atkinson-hyperlegible-next:vf@5.3.1/latin-wght-normal.woff2") format("woff2");
-}
-@font-face {
-    font-family: "Atkinson Hyperlegible Next";
-    font-style: italic;
-    font-weight: 200 800;
-    font-display: swap;
-    src: url("https://cdn.jsdelivr.net/fontsource/fonts/atkinson-hyperlegible-next:vf@5.3.1/latin-wght-italic.woff2") format("woff2");
-}
+/* Typography is self-hosted via _static/fonts/fonts.css. */
 html:root {
     --sy-f-sys: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui;
     --sy-f-text: var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
