@@ -41,7 +41,7 @@ Installing the library alone does not put the example scripts there.
 #+end_export
 
 For a path from an actual calculation, follow the
-@@rst::doc:`Diels–Alder example <tutorials/first-project>`@@.
+@@rst::doc:`Diels-Alder example <tutorials/first-project>`@@.
 The sections below cover installation, fitting surfaces and plotting jobs.
 
 #+begin_export rst

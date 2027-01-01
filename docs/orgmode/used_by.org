@@ -15,23 +15,23 @@ The following projects use ~rgpycrumbs~ as a dependency or tool.
 
 * Research Software
 
-- [[https://github.com/TheochemUI/eOn][eOn]] :: Long-timescale molecular dynamics code. Documentation references
-  ~rgpycrumbs~ as the companion diagnostic and visualization suite
+- [[https://github.com/TheochemUI/eOn][eOn]] :: Code for long-timescale molecular dynamics. Documentation references
+  ~rgpycrumbs~ as the companion suite for diagnostics and visualization
   ([[https://eon.theochemui.org/][docs]]).
 
 * Reproducibility Packages
 
-- [[https://github.com/HaoZeke/nebmmf_repro][nebmmf_repro]] :: Reproduction package for NEB machine-learned force field
-  work. Uses ~rgpycrumbs~ CLI for NEB plotting and the alignment API.
-- [[https://github.com/HaoZeke/nebviz_repro][nebviz_repro]] :: Reproduction package for 2D NEB visualization methods. Imports
+- [[https://github.com/HaoZeke/nebmmf_repro][nebmmf_repro]] :: Reproduction package for work on NEB with machine-learned
+  force fields. Uses the ~rgpycrumbs~ CLI for plotting NEB paths and the alignment API.
+- [[https://github.com/HaoZeke/nebviz_repro][nebviz_repro]] :: Reproduction package for 2D visualization of NEB paths. Imports
   ~rgpycrumbs.eon.helpers~ and runs the CLI for 2D landscape plots.
 - [[https://github.com/TheochemUI/otgpd_repro][otgpd_repro]] :: Reproduction package for on-the-fly GP dimer searches. Imports
-  ~rgpycrumbs._aux~, runs CLI for GP trajectory analysis and fragment detection.
-- [[https://github.com/TheochemUI/gpr_sella_repro][gpr_sella_repro]] :: Reproduction package for GP-accelerated Sella saddle point
-  searches (ChemPhysChem, doi: [[https://doi.org/10.1002/cphc.202500730][10.1002/cphc.202500730]]). Uses ~rgpycrumbs~ for
+  ~rgpycrumbs._aux~ and runs the CLI to analyze GP trajectories and detect fragments.
+- [[https://github.com/TheochemUI/gpr_sella_repro][gpr_sella_repro]] :: Reproduction package for Sella saddle-point searches
+  accelerated with GPs (ChemPhysChem, doi: [[https://doi.org/10.1002/cphc.202500730][10.1002/cphc.202500730]]). Uses ~rgpycrumbs~ for
   auxiliary helpers, parsers, and structure analysis.
-- [[https://github.com/HaoZeke/brms_idrot_repro][brms_idrot_repro]] :: Bayesian reaction mechanism studies reproduction package.
-  Uses both ~rgpycrumbs~ and ~chemparseplot~ for parsing and analysis.
+- [[https://github.com/HaoZeke/brms_idrot_repro][brms_idrot_repro]] :: Reproduction package for Bayesian studies of reaction
+  mechanisms. Uses both ~rgpycrumbs~ and ~chemparseplot~ for parsing and analysis.
 
 * External Projects
 
@@ -39,7 +39,7 @@ The following projects use ~rgpycrumbs~ as a dependency or tool.
   The [[https://atomistic-cookbook.org/examples/eon-pet-neb/eon-pet-neb.html][eOn PET-NEB example]] imports ~rgpycrumbs.eon.helpers~ and
   ~rgpycrumbs.run.jupyter~.
 - [[https://github.com/metatensor/ecosystem-article][metatensor ecosystem-article]] (metatensor) :: Metatensor ecosystem paper. Uses
-  ~rgpycrumbs~ for eOn NEB plotting and PLUMED FES reconstruction workflows.
+  ~rgpycrumbs~ for plotting eOn NEB paths and reconstructing PLUMED free-energy surfaces.
 
 * Academic Work
 

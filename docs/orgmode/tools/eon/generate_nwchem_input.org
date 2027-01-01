@@ -19,5 +19,5 @@ rgpycrumbs eon generate-nwchem-input --pos-file pos.con --config config.ini --ou
 #+end_src
 
 ** API Reference
-For developer details and source code see
+For developer details and source, see
 @@rst::mod:`rgpycrumbs.eon.generate_nwchem_input`@@.

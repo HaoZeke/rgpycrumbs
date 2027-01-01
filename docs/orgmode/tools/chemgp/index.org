@@ -38,7 +38,7 @@ uv run --script rgpycrumbs/chemgp/lj_band.py \
     inputs/reactant.con inputs/product.con --output pentamer
 #+end_src
 
-The =standard= and =gp= directories contain the stamped path in
+The =standard= and =gp= directories contain the recorded path in
 =band.con.corpus= and the recorded calls in =obs-archive=. Draw the
 comparison and inspect the fit for the second path.
 
@@ -55,7 +55,7 @@ uv run --script rgpycrumbs/eon/plt_neb.py \
 Open =comparison/solvers.pdf= to see the counts alongside the profiles.
 In =gp-atlas/index.html= switch from the plan to the height view and
 follow the measured energies over the fitted plane. The
-[[file:../../tutorials/neb-corpus.org][five-site walkthrough]] explains the axes and variance contours.
+[[file:../../tutorials/neb-corpus.org][five-site walkthrough]] explains the coordinates and variance contours.
 
 #+BEGIN_EXPORT rst
 .. toctree::

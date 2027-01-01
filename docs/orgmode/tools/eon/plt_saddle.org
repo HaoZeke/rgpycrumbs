@@ -24,7 +24,7 @@ Same pipeline as the CLI. Heavy deps stage via ~ensure_import~ when
 
 * Method
 
-Uses the same gradient-enhanced surface interpolation as NEB landscapes, but with different reference structures and axis labels. The (s, d) projection maps into optimization progress (s) and lateral deviation (d), where s represents how far along the path from initial to saddle, and d represents wasted sideways motion.
+Uses the same gradient-enhanced surface interpolation as NEB landscapes, but with different reference structures and coordinate labels. The (s, d) projection maps into optimization progress (s) and lateral deviation (d), where s represents how far along the path from initial to saddle, and d represents wasted sideways motion.
 
 Requires eOn output with ~write_movies=true~ and a ~climb~ concatenated movie.
 Metadata-rich full CON movies are treated as the canonical structured source;
@@ -94,7 +94,7 @@ rgpycrumbs eon plt-saddle --job-dir results/ --plot-type landscape --ref-product
 
 ** Structure Rendering
 
-Landscape plots can render the endpoint strip below the axes:
+Landscape plots can render the endpoint strip below the figure:
 
 #+BEGIN_SRC shell
 rgpycrumbs eon plt-saddle \

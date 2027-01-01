@@ -42,7 +42,7 @@
    rgpycrumbs surrogate plt-history rec_old/baker/25_hcnh2 \
        --against rec_new/baker/25_hcnh2 -o figs/hcnh2-regression
    #+END_SRC
-   ~-comparison~ puts the true force of both runs on shared axes and stacks
+   ~-comparison~ puts the true force of both runs on shared scales and stacks
    their oracle calls by phase (endpoints, initial band, outer loop,
    transition, dimer).
 
@@ -123,8 +123,8 @@
    ~plt-band --panel landscape~ draws the same progress/deviation landscape as
    ~rgpycrumbs eon plt-neb~, through the same chemparseplot functions
    (~plot_landscape_surface~, ~plot_landscape_path_overlay~,
-   ~mark_saddle_point~): axes are the reaction progress s and the orthogonal
-   deviation d (RMSD, angstrom) of the straight reactant-to-product line, the
+   ~mark_saddle_point~): the coordinates are reaction progress s and orthogonal
+   deviation d (RMSD, Å) of the straight reactant-to-product line, the
    energy colour scale is the theme landscape map. The legend names every mark:
    - the GP energy surface and its dashed relative-variance contours, fitted
      to the oracle evaluations (energy and the in-plane part of the true
@@ -174,7 +174,7 @@
    ~--landscape-window square~ (default) is the equal-metric square window of
    ~plt-neb~. ~fit~ crops it to the part of the surface that is not faded plus
    every oracle evaluation, the final path and the saddle, with a small margin,
-   and keeps the same angstrom scale on both axes: the map becomes a rectangle,
+   and keeps the same Å scale horizontally and vertically: the map becomes a rectangle,
    and the figure with its strip and legend gets shorter.
    ~--landscape-xlim MIN MAX~ and ~--landscape-ylim MIN MAX~ set the window
    explicitly. The legend wraps into two columns whatever ~--legend-fontsize~ is.

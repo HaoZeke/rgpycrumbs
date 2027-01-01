@@ -94,7 +94,7 @@ rgpycrumbs chemgp plot-gp batch -c config.toml -j 2
 ** "Surface prediction produced no finite values for contourf" (plt-min / plt-neb)
 
 *Cause:* Gradient surface models (especially ~grad_imq~) can return a non-finite
-grid when the observation cloud is very dense (e.g. eOn ~write_movies~ dumps
+grid when the observation cloud is dense (e.g. eOn ~write_movies~ dumps
 every force evaluation during LBFGS).
 
 *Solution:* Prefer TOML, not new CLI flags:

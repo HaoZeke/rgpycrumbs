@@ -21,7 +21,7 @@ The ~plot-gp~ subcommands each read specific groups and attributes from this lay
 
 *** ~grids~
 
-Each grid is a 2D ~float64~ dataset. Attributes store axis info:
+Each grid is a 2D ~float64~ dataset. Attributes store coordinate limits and sizes:
 
 - ~x_range~ :: ~[x_min, x_max]~ (float64[2])
 - ~y_range~ :: ~[y_min, y_max]~ (float64[2])

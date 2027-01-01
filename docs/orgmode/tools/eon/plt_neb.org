@@ -34,7 +34,7 @@ the orientation of the cluster and the energy of 0.623 eV stay fixed.
 * Landscape coordinates
 
 Each image becomes a point at its root mean square deviation (RMSD) from the reactant and from the product.
-For stamped bands readcon-ops uses atom IDs. Choose ~--alignment ira~ to search for permutations with Iterative Rotations and Assignments (IRA).
+For recorded bands readcon-ops uses atom IDs. Choose ~--alignment ira~ to search for permutations with Iterative Rotations and Assignments (IRA).
 By default, ~plt-neb~ rotates this plane into a progress coordinate /s/ from reactant to product and a distance /d/ from the line between them.
 The method follows R. Goswami, "Two-dimensional RMSD projections for reaction path visualization and validation", /MethodsX/ (2026), [[https://doi.org/10.1016/j.mex.2026.103851][doi:10.1016/j.mex.2026.103851]].
 
@@ -44,9 +44,9 @@ The =grad_= types, such as =grad_matern= and =grad_imq=, fit a Gaussian process 
 
 * Which bond is shorter at the barrier?
 
-Take the Diels–Alder reaction. The two new C–C bonds are nearly
+Take the Diels-Alder reaction. The two new C-C bonds are nearly
 the same length in the product. At the highest image on the band,
-C2–C6 is 0.60 Å shorter than C1–C5. Select image 14 in the map
+C2-C6 is 0.60 Å shorter than C1-C5. Select image 14 in the map
 and turn the molecule to see where the carbons sit.
 
 #+begin_export rst

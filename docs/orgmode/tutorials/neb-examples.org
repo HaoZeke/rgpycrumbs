@@ -20,9 +20,9 @@ Select a figure to open the PDF.
 
 [[https://rgpycrumbs.rgoswami.me/cycloaddition.html][Inspect image 12]] · [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/c455351b1a0e42cc9cf0674a5226416b7066dbf7/methods/cycloaddition-height.pdf][Energy relief]]
 
-The axes measure the root mean square distances to two common
-endpoints. A small separation in the plane can hide differences
-in coordinates that the projection discards. Compare the geometry
+The two coordinates measure root mean square distances to common
+endpoints. Points close in the plane can still differ along
+coordinates that the projection discards. Compare the geometry
 of image 12 with the reference in the strip.
 
 ** Bicyclobutane ring opening
@@ -38,7 +38,7 @@ of image 12 with the reference in the strip.
 [[https://rgpycrumbs.rgoswami.me/bicyclobutane.html][Turn the molecule at image 8]] · [[https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/c455351b1a0e42cc9cf0674a5226416b7066dbf7/methods/bicyclobutane.pdf][Endpoint map]]
 
 The height view rotates the plane so that the endpoints lie
-on the horizontal axis. Both the star and the diamond lie about
+on the horizontal line. Both the star and the diamond lie about
 0.29 Å above that line. Their positions along it differ by 0.091 Å.
 
 ** Grignard addition

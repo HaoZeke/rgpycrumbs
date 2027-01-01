@@ -49,7 +49,7 @@ uvx --from 'rgpycrumbs==1.18.2' rgpycrumbs landfold plot-fes --input out/fes.csv
 
 Open =occupancy.png=. The report gives the method as =imq=. Why did
 we request =grad_imq= and get =imq=? Some occupied cells lack a
-neighbour along one axis. We cannot estimate both slopes there. The
+neighbour along one grid direction. We cannot estimate both slopes there. The
 fit uses just the values, keeping the isolated cells in the sample.
 
 Across the 1,208 occupied cells the mean absolute residual is 0.0654
@@ -82,7 +82,7 @@ cluster reaches first, compare [[https://landfold.rgoswami.me/getting-started.ht
 - The default fit samples up to 300 cells by farthest-point selection.
   Use ~--no-auto-thin~ to retain every cell. The markers, colour scale
   and residuals include the full set of retained observations.
-- The default ~grad_imq~ uses finite differences along each axis.
+- The default ~grad_imq~ uses finite differences along each grid direction.
   Where a grid has isolated cells with no usable neighbours, the
   plot falls back to a fit using values alone.
 

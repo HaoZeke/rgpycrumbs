@@ -86,7 +86,7 @@ The =--plot-structures endpoints= option draws the reactant and the saddle point
 
 The first five steps stay within 0.013 Å of /d/ = 0 as the torsion closes.
 Frames 6 to 25 then wander near the saddle point, up to 0.095 Å off the line, and the last 13 frames differ from the saddle point by an RMSD of at most 0.020 Å.
-The map hides part of this wandering.
+The projection collapses part of this wandering.
 Frames 7 and 17 lie 0.047 Å apart on it, yet frame 17 sits 0.835 eV higher, with C-H bonds of 1.175 Å against 1.104 Å in frame 7.
 
 The background is a fitted surface, by default a Gaussian process (GP) with a gradient-enhanced Matérn kernel.

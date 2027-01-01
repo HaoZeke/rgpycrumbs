@@ -78,5 +78,5 @@ Apply the same pattern for pyvista, ovito, and any other optional dep.
 
 * Related
 
-- [[file:../contributing/test_requirements.org][Test Requirements]] -- environment setup details
-- [[file:lazy_imports.org][Lazy Import Pattern]] -- why tests need separate environments
+- [[file:../contributing/test_requirements.org][Test Requirements]]: environment setup details
+- [[file:lazy_imports.org][Lazy Import Pattern]]: why tests need separate environments

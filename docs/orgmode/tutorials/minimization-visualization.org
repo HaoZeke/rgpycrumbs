@@ -27,7 +27,7 @@ The start structure is the saddle point of the @@rst::doc:`saddle search tutoria
 The header line of each frame in =minimization.con= records the energy, the step size and the convergence value of that iteration.
 
 eOn 2.16 writes the frames to =minimization.con=.
-With the default =--prefix minimization=, ~plt-min~ reads the frames from that file, but it also takes the first frame as the final structure, because it looks for =<prefix>.con= before =min.con=.
+With the default =--prefix minimization=, ~plt-min~ reads the frames from that file, but it also takes the first frame as the final structure; it looks for =<prefix>.con= before =min.con=.
 The commands below pass =--prefix minimization.con=, which names the same file, so the final structure comes from =min.con=.
 The =--label ethane= option sets the name in the landscape title.
 
@@ -85,7 +85,7 @@ In this projection the path stays within 0.005 Å of /d/ = 0.
 A nearly straight line here need not mean that the atoms moved in straight lines.
 The frames bunch up along /s/, with gaps at the large steps of iterations 3, 6 and 14.
 
-The entire run spans about 0.107 eV. What would a valley deeper than that, off the path, tell us? Very little. We have no measurements there.
+The entire run spans about 0.107 eV. What would a valley deeper than that, off the path, tell us? Almost nothing. We have no measurements there.
 With =--surface-type idw= each observed energy contributes to the colour in proportion to the inverse square of its distance from that pixel. At a sampled position the value is the mean of the observations there. This keeps the background within the observed energy range.
 The default =grad_matern= uses slope information too. With nearly coincident projections, small displacements can give steep slopes and the fit can overshoot. Inverse distance weighting gives no estimate of the variance.
 The coloured points show measured energies on the same scale as the fitted background.

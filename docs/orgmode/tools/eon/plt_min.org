@@ -156,7 +156,7 @@ Keys may appear under ~[shared]~ or override under ~[min]~ / ~[neb]~.
 
 ** Structure Rendering
 
-Landscape plots can render the initial and final structures as a strip below the axes:
+Landscape plots can render the initial and final structures as a strip below the figure:
 
 #+BEGIN_SRC shell
 rgpycrumbs eon plt-min \
