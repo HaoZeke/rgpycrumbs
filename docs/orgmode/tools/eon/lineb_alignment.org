@@ -2,8 +2,8 @@
 
 A molecular line-integral calculation compares Cartesian image chords in
 mass-weighted coordinates. This command measures how the rigid alignment
-of those images changes the perpendicular action drive. Supply one or
-more complete consecutive optimizer bands as JSONL. Each row contains
+of those images changes the perpendicular action drive. Supply consecutive
+complete optimizer bands (one or more) as JSONL. Each row contains
 =request=, =positions_angstrom=, =energy_eV= and
 =gradient_eV_per_angstrom=. The coordinate and gradient arrays use the
 same atom order as the atomic masses on the command line.

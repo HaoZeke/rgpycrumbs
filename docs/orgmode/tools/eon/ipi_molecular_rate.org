@@ -87,13 +87,13 @@ read. Reconstruction requires zero new potential evaluations.
 
 The full ring consists of the stored ordered half followed by its
 reverse. The frequency file uses the i-PI 3.3.1 writer convention of
-3×10¹⁰ Hz per cm⁻¹. Within the nonrigid spectrum the unstable mode is
+3e10 Hz per cm⁻¹. Within the nonrigid spectrum the unstable mode is
 retained, and the next ordered mode supplies the imaginary-time
 translation. That projected phase frequency may be positive, negative or
 zero. Its signed value is checked against the native printed deletion.
 The remaining internal spectrum must contain one negative mode. The
 frequency file begins with six rigid zeros. The native temperature
-unit is 3.1668152×10⁻⁶ hartree per kelvin. The reported rates retain the
+unit is 3.1668152e-6 hartree per kelvin. The reported rates retain the
 SI Boltzmann and Planck constants for the conversion to inverse seconds.
 
 Each =native_rounding= entry gives the numerical interval allowed by the
@@ -136,7 +136,7 @@ measured saddle energy on the same surface and electronic energy scale.
 The estimator uses the archived bead energies and coordinates.
 
 With =--comparison-observations FILE.jsonl=, supply energies and gradients
-from a second surface at the same ordered coordinates in angstrom. Each
+from a second surface at the same ordered coordinates in Å. Each
 row contains =atomic_numbers=, =positions_angstrom=, =energy_eV= and
 =gradient_eV_per_angstrom=. The fixed-orbit spring term is common to both
 surfaces, so the shift in thermodynamic tunneling energy equals the mean

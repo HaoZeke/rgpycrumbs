@@ -2,7 +2,7 @@
 name: rgpycrumbs-neb-plots
 description: Read and plot an eOn nudged elastic band (NEB) run with rgpycrumbs. Covers the files an eOn NEB writes, the barrier and reaction energy from the last `neb_NNN.dat`, energy profiles and 2D reaction-path plots with `rgpycrumbs eon plt-neb`, the two ways to install its plotting stack, and the cache of 2D plot data that later runs reuse. Use when asked for a barrier, an energy profile or a reaction-path figure from eOn NEB output, or when plt-neb fails while building readcon.
 license: See LICENSE in the rgpycrumbs repository
-compatibility: scripts/barrier.py needs Python 3.10 or newer and nothing else. Plotting needs Python 3.11 or newer and either uv with Rust 1.85 or newer, or the plot stack from PyPI installed in the running environment, plus network access and cargo on the first plot. Checked on Linux.
+compatibility: scripts/barrier.py needs only Python 3.10 or newer. Plotting needs Python 3.11 or newer and either uv with Rust 1.85 or newer, or the plot stack from PyPI installed in the running environment, plus network access and cargo on the first plot. Checked on Linux.
 ---
 
 # eOn NEB runs with rgpycrumbs

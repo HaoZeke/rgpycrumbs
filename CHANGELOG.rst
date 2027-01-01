@@ -13,7 +13,7 @@ rgpycrumbs 1.20.1 (2026-12-28)
 Developer
 ---------
 
-- Version checks run Git with its normal helpers even when the test hides Cocogitto. (version-check-path)
+- Version checks run Git with its normal helpers even when the test shadows Cocogitto. (version-check-path)
 
 
 Fixed
@@ -68,7 +68,7 @@ Fixed
   installed under Python 3.11 failed to import under 3.12.
   Packages installed by an earlier release are installed again on first use, and the
   old files directly in ``deps`` can be deleted.
-- The rotational factor of a molecular rate refuses a linear molecule along every axis. Off a coordinate axis, rounding could leave its third moment of inertia positive and return a rate.
+- The rotational factor of a molecular rate refuses a linear molecule in every orientation. Off a coordinate direction, rounding could leave its third moment of inertia positive and return a rate.
 - ``eon con-splitter --box-diagonal`` also replaces the cell of a CON file when no
   other option is given, and when the file stores its lattice vectors.
   ``--center`` no longer turns a skewed cell into a rectangular one.
@@ -77,7 +77,7 @@ Fixed
   source but labelled as eV. ``--center`` works in the length unit of the file.
 - ``eon tls-pairs`` integrates the action under a barrier with a Gauss-Jacobi rule that contains the square-root turning points. The trapezoidal sum it replaces left relative errors up to 3e-4 in the tunnel splitting.
 - ``rgpycrumbs eon plt-saddle --plot-type mode-evolution`` plots how the
-  mode of every iteration aligns with the final one, from the
+  mode of every iteration overlaps with the final one, from the
   ``mode_NNN.dat`` files of eOn. It saved an image that only said that
   these modes were not available.
 
@@ -91,7 +91,7 @@ Added
 - Choose ``--theme ruhi-dark`` for a reaction path in plan or relief.
   Each path example supplies two web previews and a PDF for print.
   This includes the five-site exchange, both forming bonds in the
-  Diels–Alder reaction and the three MethodsX maps. The ten plates
+  Diels-Alder reaction and the three MethodsX maps. The ten plates
   in the atlas also have light and dark versions.
 - Follow the two carbon pairs from the graph to the drawings below it.
   The dark preview uses pale bonds against the blue background.
@@ -115,7 +115,7 @@ Fixed
 Documentation
 -------------
 
-- Follow the two forming bonds through four bands of the Diels–Alder
+- Follow the two forming bonds through four bands of the Diels-Alder
   reaction in the `path examples
   <https://rgpycrumbs.rgoswami.me/tutorials/neb-examples.html>`_.
   The distances come from the atomic coordinates. The same examples
@@ -285,7 +285,7 @@ Added
   ``--fit-report`` and keep kernel parameters fixed with ``--no-optimize``.
   Use ``plot-energy --path-length`` to project parallel forces using measured
   distances along the path.
-- The Lennard-Jones band comparison writes a readcon-db corpus and an archive of the solver evaluations. The NEB figure command reads the stamped images and can show the measured heights alongside a two-dimensional map and molecular structures.
+- The Lennard-Jones band comparison writes a readcon-db corpus and an archive of the solver evaluations. The NEB figure command reads the recorded images and can show the measured heights alongside a two-dimensional map and molecular structures.
 - The NEB plotter can write an offline HTML explorer and a printed figure from one fit. Inspect the height and structure of any measured image and follow atom IDs through changes to the cutoff graph.
 - The ORCA orbit-launches command assigns archived native EnGrad launches to path observations, image Hessians, central ring gradients and output while retaining their physical launch identities.
 - The eOn image-curvature-holdout command reconstructs Cartesian Hessians from selected image knots and measures the error at each held-out image on the original mass-weighted path.
@@ -301,7 +301,7 @@ Added
   2D plane (MethodsX ``E(s,d)``). Occupancy invert stays on ``plot-fes``.
 - ``rgpycrumbs landfold plot-fes`` draws a ``landfold fes --csv`` grid through
   the NEB GP landscape (``chemparseplot.plot.landfold`` /
-  ``rgpycrumbs.surfaces``, default ``grad_imq``). Landfold owns the invert;
+  ``rgpycrumbs.surfaces``, default ``grad_imq``). Landfold computes the inversion;
   this command only dispatches the figure.
 
 
@@ -324,7 +324,7 @@ Fixed
 - Keep verbose plot diagnostics within the requested plot. A subsequent QMCPACK
   command prints the measured energy first, even when a font is unavailable.
 - Run the NEB, saddle and minimum plotters from a checkout with the dependencies
-  of the selected plotting module. The Müller–Brown command reports an empty
+  of the selected plotting module. The Müller-Brown command reports an empty
   iteration log before loading its colour map.
 - Apply lock constraints to isolated uv scripts, retain the plotting extras
   on a pinned requirement and honour native package pins before CPU defaults.
@@ -350,7 +350,7 @@ Added
 - Normalize molecular instanton rates with ``eon molecular-instanton-rate``, compare rates at matching inverse temperatures with ``eon instanton-rate-comparison``, and compare evaluation counts with ``eon instanton-costs``.
 - Add ``rgpycrumbs eon harmonic-diffusivity`` to map HTST and qq-HTST hop rates onto log10 diffusivity (cm²/s) against a reference CSV.
 - Compute classical and quasi-quantum harmonic transition-state rates from signed vibrational spectra.
-- Draw an isolated molecular saddle’s unstable mode from its ASE force-displacement cache with ``geom saddle-mode``.
+- Draw an isolated molecular saddle's unstable mode from its ASE force-displacement cache with ``geom saddle-mode``.
 - The eon orbit-residual command measures the periodic Euclidean force residual of an instanton path and reports independent validation costs.
 - ``plt-neb --source traj`` reads a gpridge band from ``band.con`` or its corpus ``band.con.corpus`` through readcon, and ``--augment-observations`` adds oracle evaluations to the landscape surface from a readcon-db observation archive (gpridge ``obs-archive``) or an HDF5 file with ``/training``. ``--source hdf5`` also takes a gpridge ``band.h5`` written with ``--full-h5`` or by an older run.
 - ``rgpycrumbs qmcpack`` draws QMCPACK output through chemparseplot: ``plt-timers`` (an icicle of the stack timer profile from standard output or ``info.xml``, and with ``--against`` a diff of two runs matched by path on inclusive time), ``plt-energy`` (the energy trace of a ``scalar.dat`` or ``dmc.dat`` with its equilibration cut, block means and blocking plateau, and the DMC population), ``plt-scaling`` (strong or weak scaling from JSON-lines run records, with bars from repeats), ``plt-walkers`` (one panel per timer against walker count) and ``plt-timestep`` (a time-step extrapolation with a supplied fit band and proposed points).
@@ -748,7 +748,7 @@ Added
 - ``rgpycrumbs geom plt-rings STRUCTURE OUTPUT`` draws the primitive rings
   ``ringNetwork`` returns and the bridges between them. The picture is
   ``chemparseplot.plot.rings`` through xyzrender. An SDF carries its bonds.
-  An XYZ needs ``--cutoff`` inside the bond/nonbonded gap; 3.5 angstrom is
+  An XYZ needs ``--cutoff`` inside the bond/nonbonded gap; 3.5 Å is
   the ice neighbour list. (plt-rings)
 - ``rgpycrumbs eon tls-pairs AKMC_DIR`` writes the two-level-system pairs an
   eOn aKMC run found: asymmetry, barrier, mass-weighted distance between the
@@ -770,7 +770,7 @@ Changed
 -------
 
 - ``eon plt_neb`` reads a band's profile from ``neb.con`` / ``neb_path_NNN.con``
-  frame metadata through readcon, so no ``.dat`` column order is assumed, and
+  frame metadata through readcon, with no fixed ``.dat`` column order, and
   falls back to those files when no ``neb_*.dat`` is written. ``--rc-mode mw``
   plots against the mass-weighted arc length eOn writes into each frame. (neb-profile-from-con)
 - Shibuya docs: Ecosystem nav and intersphinx point at
@@ -807,7 +807,7 @@ Fixed
 - prek/ruff 0.15.2: expand per-file ignores for deferred imports / PEP 723
   dual-import scripts (TID252, PLC0415, E402).
 - Lazy ``rgpycrumbs.geom`` exports so PEP 723 collection works without ase.
-- Stop shipping ``tests/`` in the wheel; hatch copies were shadowing source
+- Stop packaging ``tests/`` in the wheel; hatch copies were shadowing source
   probes and broke surfaces collection (libEGL / missing tblite).
 - CI: install scipy/ase via ``uv run --with`` after feature extras were dropped.
 - ``ensure_import``: failed AUTO_DEPS installs fall through to ImportError
@@ -901,7 +901,7 @@ Added
 -----
 
 - Library APIs ``plot_min`` / ``plot_saddle`` (and ``*_from_settings``) alongside
-  ``plot_neb`` — same pipelines as the Click CLIs, no argv.
+  ``plot_neb``: same pipelines as the Click CLIs, no argv.
 
 Changed
 -------
@@ -919,7 +919,7 @@ Added
 -----
 
 - Library API ``plot_neb`` / ``plot_neb_from_settings`` (``from rgpycrumbs.eon
-  import plot_neb``) — same pipeline as ``rgpycrumbs eon plt-neb`` without
+  import plot_neb``): same pipeline as ``rgpycrumbs eon plt-neb`` without
   Click argv. CLI now calls the shared settings-driven implementation.
 
 rgpycrumbs 1.10.1 (2026-07-17)
@@ -929,7 +929,7 @@ Changed
 -------
 
 - Floor ``chemparseplot[neb,plot]`` to ``>=1.9.13`` (fixes SurfaceFitConfig
-  NameError on 1.9.10–1.9.12).
+  NameError on 1.9.10-1.9.12).
 
 rgpycrumbs 1.10.0 (2026-07-17)
 ==============================
@@ -993,7 +993,7 @@ rgpycrumbs 1.9.20 (2026-07-10)
 Fixed
 -----
 
-- Profile panels with crit_points use a content-sized structure strip under the axes (re-rendered after layout) instead of crushed insets on the energy curve. (plt-neb-profile-strip)
+- Profile panels with crit_points use a content-sized structure strip under the panel (re-rendered after layout) instead of crushed insets on the energy curve. (plt-neb-profile-strip)
 
 
 rgpycrumbs 1.9.19 (2026-07-09)
@@ -1003,7 +1003,7 @@ Added
 -----
 
 - Docs: consumer path documents ``chemparseplot.api.extract_orca_geomscan_energy``
-  as the stable parse→typed library path (with ``rgpycrumbs.api`` for config/pins).
+  as the stable parse-to-typed library path (with ``rgpycrumbs.api`` for config/pins).
 
 rgpycrumbs 1.9.18 (2026-07-09)
 ==============================
@@ -1111,7 +1111,7 @@ Changed
 
 - PEP 723 pins for plot scripts: readcon>=0.13.1, chemparseplot[neb,plot].
 - (Yanked design) briefly hard-pinned jax/adjustText on ``[analysis]``;
-  corrected in 1.9.11 — use auto-deps / uv instead.
+  corrected in 1.9.11; use auto-deps / uv instead.
 
 rgpycrumbs 1.9.9 (2026-07-07)
 =============================
@@ -1121,7 +1121,7 @@ Fixed
 
 - ``plt-min`` landscapes: title from job label (e.g. ``Reactant minimization``),
   ``initial`` / ``minimized`` endpoint and strip labels, relative-energy colorbar,
-  and readable axis labels (via chemparseplot 1.9.7 single-ended pipeline).
+  and readable coordinate labels (via chemparseplot 1.9.7 single-ended pipeline).
 
 rgpycrumbs 1.9.8 (2026-07-07)
 =============================
@@ -1132,7 +1132,7 @@ Fixed
 - Landscape structure strip uses **two rows** (``max_cols=6``) with a taller
   strip panel and higher zoom so molecules are larger and readable.
 - Keep square 1:1 (s, d) panel: ``Δs = Δd`` (e.g. both 1.34 Å); d ticks show
-  ``±half`` while s shows ``0→span`` — same physical length on both axes.
+  ``±half`` while s shows ``0->span``: same physical length horizontally and vertically.
 
 rgpycrumbs 1.9.7 (2026-07-07)
 =============================
@@ -1152,8 +1152,8 @@ Fixed
 -----
 
 - ``plt-neb`` projected landscape layout: size the figure to map+strip (no left
-  void in a leftover 12×8 cell), re-render the structure strip *after* layout so
-  molecules use the final large axes, keep equal aspect for (s, d).
+  void in a leftover 12-by-8 cell), re-render the structure strip *after* layout so
+  molecules use the final panel size, keep equal aspect for (s, d).
 
 rgpycrumbs 1.9.5 (2026-07-07)
 =============================
@@ -1221,7 +1221,7 @@ Developer
 ---------
 
 - Cocogitto (``cog``) release tooling and contributor release docs; CI creates GitHub Release for Zenodo on publish. (#1813)
-- Tests fail loudly on broken optional imports; pytest-pep723 required in test env; tighter CLI plotting gates. (#1814)
+- Tests fail loudly on broken optional imports; pytest-pep723 required in test env; tighter CLI plotting checks. (#1814)
 
 
 Changed
@@ -1255,7 +1255,7 @@ Added
 Developer
 ---------
 
-- Added OIDC trusted publishing workflow for PyPI releases, gated on tests, lints, and docs.
+- Added OIDC trusted publishing workflow for PyPI releases, conditional on tests, lints, and docs.
 - Migrated documentation deployment from GitHub Pages to Cloudflare Pages.
 
 
@@ -1323,7 +1323,7 @@ Removed
 - Moved ChemGP plotting (``chemgp/plotting.py``, ``chemgp/plot_gp.py``, ``chemgp/hdf5_io.py``),
   NEB CLI (``eon/plt_neb.py``), ChemGP JSONL parsers (``parsers/chemgp.py``), and PLUMED
   parsing (``plumed/fes_calculation.py``) to chemparseplot. Use ``chemparseplot.parse`` and
-  ``chemparseplot.scripts`` for these modules going forward. (scope_migration)
+  ``chemparseplot.scripts`` for these modules. (scope_migration)
 
 
 Added
@@ -1332,7 +1332,7 @@ Added
 - Updated ``plt-neb`` documentation with comprehensive usage examples, options table, and troubleshooting guide for landscape plotting. (docs_plt_neb)
 - Tutorial documentation following Diataxis structure: quickstart, first-project
   tutorial, how-to guides (install, troubleshooting, FAQ), reference (glossary),
-  and developer guides (testing, lazy imports, best practices). (docs_tutorials)
+  and developer guides (testing, lazy imports, development conventions). (docs_tutorials)
 - Added 2D landscape plotting capabilities to ``plt-neb`` with gradient-enhanced surface methods (``grad_imq``, ``grad_matern``), structure strip rendering, and colorbar legend support. (feat_plt_neb_landscape)
 
 
@@ -1340,7 +1340,7 @@ Developer
 ---------
 
 - Added ``batch`` command with ``--parallel/-j`` flag for concurrent plot generation using ThreadPoolExecutor. Provides 3-5x speedup for batch operations with 4-8 workers. Pattern adopted from nebmmf_repro project. (perf_batch)
-- Added ``safe_plot()`` decorator and ``validate_hdf5_structure()`` function for robust error handling. Better error messages for missing files and invalid structures. (perf_errorhandling)
+- Added ``safe_plot()`` decorator and ``validate_hdf5_structure()`` function for reliable error handling. Better error messages for missing files and invalid structures. (perf_errorhandling)
 - Added complete type hints to chemgp modules (hdf5_io.py, plotting.py) reaching 90%+ coverage. Improves IDE support and code documentation. (perf_typehints)
 
 
@@ -1511,7 +1511,7 @@ Added
 -  feat(jup): add subprocess run helpers for atomistic-cookbook
    (`#a60da70.jup <https://github.com/HaoZeke/rgpycrumbs/issues/a60da70.jup>`__)
 -  Added alignment using IRA for splitting con files.
--  Added robust alignment API using Isomorphic Robust Alignment (IRA)
+-  Added alignment API using Iterative Rotations and Assignments (IRA)
    with ASE fallback.
 -  Fallback to using ase minimize_rotations_and_translations if IRA
    fails.
@@ -1538,7 +1538,7 @@ Added
 -  Added a new fragment detection tool () supporting both Geometric
    (covalent radii) and Bond Order (GFN2-xTB) methodologies.
 -  feat(cli): drop dependency on click
--  feat(pltneb): Add ‘ira-kmax’ to tweak settings for IRA
+-  feat(pltneb): Add 'ira-kmax' to tweak settings for IRA
 
 Fixed
 -----
@@ -1554,7 +1554,7 @@ Fixed
 Added
 -----
 
--  feat(pltneb): Add ‘index’ rc-mode to plot against image number
+-  feat(pltneb): Add 'index' rc-mode to plot against image number
 
 Changed
 -------
@@ -1637,6 +1637,6 @@ Added
 -----
 
 -  Helper to delete prefix packages
--  Helper to generate initial paths for EON’s NEB
+-  Helper to generate initial paths for EON's NEB
 -  EON helpers using OVITO
 -  Enable image insets for the NEB

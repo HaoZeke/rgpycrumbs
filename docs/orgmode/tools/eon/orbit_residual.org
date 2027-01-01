@@ -24,7 +24,7 @@ rgpycrumbs eon model-orbit-residual ring.csv --coordinate x --coordinate y \
 Supply a readcon band containing a complete thermal period, with one
 ~tau_over_beta~ fraction in each frame. Place the beads at uniform intervals
 and omit a repeated endpoint. Use continuous atomic coordinates across the
-period. The command reads masses, atom IDs, fixed masks and cell geometry
+full cycle. The command reads masses, atom IDs, fixed masks and cell geometry
 from the band. If frames do not specify ~temperature_K~, supply
 ~--temperature~ in kelvin.
 

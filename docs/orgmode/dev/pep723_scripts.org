@@ -58,5 +58,5 @@ script with =uv run --script= as well as the installed command.
 
 * Related
 
-- [[file:cli_architecture.org][CLI Architecture]] -- dispatcher that invokes these scripts
-- [[file:lazy_imports.org][Lazy Import Pattern]] -- runtime fallback for library code
+- [[file:cli_architecture.org][CLI Architecture]]: dispatcher that invokes these scripts
+- [[file:lazy_imports.org][Lazy Import Pattern]]: runtime fallback for library code

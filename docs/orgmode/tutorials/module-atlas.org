@@ -8,15 +8,15 @@ Python module guide
 #+end_export
 
 For a single figure start with the [[file:cli-command-atlas.org][command index]].
-For a notebook, import the functions that read or transform your data.
+For a notebook, import the functions that read or convert data.
 The plot commands execute in their own environments.
 
-* Which package owns the calculation?
+* Which package handles each task?
 
 - [[file:../explanation/public_api.org][rgpycrumbs.api]] :: Read the suite configuration with ~load_config()~ or extract package constraints with ~load_pypi_pins(path)~.
 - [[file:../tools/geom/index.org][rgpycrumbs.geom]] :: Compare structures, classify fragments and measure distances.
 - [[file:../tools/surfaces.org][rgpycrumbs.surfaces]] :: Fit energy observations on a plane, with gradients when available.
-- [[https://chemparseplot.rgoswami.me/][chemparseplot]] :: Read an ORCA scan, an eOn band or a trajectory and draw it on a Matplotlib axis.
+- [[https://chemparseplot.rgoswami.me/][chemparseplot]] :: Read an ORCA scan, an eOn band or a trajectory and draw it on a Matplotlib figure.
 - [[https://landfold.rgoswami.me/][Landfold]] :: Embed the structures and project additional samples onto the same map.
 
 * Two samples and a midpoint

@@ -6,7 +6,7 @@ Convert the same reactant and saddle vibration records used by
 ~harmonic-rates~ into HTST and qq-HTST log10 diffusivities (cm²/s) and
 compare them with a user-supplied reference series. The geometric prefactor
 is ``D = n λ² Γ / (2 d)`` with an explicit positive hop length ``λ``
-(angstrom), path multiplicity ``n``, and lattice dimension ``d``.
+(Å), path multiplicity ``n``, and lattice dimension ``d``.
 
 #+BEGIN_EXPORT rst
 .. click:: rgpycrumbs.eon.harmonic_diffusivity:main
@@ -61,7 +61,7 @@ exponentiation. [[https://rgsafemath.rgoswami.me/][rgsafemath]] sums the signed 
 and evaluates the small thermal correction.
 
 ** API Reference
-For developer details and source code see
+For developer details and source, see
 @@rst::mod:`rgpycrumbs.eon.harmonic_diffusivity`@@.
 
 * Fixed-lattice instanton rates

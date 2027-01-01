@@ -51,7 +51,7 @@ plot(frames, kind="neb", plot_type="profile", output_file="1d.pdf")
 
 Library plot entry points enable ~RGPYCRUMBS_AUTO_DEPS~ by default (same as the
 CLI dispatcher). Heavy deps (~chemparseplot~, ~jax~, ~adjustText~, ~xyzrender~)
-stage via ~ensure_import~ + ~uv~ when missing—no host env pins required for
+stage via ~ensure_import~ + ~uv~ when missing, with no host env pins required for
 those. Prefer ~--config plot.toml~ / ~config=~ for surface-fit and strip knobs
 ([[file:plot_config.org][plot TOML config]]).
 

@@ -16,7 +16,7 @@ notation.
 While the [[https://diataxis.fr/][Diátaxis framework]] informs the content categories,
 we organize the physical files as follows:
 
-- Root :: High-level project state like ~index.org~, ~changelog.org~, ~devnotes.org~.
+- Root :: Top-level project state like ~index.org~, ~changelog.org~, ~devnotes.org~.
 - Contributing :: Logistical guides for developers like ~contributing/index.org~, ~test_requirements.org~.
 - Tools :: Practical tool documentation organized by submodule like ~tools/eon/~, ~tools/geom/~.
 

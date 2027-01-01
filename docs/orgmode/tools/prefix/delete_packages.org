@@ -18,4 +18,4 @@ rgpycrumbs prefix delete-packages --channel my-channel \
 #+end_src
 
 ** API Reference
-For developer details and source code see @@rst::mod:`rgpycrumbs.prefix.delete_packages`@@.
+For developer details and source, see @@rst::mod:`rgpycrumbs.prefix.delete_packages`@@.

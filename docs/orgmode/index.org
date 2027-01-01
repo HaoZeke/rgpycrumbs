@@ -31,12 +31,12 @@ fitted to 3,660 samples.
 
 * Follow two forming bonds
 
-Match each structure to its energy along a Diels–Alder path,
+Match each structure to its energy along a Diels-Alder path,
 or take the same data into a Python notebook.
 
 #+begin_export rst
 .. figure:: /_figures/atlas/reaction-web.png
-   :alt: Four Diels–Alder energy profiles accompany the structure of the cycloaddition and its two forming bonds.
+   :alt: Four Diels-Alder energy profiles accompany the structure of the cycloaddition and its two forming bonds.
    :target: https://huggingface.co/datasets/HaoZeke/plot-docs/resolve/8b9739e6946cd01ffa137db6d5064d98d557aee0/atlas/reaction.pdf
 
 :doc:`Reproduce the barrier <tutorials/first-project>` ·

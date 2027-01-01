@@ -31,40 +31,40 @@ Documentation framework with four types: tutorials, how-to guides, reference, ex
 ** E
 
 *** eOn
-Python framework for automated saddle point searches.
+Python framework for automated searches for saddle points.
 
 ** G
 
 *** GBW
-Gaussian Basis Wavefunction. ORCA binary wavefunction file.
+Gaussian Basis Wavefunction: a binary wavefunction file written by ORCA.
 
 ** H
 
 *** HDF5
-Hierarchical Data Format version 5. Used by ChemGP for output storage.
+Hierarchical Data Format (version 5), used by ChemGP for output storage.
 
 ** I
 
 *** Image
-In NEB context, a replica of the system along reaction path.
+In NEB context, a replica of the system along a reaction path.
 
 ** J
 
 *** JAX
-High-performance numerical computing library. Used for GP surface fitting.
+Numerical library for array computations, used to fit GP surfaces.
 
 ** L
 
 *** Landscape
-2D plot of energy surface in RMSD coordinates.
+2D plot of an energy surface in RMSD coordinates.
 
 *** Lazy Import
-Pattern that defers module import until first use via =ensure_import()=.
+Pattern that defers importing a module until first use via =ensure_import()=.
 
 ** N
 
 *** NEB
-Nudged Elastic Band. Method for finding minimum energy path.
+Nudged Elastic Band, a method for finding paths of minimum energy.
 
 *** Nystrom
 Approximation method for Gaussian Processes using inducing points.
@@ -72,35 +72,35 @@ Approximation method for Gaussian Processes using inducing points.
 ** O
 
 *** OPI
-ORCA Python Interface. Official Python library for ORCA 6.1+.
+ORCA Python Interface, the official Python library for ORCA 6.1+.
 
 *** ORCA
-Quantum chemistry software package.
+Software package for quantum chemistry.
 
 ** P
 
 *** PEP 723
-Python Enhancement Proposal for inline script metadata. Used for CLI dependencies.
+Python Enhancement Proposal for inline metadata in scripts, used to declare CLI dependencies.
 
 ** R
 
 *** RMSD
-Root Mean Square Deviation. Measure of structural difference.
+Root Mean Square Deviation, a measure of structural difference.
 
 ** S
 
 *** Saddle Point
-First-order saddle point on PES. Maximum along reaction coordinate.
+First-order stationary point on a PES, at a maximum along the reaction coordinate.
 
 ** T
 
 *** ThreadPoolExecutor
-Python module for parallel execution. Used in batch command.
+Python class for parallel execution, used by the batch command.
 
 ** U
 
 *** Unit Registry
-Pint object for unit-aware calculations.
+Pint object for calculations with physical units.
 
 ** See Also
 
@@ -110,20 +110,20 @@ Pint object for unit-aware calculations.
 
 * auto_thin
 
-Opt-in plot TOML key (default false). When true, chemparseplot evenly
-subsamples dense landscape observations for the GP surface *fit* only
+Opt-in key in plot TOML (default false). When true, chemparseplot evenly
+subsamples dense observations on a landscape for fitting the GP surface only
 (endpoints kept). Set under ~[shared]~ or ~[min]~ / ~[neb]~; not a CLI flag.
 
 * SurfaceFitConfig
 
-chemparseplot dataclass for TOML-friendly surface-fit knobs
+Dataclass in chemparseplot holding surface-fit knobs read from TOML
 (~auto_thin~, ~max_surface_points~). Built via ~from_mapping~ or kwargs;
 passed as ~surface_fit=~ to ~plot_landscape_surface~.
 
 * plot.toml
 
-Declarative eOn plot config for ~plt-neb~, ~plt-min~, and ~plt-saddle~
-(~--config~). Shared style under ~[shared]~; command inputs under
+Declarative TOML config for ~plt-neb~, ~plt-min~, and ~plt-saddle~
+(~--config~). Shared style lives under ~[shared]~; command inputs live under
 ~[neb]~ / ~[min]~ / ~[saddle]~.
 
 * Energy representation
@@ -134,8 +134,8 @@ synthetic gradients. Dispatch: ~rgpycrumbs landfold plot-energy~.
 
 * landfold.fes.v1
 
-Versioned landfold free-energy result: bin centres ~x~ / ~y~, arrays
+Versioned free-energy result from landfold: bin centres ~x~ / ~y~, arrays
 ~free_energy~ and ~density~ shaped ~(ny, nx)~, plus ~kt~. Produced by
 ~fes_xy_result~ or ~landfold fes --csv~. chemparseplot
-~parse.landfold~ loads it; ~plot.landfold.plot_fes~ fits the NEB GP
-landscape. Dispatch: ~rgpycrumbs landfold plot-fes~.
+~parse.landfold~ loads it; ~plot.landfold.plot_fes~ fits the GP landscape for
+NEB. Dispatch: ~rgpycrumbs landfold plot-fes~.

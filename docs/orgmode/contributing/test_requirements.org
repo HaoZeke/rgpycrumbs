@@ -74,7 +74,7 @@ def test_package_aliases():
 ** Dispatcher Scripts and Test Markers
 Scripts under ~rgpycrumbs/eon/~ (and similar groups) declare their own
 dependencies via PEP 723 inline metadata. These scripts import heavy packages
-(polars, chemparseplot, ase, etc.) at the top level, because ~uv run~ resolves
+(polars, chemparseplot, ase, etc.) at the top level; ~uv run~ resolves
 those dependencies before execution.
 
 When writing tests that import these scripts directly (e.g., to test CLI

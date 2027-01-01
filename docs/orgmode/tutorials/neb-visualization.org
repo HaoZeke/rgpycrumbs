@@ -37,7 +37,7 @@ cd docs/orgmode/tutorials
 #+end_src
 
 Outside pixi, install IRA from conda-forge, where the package is named =ira=.
-Without IRA, the maps can differ from the ones shown here, because ~plt-neb~ then aligns structures in the atom order of the files.
+Without IRA, the maps can differ from the ones shown here; ~plt-neb~ then aligns structures in the atom order of the files.
 
 * Energy profile
 
@@ -158,7 +158,7 @@ rgpycrumbs eon plt-neb --plot-type profile --plot-structures crit_points --strip
    :alt: The energy profile with ball-and-stick structures of the reactant, the highest image and the product drawn by xyzrender below it.
 #+end_export
 
-Use =spheres= for shaded atoms without inferred bonds. The view looks along a fixed axis, so rotations in the stored coordinates stay visible.
+Use =spheres= for shaded atoms without inferred bonds. The view looks along a fixed line of sight, so rotations in the stored coordinates stay visible.
 
 #+begin_src bash
 rgpycrumbs eon plt-neb --plot-type profile --plot-structures crit_points --strip-dividers \
@@ -189,7 +189,7 @@ rgpycrumbs eon plt-neb --plot-type profile --plot-structures crit_points --strip
 #+end_export
 
 In this side view the two molecules approach each other almost along the line of sight, so the three ASE panels look alike.
-The structures still differ, because the two forming C-C bonds shrink from 3.93 Å and 3.45 Å in R to 2.63 Å and 2.03 Å in SP, and both reach 1.53 Å in P.
+The structures still differ: the two forming C-C bonds shrink from 3.93 Å and 3.45 Å in R to 2.63 Å and 2.03 Å in SP, and both reach 1.53 Å in P.
 
 #+begin_src bash
 rgpycrumbs eon plt-neb --plot-type profile --plot-structures crit_points --strip-dividers \
@@ -206,7 +206,7 @@ rgpycrumbs eon plt-neb --plot-type profile --plot-structures crit_points --strip
 #+end_export
 
 The =--rotation= option takes an ASE rotation string such as ="45x,30y,0z"= for every renderer.
-The =--perspective-tilt= option can uncover atoms hidden behind others, because it turns each structure by the given number of degrees about a direction in the picture plane.
+The =--perspective-tilt= option can uncover atoms hidden behind others by turning each structure by the given number of degrees about a direction in the picture plane.
 
 * Band evolution
 

@@ -1,9 +1,9 @@
-#+TITLE: Best Practices
+#+TITLE: Development Conventions
 #+AUTHOR: [[https://rgoswami.me][Rohit Goswami]]
 #+EMAIL: rgoswami@ieee.org
 #+OPTIONS: toc:nil num:nil
 
-* Best Practices for rgpycrumbs
+* Development Conventions for rgpycrumbs
 
 ** Lazy Imports
 

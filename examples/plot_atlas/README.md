@@ -9,7 +9,7 @@
 Run the commands from the root of the rgpycrumbs checkout. With
 [uv](https://docs.astral.sh/uv/) installed, the first two figures below
 need no input files. The cage comes from ASE. The second figure follows
-the downhill paths from both saddles on the Müller–Brown potential.
+the downhill paths from both saddles on the Müller-Brown potential.
 
 ```sh
 uv run --script examples/plot_atlas/render.py --scene cage --scene potential
@@ -31,19 +31,19 @@ The fallback is DejaVu Sans. Use the PDF to share a copy with embedded fonts.
 | 7.5 | packing | Two LJ38 minima drawn on the same scale |
 | 15 | committor | Landfold projection of 3,451 structures, coloured by their measured committors |
 | 22.5 | hydrogen | ORCA H₂ scan from chemparseplot, 33 bond lengths in ångströms |
-| 30 | reaction | Four iterations of the Diels–Alder band in the tutorial data |
+| 30 | reaction | Four iterations of the Diels-Alder band in the tutorial data |
 | 37.5 | saddle | The ethane dimer search in the tutorial data |
 | 45 | solvers | Two independently checked paths for a five-site cluster |
 | 52.5 | diffusion | The 32-step QMCPACK fixture in `tests/fixtures/qmcpack/` |
 | 60 | hills | 96 synthetic periodic hills, shown on a square and a torus |
-| 67.5 | potential | Stationary points and descent paths on the Müller–Brown surface |
+| 67.5 | potential | Stationary points and descent paths on the Müller-Brown surface |
 
 ## Prepare the other inputs
 
 For the LJ38 and hydrogen figures, point the renderer at checkouts of
 [Landfold](https://github.com/lode-org/landfold/tree/6ccf50570afa878b8b26ac228cc4b5f4129de498)
 and [chemparseplot](https://github.com/HaoZeke/chemparseplot/tree/29b24cbb09327387be02b1d7dbf812995cbdf90a).
-The commands assume that the three directories are siblings.
+The commands expect the three directories as siblings.
 The ORCA scan is included. Landfold's example projects the rows of
 `ts.all` in order and writes `out/ts.proj` next to `out/ts.cv`.
 
@@ -88,7 +88,7 @@ uv run --script examples/plot_atlas/render.py \
     --pentamer pentamer --output output --jobs 4 --film
 ```
 
-The result is `output/molecular-landscapes.mp4` at 1920 × 1080 and 24
+The result is `output/molecular-landscapes.mp4` at 1920 by 1080 and 24
 frames per second. [score.py](score.py) synthesises the stereo soundtrack
 at 96 beats per minute. Each example takes three bars. The beat sets the
 pace of the drawings and has no physical significance. The

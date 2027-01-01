@@ -5,7 +5,7 @@
 Collapses a path-integral molecular dynamics bead trajectory to one con frame
 per sampled step. The positions are the centroid over the P beads; the readcon
 ~spreads~ section holds each atom's root-mean-square displacement from the
-centroid along x, y and z in Angstrom. Needs ~readcon>=0.16.0~.
+centroid along x, y and z in Å. Needs ~readcon>=0.16.0~.
 
 #+BEGIN_EXPORT rst
 .. click:: rgpycrumbs.eon.pimd_centroid:main
@@ -15,7 +15,7 @@ centroid along x, y and z in Angstrom. Needs ~readcon>=0.16.0~.
 
 ** Inputs
 CPMD ~TRAJECTORY~ text (step, x, y, z, vx, vy, vz per atom, positions in bohr)
-or extended xyz (Angstrom); the format follows from the first line.
+or extended xyz (Å); the format follows from the first line.
 
 - One file per replica, same frame and atom count:
   #+begin_src bash
@@ -36,10 +36,10 @@ trajectory) and ~--cell A B C~ do.
 frames (~--every~ applies first). Its spread is the imaginary-time spread and
 the thermal spread of the centroid added in quadrature, and the frame metadata
 states both as ~spread_imaginary_time_rms~ and ~spread_thermal_rms~ (rms over
-atoms and components, Angstrom).
+atoms and components, Å).
 
 Per-frame metadata: ~replicas~, ~frame_index~ (index in the input),
 ~spread_max~.
 
 ** API Reference
-For developer details and source code see @@rst::mod:`rgpycrumbs.eon.pimd_centroid`@@.
+For developer details and source, see @@rst::mod:`rgpycrumbs.eon.pimd_centroid`@@.

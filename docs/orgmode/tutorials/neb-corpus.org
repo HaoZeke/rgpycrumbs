@@ -123,7 +123,7 @@ uv run --script rgpycrumbs/eon/plt_neb.py --corpus cluster/readcon.db \
 Open =pentamer.html= locally. Switch between *Plan* and *Height*.
 The horizontal coordinate follows the line between the two
 endpoints. The vertical coordinate in the plan measures deviation
-from that line. This change of axes preserves distances in the plane.
+from that line. This rotation preserves distances in the plane.
 
 The gradient-enhanced inverse multiquadric Gaussian process uses
 the energy and the slope along each path. It extrapolates across
@@ -161,7 +161,7 @@ quantities separately. The [[https://huggingface.co/datasets/HaoZeke/plot-docs/r
 
 Open =pentamer-atlas/index.html= offline. The directory includes
 =plan.pdf=, =height.pdf= and their full-size and web PNGs. The
-geometries are inside the viewer. Check that you can share the
+geometries are inside the viewer. Confirm sharing permissions for the
 coordinates before passing it on.
 
 Compare the measured energies in =path.csv= with the predictions
@@ -174,7 +174,7 @@ papers, or use [[https://chemparseplot.rgoswami.me/tutorials/neb-corpus][the Pyt
 ** Use a calculation of your own
 
 For an eOn job with a corpus, point ~--corpus~ at its =readcon.db=
-directory. The reader follows the band and bead stamps. A movie of
+directory. The reader follows the band and bead labels. A movie of
 the highest image is a different trajectory and is left out. Select
 the trajectories belonging to a single run with repeated
 ~--trajectory-id~ options if the job contains several runs.

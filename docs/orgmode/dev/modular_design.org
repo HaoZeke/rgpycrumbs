@@ -34,5 +34,5 @@ lightweight: users who only need parsing install chemparseplot without JAX.
 
 * Related
 
-- [[file:cli_architecture.org][CLI Architecture]] -- how rgpycrumbs dispatches commands
-- [[file:lazy_imports.org][Lazy Import Pattern]] -- optional dependency handling
+- [[file:cli_architecture.org][CLI Architecture]]: how rgpycrumbs dispatches commands
+- [[file:lazy_imports.org][Lazy Import Pattern]]: optional dependency handling

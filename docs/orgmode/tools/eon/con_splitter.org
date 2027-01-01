@@ -76,7 +76,7 @@ while fixing coordinate and mapping issues:
 python -m rgpycrumbs.cli eon con-splitter --images-per-path 2 initial.xyz --box-diagonal 25 25 25 --center --align-type endpoints --use-ira --ira-kmax 1.8
 #+END_SRC
 
-This approach ensures that the reactant and product share an identical vacuum
+The reactant and product then share an identical vacuum
 box, center of mass, and atom indexing before the NEB optimization begins.
 
 * Troubleshooting
@@ -139,5 +139,5 @@ box, center of mass, and atom indexing before the NEB optimization begins.
    #+END_SRC
 
 ** API Reference
-For developer details and source code see
+For developer details and source, see
 @@rst::mod:`rgpycrumbs.eon.con_splitter`@@.
