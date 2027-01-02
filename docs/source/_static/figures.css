@@ -186,3 +186,12 @@ article .ook-bib-pre {
     max-height: 22rem;
     overflow: auto;
 }
+
+/* A diagram is as high as its drawing, and at most 32rem. */
+article pre.mermaid {
+    height: auto;
+}
+article pre.mermaid > svg {
+    height: auto;
+    max-height: 32rem;
+}
