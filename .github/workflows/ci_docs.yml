@@ -51,11 +51,3 @@ jobs:
           test -s public-manual/robots.txt
           test -s public-manual/sitemap.xml
           test -s public-manual/llms-full.txt
-
-      - name: Deploy to Cloudflare Pages
-        if: github.event_name == 'push'
-        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy public-manual --project-name=rgpycrumbs-docs --branch=main
