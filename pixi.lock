@@ -670,7 +670,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/werkzeug-3.1.9-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
       - pypi: ./
-      - pypi: git+https://github.com/TurtleTech-ehf/ookcite-ssg.git?subdirectory=packages%2Fsphinx-ookcite&rev=fb640896f34a3fb706f62d2ba326952ecdb59b6d#fb640896f34a3fb706f62d2ba326952ecdb59b6d
+      - pypi: git+https://github.com/TurtleTech-ehf/ookcite-ssg.git?subdirectory=packages%2Fsphinx-ookcite&rev=ca76815e73185b589c546e3d1a34867a8c875cb4#ca76815e73185b589c546e3d1a34867a8c875cb4
       - pypi: https://files.pythonhosted.org/packages/04/2c/7aec6e0580f666d4f61474a50c4995a98abfff27d827f0e7bc8c4fa528f5/sphinxcontrib_programoutput-0.18-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/22/9d/d08a1128ab199b2f0cf25bfeb0639bd05119fff4b7c47bec24ef9a8ec23f/rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/27/cd/c883e1a7c447479d6e13985565080e3fea88ab5a107c21684c813dba1875/flexcache-0.3-py3-none-any.whl
@@ -11950,7 +11950,7 @@ packages:
   license: BSD-3-Clause
   license_family: BSD
   purls:
-  - pkg:pypi/babel?source=compressed-mapping
+  - pkg:pypi/babel?source=hash-mapping
   run_exports: {}
   size: 8311822
   timestamp: 1795734188932
@@ -14235,9 +14235,9 @@ packages:
   - rgconf>=0.6.0 ; extra == 'test'
   - tomli ; python_full_version < '3.11' and extra == 'test'
   requires_python: '>=3.10'
-- pypi: git+https://github.com/TurtleTech-ehf/ookcite-ssg.git?subdirectory=packages%2Fsphinx-ookcite&rev=fb640896f34a3fb706f62d2ba326952ecdb59b6d#fb640896f34a3fb706f62d2ba326952ecdb59b6d
+- pypi: git+https://github.com/TurtleTech-ehf/ookcite-ssg.git?subdirectory=packages%2Fsphinx-ookcite&rev=ca76815e73185b589c546e3d1a34867a8c875cb4#ca76815e73185b589c546e3d1a34867a8c875cb4
   name: sphinx-ookcite
-  version: 0.2.1
+  version: 0.3.2
   requires_dist:
   - sphinx>=7
   requires_python: '>=3.10'
