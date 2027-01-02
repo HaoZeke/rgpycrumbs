@@ -43,6 +43,7 @@ jobs:
         with:
           name: documentation
           path: docs/build
+          include-hidden-files: true
 
       - name: Stage the public manual without Sphinx caches
         run: |
