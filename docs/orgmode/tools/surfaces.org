@@ -35,7 +35,7 @@
      The gradient inverse multiquadric fit is a Maximum A Posteriori (MAP) estimate.
      Its prior is a gamma distribution on $\epsilon$.
 
-* Variance Windowing and Chunking
+** Variance Windowing and Chunking
    To prevent Out-Of-Memory (OOM) errors during the evaluation of large grids (e.g., 2D slice visualizations), both the prediction and variance calls are internally chunked.
    #+BEGIN_SRC python
    model = GradientMatern(x_obs, y_obs, gradients=g_obs)
@@ -45,13 +45,13 @@
    #+END_SRC
    This "windowed" evaluation ensures that the large $N_{query} \times N_{train}$ cross-covariance matrices do not exhaust system memory.
 
-* Numerical Stability
+** Numerical Stability
    Gradient-enhanced models use auto-differentiation (via ~jax.grad~ and ~jax.jacfwd~) to construct the full $(D+1)N \times (D+1)N$ covariance matrix.
    - *Cholesky Fallback*: The ~safe_cholesky_solve~ utility adds roundoff jitter scaled to the covariance.
      It checks the factor for non-finite values, since ~jax.numpy.linalg.cholesky~ returns NaNs instead of raising.
    - *Float Precision*: By default, models use ~float32~ for performance and compatibility with visualization backends, but ~jax_enable_x64~ can be toggled if higher precision is required.
 
-** Fit Defaults
+*** Fit Defaults
    The surface fits take these defaults from ~rgpycrumbs.surfaces._hyperparameters~.
    - *Length scales*: Fits start the length scale at the median distance between distinct inputs.
      The inverse multiquadric models start $\epsilon$ the same way.
@@ -92,9 +92,9 @@
      The fit uses the ~GradientIMQ~ prior and noise cap.
      A ~seed~ argument picks the random inducing subset, and its default of 42 only makes that subset reproducible.
 
-* Troubleshooting
+** Troubleshooting
 
-** "Out of memory" during surface fitting
+*** "Out of memory" during surface fitting
 
 *Problem:* JAX runs out of GPU/CPU memory when fitting large datasets.
 
@@ -107,7 +107,7 @@
 2. Reduce ~n_inducing~ parameter (default: 100)
 3. Use ~float32~ precision instead of ~float64~
 
-** Cholesky decomposition fails
+*** Cholesky decomposition fails
 
 *Problem:* ~safe_cholesky_solve~ reports numerical instability.
 
@@ -119,7 +119,7 @@
 2. Check for duplicate or near-duplicate training points
 3. Normalize input coordinates to [0, 1] range
 
-** Variance predictions are all zero
+*** Variance predictions are all zero
 
 *Problem:* ~predict_var()~ returns zeros everywhere.
 
@@ -128,7 +128,7 @@
 2. Ensure query points are not exactly at training points (variance should be ~noise~ there)
 3. Check that ~smoothing~ parameter is not too large
 
-** Length scale optimization fails
+*** Length scale optimization fails
 
 *Problem:* Optimizer reports "optimization failed" or length scales are extreme.
 
@@ -140,7 +140,7 @@
 2. Check data scaling - inputs should be O(1) magnitude
 3. Try a different kernel (TPS is more stable for some problems)
 
-** Gradient-enhanced model slower than expected
+*** Gradient-enhanced model slower than expected
 
 *Problem:* Fitting with gradients is much slower than standard RBF.
 
